@@ -3157,12 +3157,12 @@ function openChangeSchemeModal(studentRecordId, studentName, courseName, courseI
         }
     }
 
-    modal.classList.add('show');
+    modal.style.display = 'block';
 }
 
 function closeChangeSchemeModal() {
     const modal = document.getElementById('changeSchemeModal');
-    if (modal) modal.classList.remove('show');
+    if (modal) modal.style.display = 'none';
 }
 
 function schemeMatchesBatch(studentSchemeId, batchSchemeId) {
@@ -3657,6 +3657,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // Close modals on outside click
     window.addEventListener('click', function (e) {
         if (e.target === document.getElementById('batchModal'))     closeBatchModal();
+        if (e.target === document.getElementById('changeSchemeModal')) closeChangeSchemeModal();
         if (e.target === document.getElementById('bulkBatchModal')) closeBulkBatchModal();
         if (e.target === document.getElementById('bulkRemoveCourseModal')) closeBulkRemoveCourseModal();
     });
