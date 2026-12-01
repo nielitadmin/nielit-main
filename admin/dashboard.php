@@ -2069,13 +2069,15 @@ $dashboard_payload = [
                         </div>
                         <div>
                             <div style="font-weight:800; font-size:1.05rem; color:#0f172a;">No Course Assignments</div>
-                            <div style="color:#64748b; font-size:0.9rem;">You have no assigned courses. Create one or ask Master Admin to assign.</div>
+                            <div style="color:#64748b; font-size:0.9rem;"><?php echo $can_manage_courses ? 'You have no assigned courses. Create one or ask Master Admin to assign.' : 'You have no assigned courses yet. Ask your Course Coordinator or Master Admin to assign courses or batches.'; ?></div>
                         </div>
                     </div>
+                    <?php if ($can_manage_courses): ?>
                     <div style="display:flex; gap:0.5rem;">
                         <button class="btn btn-primary" onclick="openModal('addCourseModal')"><i class="fas fa-plus"></i> Add Course</button>
                         <a href="manage_courses.php" class="btn btn-outline-primary">Manage</a>
                     </div>
+                    <?php endif; ?>
                 </div>
             <?php else: ?>
                 <div class="content-card" style="margin-bottom: 2rem; padding: 1rem;">
@@ -2090,7 +2092,9 @@ $dashboard_payload = [
                             </div>
                         </div>
                         <div style="display:flex; gap:0.5rem;">
+                            <?php if ($can_manage_courses): ?>
                             <a href="manage_courses.php" class="btn btn-outline-primary">Manage</a>
+                            <?php endif; ?>
                             <a href="#courses-section" class="btn btn-primary" onclick="document.getElementById('courses-section')?.scrollIntoView({behavior:'smooth'});"><i class="fas fa-list"></i> View All Courses</a>
                         </div>
                     </div>
@@ -2221,12 +2225,14 @@ $dashboard_payload = [
                             </small>
                         </div>
                         <div class="d-flex justify-content-center gap-2 flex-wrap">
+                            <?php if ($can_manage_courses): ?>
                             <button class="btn btn-primary" onclick="openModal('addCourseModal')">
                                 <i class="fas fa-plus"></i> Add New Course
                             </button>
                             <a href="manage_courses.php" class="btn btn-outline-primary">
                                 <i class="fas fa-book"></i> Manage Courses
                             </a>
+                            <?php endif; ?>
                             <a href="students.php" class="btn btn-secondary">
                                 <i class="fas fa-users"></i> View Students
                             </a>
@@ -2549,12 +2555,14 @@ $dashboard_payload = [
                 </div>
                 <div class="card-body">
                     <div class="d-flex gap-3 flex-wrap">
+                        <?php if ($can_manage_courses): ?>
                         <button class="btn btn-primary" onclick="openModal('addCourseModal')">
                             <i class="fas fa-plus"></i> Add New Course
                         </button>
                         <a href="manage_courses.php" class="btn btn-outline-primary">
                             <i class="fas fa-book"></i> Manage Courses
                         </a>
+                        <?php endif; ?>
                         <a href="students.php" class="btn btn-outline-secondary">
                             <i class="fas fa-users"></i> View Students
                         </a>
