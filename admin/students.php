@@ -481,8 +481,14 @@ if ($is_course_coordinator) {
         $tmp = $conn->prepare("SELECT c.id, c.course_name
                                FROM admin_course_assignments aca
                                JOIN courses c ON aca.course_id = c.id
-                               WHERE aca.admin_id = ? AND aca.is_active = 1");
-        $tmp->bind_param("i", $admin_id);
+                               WHERE aca.admin_id = ? AND aca.is_active = 1
+                               UNION
+                               SELECT c.id, c.course_name
+                               FROM admin_batch_assignments aba
+                               JOIN batches b ON aba.batch_id = b.id
+                               JOIN courses c ON b.course_id = c.id
+                               WHERE aba.admin_id = ? AND aba.is_active = 1");
+        $tmp->bind_param("ii", $admin_id, $admin_id);
         $tmp->execute();
         $tmp_result = $tmp->get_result();
         while ($r = $tmp_result->fetch_assoc()) {

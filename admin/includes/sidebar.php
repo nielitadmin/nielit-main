@@ -199,8 +199,8 @@ $sidebarStyleClass = sidebarThemeBodyClass($sidebarStyleKey);
                 <i class="fas fa-award"></i> Results &amp; Certification
             </a>
         </div>
-        <?php elseif (!$is_faculty && !$is_front_office && !$is_placement_coordinator && !$is_assistant_course_coordinator): ?>
-        <!-- Other Roles - Full Course Management -->
+        <?php elseif (!$is_faculty && !$is_front_office && !$is_placement_coordinator): ?>
+        <!-- Other Roles - Course View / Management -->
         <div class="nav-item">
             <a href="<?php echo app_url('admin/dashboard'); ?>" class="nav-link <?php echo ($current_page === 'dashboard.php') ? 'active' : ''; ?>">
                 <i class="fas fa-book"></i> Courses

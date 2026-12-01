@@ -369,6 +369,7 @@ if (!function_exists('canManageNsqfExamResults')) {
             'master_admin',
             'nsqf_course_manager',
             'course_coordinator',
+            'assistant_course_coordinator',
         ], true);
     }
 }
@@ -455,13 +456,17 @@ if (!function_exists('nsqf_exam_course_access_clause')) {
         if ($role === 'nsqf_course_manager') {
             return ['sql' => ' AND c.is_nsqf = 1', 'types' => '', 'params' => []];
         }
-        if ($role === 'course_coordinator' && $adminId > 0) {
+        if (in_array($role, ['course_coordinator', 'assistant_course_coordinator'], true) && $adminId > 0) {
             return [
                 'sql' => ' AND c.id IN (
                     SELECT course_id FROM admin_course_assignments WHERE admin_id = ? AND is_active = 1
+                    UNION
+                    SELECT b.course_id FROM admin_batch_assignments aba
+                    INNER JOIN batches b ON b.id = aba.batch_id
+                    WHERE aba.admin_id = ? AND aba.is_active = 1 AND b.course_id IS NOT NULL
                 )',
-                'types' => 'i',
-                'params' => [$adminId],
+                'types' => 'ii',
+                'params' => [$adminId, $adminId],
             ];
         }
         return ['sql' => ' AND 1=0', 'types' => '', 'params' => []];
@@ -638,7 +643,7 @@ if (!function_exists('nsqf_list_batches_for_exam_panel')) {
         }
         require_once __DIR__ . '/batch_assignment_helper.php';
         $hasCreated = $conn->query("SHOW COLUMNS FROM batches LIKE 'created_by'");
-        $useCoord = $role === 'course_coordinator' && $adminId > 0 && $hasCreated && $hasCreated->num_rows > 0;
+        $useCoord = in_array($role, ['course_coordinator', 'assistant_course_coordinator'], true) && $adminId > 0 && $hasCreated && $hasCreated->num_rows > 0;
         if ($useCoord) {
             $sql = 'SELECT b.id, b.batch_name, b.batch_code, b.status
                     FROM batches b

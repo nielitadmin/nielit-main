@@ -33,12 +33,8 @@ if (!isset($_SESSION['admin'])) {
     header("Location: login.php");
     exit();
 }
-if (($_SESSION['admin_role'] ?? '') === 'assistant_course_coordinator') {
-    $_SESSION['message'] = 'Access denied. Assistant Course Coordinators cannot add or edit courses.';
-    $_SESSION['message_type'] = 'danger';
-    header("Location: students.php");
-    exit();
-}
+$is_assistant_course_coordinator = (($_SESSION['admin_role'] ?? '') === 'assistant_course_coordinator');
+$can_manage_courses = !in_array(($_SESSION['admin_role'] ?? ''), ['nsqf_course_manager', 'assistant_course_coordinator'], true);
 
 // Initialize session if role is missing (for backward compatibility)
 if (!isset($_SESSION['admin_role']) || !isset($_SESSION['admin_id'])) {
@@ -77,7 +73,7 @@ $theme_logo = getThemeLogo($active_theme);
 // Get admin's assigned courses for filtering (used throughout the page)
 $admin_courses = [];
 $admin_course_ids = [];
-$is_course_coordinator = isset($_SESSION['admin_role']) && $_SESSION['admin_role'] === 'course_coordinator';
+$is_course_coordinator = isset($_SESSION['admin_role']) && in_array($_SESSION['admin_role'], ['course_coordinator', 'assistant_course_coordinator'], true);
 
 if ($is_course_coordinator) {
     // Get admin_id from session or fetch from database
@@ -102,9 +98,15 @@ if ($is_course_coordinator) {
         $course_query = "SELECT c.id, c.course_name 
                         FROM admin_course_assignments aca
                         JOIN courses c ON aca.course_id = c.id
-                        WHERE aca.admin_id = ? AND aca.is_active = 1";
+                        WHERE aca.admin_id = ? AND aca.is_active = 1
+                        UNION
+                        SELECT c.id, c.course_name
+                        FROM admin_batch_assignments aba
+                        JOIN batches b ON aba.batch_id = b.id
+                        JOIN courses c ON b.course_id = c.id
+                        WHERE aba.admin_id = ? AND aba.is_active = 1";
         $course_stmt = $conn->prepare($course_query);
-        $course_stmt->bind_param("i", $admin_id);
+        $course_stmt->bind_param("ii", $admin_id, $admin_id);
         $course_stmt->execute();
         $course_result = $course_stmt->get_result();
         while ($course_row = $course_result->fetch_assoc()) {
@@ -247,9 +249,9 @@ if (!$result) {
 
 // Deactivate course (soft delete — keep records for monthly/weekly reports)
 if (isset($_GET['delete_id'])) {
-    // Prevent NSQF managers from deleting courses
-    if (isset($_SESSION['admin_role']) && $_SESSION['admin_role'] === 'nsqf_course_manager') {
-        $_SESSION['message'] = "Access denied. NSQF Course Managers cannot delete courses.";
+    // Prevent NSQF managers and Assistant Course Coordinators from deleting courses
+    if (!$can_manage_courses) {
+        $_SESSION['message'] = "Access denied. Your role cannot delete courses.";
         $_SESSION['message_type'] = "danger";
         header("Location: dashboard.php");
         exit();
@@ -298,9 +300,9 @@ if (isset($_GET['delete_id'])) {
 
 // Add course
 if (isset($_POST['add_course'])) {
-    // Prevent NSQF managers from adding courses
-    if (isset($_SESSION['admin_role']) && $_SESSION['admin_role'] === 'nsqf_course_manager') {
-        $_SESSION['message'] = "Access denied. NSQF Course Managers cannot add courses directly. Please use Course Templates.";
+    // Prevent NSQF managers and Assistant Course Coordinators from adding courses
+    if (!$can_manage_courses) {
+        $_SESSION['message'] = "Access denied. Your role cannot add courses.";
         $_SESSION['message_type'] = "danger";
         header("Location: dashboard.php");
         exit();
@@ -2250,13 +2252,13 @@ $dashboard_payload = [
                             </small>
                         <?php endif; ?>
                     </h5>
-                    <?php if (!isset($_SESSION['admin_role']) || $_SESSION['admin_role'] !== 'nsqf_course_manager'): ?>
+                    <?php if ($can_manage_courses): ?>
                     <button class="btn btn-primary" onclick="openModal('addCourseModal')">
                         <i class="fas fa-plus"></i> Add New Course
                     </button>
                     <?php else: ?>
                     <div class="alert alert-warning" style="margin: 0; padding: 8px 12px; font-size: 14px;">
-                        <i class="fas fa-eye"></i> View Only - Use Manage NSQF Course to add NSQF courses
+                        <i class="fas fa-eye"></i> View Only — <?php echo $is_assistant_course_coordinator ? 'Click a course\'s Students count to assign students to batches' : 'Use Manage NSQF Course to add NSQF courses'; ?>
                     </div>
                     <?php endif; ?>
                 </div>
@@ -2320,7 +2322,7 @@ $dashboard_payload = [
                                         </a>
                                     </td>
                                     <td>
-                                        <?php if (!isset($_SESSION['admin_role']) || $_SESSION['admin_role'] !== 'nsqf_course_manager'): ?>
+                                        <?php if ($can_manage_courses): ?>
                                         <a href="edit_course.php?id=<?php echo $row['id']; ?>" class="btn btn-warning btn-sm">
                                             <i class="fas fa-edit"></i>
                                         </a>
@@ -2330,9 +2332,9 @@ $dashboard_payload = [
                                             <i class="fas fa-trash"></i>
                                         </a>
                                         <?php else: ?>
-                                        <span class="badge badge-secondary">
-                                            <i class="fas fa-eye"></i> View Only
-                                        </span>
+                                        <a href="students.php?filter_course=<?php echo urlencode($row['id']); ?>" class="btn btn-info btn-sm" title="View Students &amp; Assign Batch">
+                                            <i class="fas fa-users"></i> Students
+                                        </a>
                                         <?php endif; ?>
                                     </td>
                                 </tr>
@@ -2357,12 +2359,14 @@ $dashboard_payload = [
                     <h2>Premium admin analytics with quick operational insight.</h2>
                     <p>Track course growth, student activity, batch health, and system content from one clean control panel.</p>
                     <div class="hero-actions">
+                        <?php if ($can_manage_courses): ?>
                         <button class="btn btn-primary" onclick="openModal('addCourseModal')">
                             <i class="fas fa-plus"></i> Add New Course
                         </button>
                         <a href="manage_courses.php" class="btn btn-outline-primary">
                             <i class="fas fa-layer-group"></i> Manage Courses
                         </a>
+                        <?php endif; ?>
                         <a href="students.php" class="btn btn-outline-secondary">
                             <i class="fas fa-users"></i> View Students
                         </a>
