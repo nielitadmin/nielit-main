@@ -73,6 +73,23 @@ if (!function_exists('payment_gateway_ensure_schema')) {
             $conn->query("ALTER TABLE courses ADD COLUMN online_payment_categories VARCHAR(255) NULL DEFAULT 'General,OBC,SC,ST,EWS'");
         }
 
+        // Per-scheme online payment override columns on course_schemes
+        $csTbl = $conn->query("SHOW TABLES LIKE 'course_schemes'");
+        if ($csTbl && $csTbl->num_rows > 0) {
+            $pmCol = $conn->query("SHOW COLUMNS FROM course_schemes LIKE 'payment_mode'");
+            if ($pmCol && $pmCol->num_rows === 0) {
+                $conn->query("ALTER TABLE course_schemes ADD COLUMN payment_mode VARCHAR(20) NOT NULL DEFAULT 'default'");
+            }
+            $saCol = $conn->query("SHOW COLUMNS FROM course_schemes LIKE 'online_receive_amount'");
+            if ($saCol && $saCol->num_rows === 0) {
+                $conn->query("ALTER TABLE course_schemes ADD COLUMN online_receive_amount INT NULL DEFAULT NULL");
+            }
+            $scCol = $conn->query("SHOW COLUMNS FROM course_schemes LIKE 'online_payment_categories'");
+            if ($scCol && $scCol->num_rows === 0) {
+                $conn->query("ALTER TABLE course_schemes ADD COLUMN online_payment_categories VARCHAR(255) NULL DEFAULT NULL");
+            }
+        }
+
         foreach (payment_gateway_catalog() as $provider => $meta) {
             $stmt = $conn->prepare('SELECT id FROM payment_gateway_accounts WHERE provider = ? LIMIT 1');
             if (!$stmt) {
@@ -428,10 +445,56 @@ if (!function_exists('payment_gateway_ensure_schema')) {
         <?php
     }
 
-    function payment_course_offer(mysqli $conn, int $courseId, ?string $studentCategory = null): array
+    function payment_resolve_student_category_scheme(mysqli $conn, string $studentCode, int $courseId = 0, int $recordId = 0): array
+    {
+        $cat = '';
+        $schemeId = 0;
+        if ($recordId > 0) {
+            $st = $conn->prepare("SELECT category, scheme_id FROM students WHERE id = ? LIMIT 1");
+            if ($st) {
+                $st->bind_param('i', $recordId);
+                $st->execute();
+                if ($r = $st->get_result()->fetch_assoc()) {
+                    $cat = (string) ($r['category'] ?? '');
+                    $schemeId = (int) ($r['scheme_id'] ?? 0);
+                }
+                $st->close();
+                return ['category' => $cat, 'scheme_id' => $schemeId];
+            }
+        }
+        if ($studentCode !== '' && $courseId > 0) {
+            $st = $conn->prepare("SELECT category, scheme_id FROM students WHERE student_id = ? AND course_id = ? ORDER BY id DESC LIMIT 1");
+            if ($st) {
+                $st->bind_param('si', $studentCode, $courseId);
+                $st->execute();
+                if ($r = $st->get_result()->fetch_assoc()) {
+                    $cat = (string) ($r['category'] ?? '');
+                    $schemeId = (int) ($r['scheme_id'] ?? 0);
+                    $st->close();
+                    return ['category' => $cat, 'scheme_id' => $schemeId];
+                }
+                $st->close();
+            }
+        }
+        if ($studentCode !== '') {
+            $st = $conn->prepare("SELECT category, scheme_id FROM students WHERE student_id = ? OR id = ? ORDER BY id DESC LIMIT 1");
+            if ($st) {
+                $st->bind_param('ss', $studentCode, $studentCode);
+                $st->execute();
+                if ($r = $st->get_result()->fetch_assoc()) {
+                    $cat = (string) ($r['category'] ?? '');
+                    $schemeId = (int) ($r['scheme_id'] ?? 0);
+                }
+                $st->close();
+            }
+        }
+        return ['category' => $cat, 'scheme_id' => $schemeId];
+    }
+
+    function payment_course_offer(mysqli $conn, int $courseId, ?string $studentCategory = null, ?int $schemeId = null): array
     {
         payment_gateway_ensure_schema($conn);
-        $empty = ['enabled' => false, 'amount' => 0.0, 'course_name' => '', 'course_id' => $courseId, 'category_exempt' => false, 'categories' => []];
+        $empty = ['enabled' => false, 'amount' => 0.0, 'course_name' => '', 'course_id' => $courseId, 'category_exempt' => false, 'categories' => [], 'payment_mode' => 'default', 'scheme_id' => $schemeId];
         if ($courseId <= 0) {
             return $empty;
         }
@@ -447,8 +510,51 @@ if (!function_exists('payment_gateway_ensure_schema')) {
         if (!$row) {
             return $empty;
         }
+        $paymentEnabledFlag = (int) ($row['online_payment_enabled'] ?? 0) === 1;
         $total = (int) ($row['online_receive_amount'] ?? 0);
         $catString = payment_normalize_categories($row['online_payment_categories'] ?? 'General,OBC,SC,ST,EWS');
+        $paymentMode = 'default';
+
+        // Per-scheme override from course_schemes (if schemeId is given)
+        if ($schemeId !== null && $schemeId > 0) {
+            $csStmt = $conn->prepare('SELECT payment_mode, online_receive_amount, online_payment_categories FROM course_schemes WHERE course_id = ? AND scheme_id = ? LIMIT 1');
+            if ($csStmt) {
+                $csStmt->bind_param('ii', $courseId, $schemeId);
+                $csStmt->execute();
+                $csRow = $csStmt->get_result()->fetch_assoc();
+                $csStmt->close();
+                if ($csRow) {
+                    $mode = strtolower(trim((string) ($csRow['payment_mode'] ?? 'default')));
+                    if ($mode === 'free') {
+                        return [
+                            'enabled' => false,
+                            'amount' => 0.0,
+                            'receive_amount' => 0,
+                            'platform_fee' => 0.0,
+                            'platform_percent' => payment_platform_percent(),
+                            'course_name' => (string) ($row['course_name'] ?? ''),
+                            'course_id' => (int) $row['id'],
+                            'categories' => [],
+                            'category_exempt' => true,
+                            'payment_mode' => 'free',
+                            'scheme_id' => $schemeId,
+                        ];
+                    }
+                    if ($mode === 'custom') {
+                        $paymentMode = 'custom';
+                        $paymentEnabledFlag = true;
+                        $schemeAmount = (int) ($csRow['online_receive_amount'] ?? 0);
+                        if ($schemeAmount > 0) {
+                            $total = $schemeAmount;
+                        }
+                        if (!empty($csRow['online_payment_categories'])) {
+                            $catString = payment_normalize_categories((string) $csRow['online_payment_categories']);
+                        }
+                    }
+                }
+            }
+        }
+
         $allowedCats = array_map('trim', explode(',', $catString));
 
         $isCategoryEligible = true;
@@ -456,14 +562,14 @@ if (!function_exists('payment_gateway_ensure_schema')) {
         if ($studentCategory !== null && trim($studentCategory) !== '') {
             $trimmedCategory = trim($studentCategory);
             $isCategoryEligible = in_array($trimmedCategory, $allowedCats, true);
-            if (!$isCategoryEligible && (int) ($row['online_payment_enabled'] ?? 0) === 1 && $total > 0) {
+            if (!$isCategoryEligible && $paymentEnabledFlag && $total > 0) {
                 $categoryExempt = true;
             }
         }
 
         // Admin enters final total; no platform markup
         $charge = ['receive' => $total, 'platform_fee' => 0.0, 'total' => (float) $total, 'platform_percent' => payment_platform_percent()];
-        $enabled = (int) ($row['online_payment_enabled'] ?? 0) === 1 && $total > 0 && $isCategoryEligible;
+        $enabled = $paymentEnabledFlag && $total > 0 && $isCategoryEligible;
         return [
             'enabled' => $enabled,
             'amount' => $charge['total'],
@@ -474,6 +580,8 @@ if (!function_exists('payment_gateway_ensure_schema')) {
             'course_id' => (int) $row['id'],
             'categories' => $allowedCats,
             'category_exempt' => $categoryExempt,
+            'payment_mode' => $paymentMode,
+            'scheme_id' => $schemeId,
         ];
     }
 
@@ -493,21 +601,18 @@ if (!function_exists('payment_gateway_ensure_schema')) {
         return (float) ($row['paid'] ?? 0);
     }
 
-    function payment_student_status_label(mysqli $conn, string $studentCode, int $courseId, ?string $studentCategory = null): string
+    function payment_student_status_label(mysqli $conn, string $studentCode, int $courseId, ?string $studentCategory = null, ?int $schemeId = null): string
     {
-        if ($studentCategory === null && $studentCode !== '') {
-            $catStmt = $conn->prepare("SELECT category FROM students WHERE student_id = ? OR id = ? LIMIT 1");
-            if ($catStmt) {
-                $catStmt->bind_param('ss', $studentCode, $studentCode);
-                $catStmt->execute();
-                $catRes = $catStmt->get_result()->fetch_assoc();
-                $catStmt->close();
-                if ($catRes && !empty($catRes['category'])) {
-                    $studentCategory = (string) $catRes['category'];
-                }
+        if (($studentCategory === null || $schemeId === null) && $studentCode !== '') {
+            $resolved = payment_resolve_student_category_scheme($conn, $studentCode, $courseId);
+            if ($studentCategory === null && $resolved['category'] !== '') {
+                $studentCategory = $resolved['category'];
+            }
+            if ($schemeId === null && $resolved['scheme_id'] > 0) {
+                $schemeId = $resolved['scheme_id'];
             }
         }
-        $offer = payment_course_offer($conn, $courseId, $studentCategory);
+        $offer = payment_course_offer($conn, $courseId, $studentCategory, $schemeId);
         if (!$offer['enabled']) {
             if (!empty($offer['category_exempt'])) {
                 return 'exempted';
@@ -916,7 +1021,8 @@ if (!function_exists('payment_gateway_ensure_schema')) {
         if (!$gateway) {
             return ['ok' => false, 'error' => 'Online payment is not configured yet. Please contact the centre.'];
         }
-        $offer = payment_course_offer($conn, $courseId);
+        $resolved = payment_resolve_student_category_scheme($conn, $studentCode, $courseId, $recordId);
+        $offer = payment_course_offer($conn, $courseId, $resolved['category'] ?: null, $resolved['scheme_id'] ?: null);
         if (!$offer['enabled']) {
             return ['ok' => false, 'error' => 'This course does not collect fees online.'];
         }
@@ -1151,7 +1257,8 @@ if (!function_exists('payment_gateway_ensure_schema')) {
         if (!$gateway || empty($gateway['is_enabled']) || trim((string) $gateway['key_id']) === '' || trim((string) $gateway['key_secret']) === '') {
             return ['ok' => false, 'error' => ($catalog[$provider]['name'] ?? 'This gateway') . ' is not switched on.'];
         }
-        $offer = payment_course_offer($conn, $courseId);
+        $resolved = payment_resolve_student_category_scheme($conn, $studentCode, $courseId, $recordId);
+        $offer = payment_course_offer($conn, $courseId, $resolved['category'] ?: null, $resolved['scheme_id'] ?: null);
         if (!$offer['enabled']) {
             return ['ok' => false, 'error' => 'This course does not collect fees online.'];
         }
@@ -1435,7 +1542,8 @@ if (!function_exists('payment_gateway_ensure_schema')) {
             if ($onlineCourseId <= 0 || isset($seenOnlineCourse[$onlineCourseId])) {
                 continue;
             }
-            $offer = payment_course_offer($conn, $onlineCourseId, $studentCategory);
+            $erowSchemeId = !empty($erow['scheme_id']) ? (int) $erow['scheme_id'] : null;
+            $offer = payment_course_offer($conn, $onlineCourseId, $studentCategory, $erowSchemeId);
             if (empty($offer['enabled'])) {
                 continue;
             }
@@ -1466,24 +1574,21 @@ if (!function_exists('payment_gateway_ensure_schema')) {
         return $onlineFeeCourses;
     }
 
-    function payment_student_is_course_exempt(mysqli $conn, string $studentCode, int $courseId, ?string $studentCategory = null): bool
+    function payment_student_is_course_exempt(mysqli $conn, string $studentCode, int $courseId, ?string $studentCategory = null, ?int $schemeId = null): bool
     {
         if ($courseId <= 0) {
             return false;
         }
-        if ($studentCategory === null && $studentCode !== '') {
-            $catStmt = $conn->prepare("SELECT category FROM students WHERE student_id = ? OR id = ? LIMIT 1");
-            if ($catStmt) {
-                $catStmt->bind_param('ss', $studentCode, $studentCode);
-                $catStmt->execute();
-                $catRes = $catStmt->get_result()->fetch_assoc();
-                $catStmt->close();
-                if ($catRes && !empty($catRes['category'])) {
-                    $studentCategory = (string) $catRes['category'];
-                }
+        if (($studentCategory === null || $schemeId === null) && $studentCode !== '') {
+            $resolved = payment_resolve_student_category_scheme($conn, $studentCode, $courseId);
+            if ($studentCategory === null && $resolved['category'] !== '') {
+                $studentCategory = $resolved['category'];
+            }
+            if ($schemeId === null && $resolved['scheme_id'] > 0) {
+                $schemeId = $resolved['scheme_id'];
             }
         }
-        $offer = payment_course_offer($conn, $courseId, $studentCategory);
+        $offer = payment_course_offer($conn, $courseId, $studentCategory, $schemeId);
         return !empty($offer['category_exempt']);
     }
 

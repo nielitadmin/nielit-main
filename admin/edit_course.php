@@ -446,7 +446,11 @@ if (isset($_POST['update_course'])) {
 
             $savedSchemeIds = [];
             if (isset($_POST['schemes']) && !empty($_POST['schemes'])) {
-                $insert_scheme_sql = "INSERT INTO course_schemes (course_id, scheme_id) VALUES (?, ?)";
+                $schemeModesPost = $_POST['scheme_payment_mode'] ?? [];
+                $schemeAmountsPost = $_POST['scheme_online_amount'] ?? [];
+                $schemeCatsPost = $_POST['scheme_payment_categories'] ?? [];
+
+                $insert_scheme_sql = "INSERT INTO course_schemes (course_id, scheme_id, payment_mode, online_receive_amount, online_payment_categories) VALUES (?, ?, ?, ?, ?)";
                 $stmt_insert = $conn->prepare($insert_scheme_sql);
 
                 if ($stmt_insert) {
@@ -455,7 +459,20 @@ if (isset($_POST['update_course'])) {
                         if ($scheme_id <= 0) {
                             continue;
                         }
-                        $stmt_insert->bind_param("ii", $course_id, $scheme_id);
+                        $mode = strtolower(trim((string) ($schemeModesPost[$scheme_id] ?? 'default')));
+                        if (!in_array($mode, ['default', 'free', 'custom'], true)) {
+                            $mode = 'default';
+                        }
+                        $amtRaw = trim((string) ($schemeAmountsPost[$scheme_id] ?? ''));
+                        $schemeAmt = ($mode === 'custom' && $amtRaw !== '' && (int) $amtRaw > 0) ? (int) $amtRaw : null;
+                        $schemeCats = null;
+                        if ($mode === 'custom') {
+                            $catsRaw = $schemeCatsPost[$scheme_id] ?? [];
+                            $schemeCats = is_array($catsRaw) && !empty($catsRaw)
+                                ? payment_normalize_categories($catsRaw)
+                                : 'General,OBC,SC,ST,EWS';
+                        }
+                        $stmt_insert->bind_param("iisis", $course_id, $scheme_id, $mode, $schemeAmt, $schemeCats);
                         $stmt_insert->execute();
                         $savedSchemeIds[] = $scheme_id;
                     }
@@ -765,16 +782,23 @@ $active_theme = loadActiveTheme($conn);
                         $schemes_query = "SELECT * FROM schemes WHERE status = 'Active' ORDER BY scheme_name";
                         $schemes_result = $conn->query($schemes_query);
                         
-                        $selected_schemes_query = "SELECT scheme_id FROM course_schemes WHERE course_id = ?";
+                        $selected_schemes_query = "SELECT scheme_id, payment_mode, online_receive_amount, online_payment_categories FROM course_schemes WHERE course_id = ?";
                         $stmt_schemes = $conn->prepare($selected_schemes_query);
                         
                         $selected_schemes = [];
+                        $selected_scheme_rules = [];
                         if ($stmt_schemes) {
                             $stmt_schemes->bind_param("i", $course_id);
                             $stmt_schemes->execute();
                             $selected_result = $stmt_schemes->get_result();
                             while ($row = $selected_result->fetch_assoc()) {
-                                $selected_schemes[] = $row['scheme_id'];
+                                $sid = (int) $row['scheme_id'];
+                                $selected_schemes[] = $sid;
+                                $selected_scheme_rules[$sid] = [
+                                    'payment_mode' => (string) ($row['payment_mode'] ?? 'default'),
+                                    'online_receive_amount' => $row['online_receive_amount'] !== null ? (int) $row['online_receive_amount'] : null,
+                                    'online_payment_categories' => (string) ($row['online_payment_categories'] ?? 'General,OBC,SC,ST,EWS'),
+                                ];
                             }
                             $stmt_schemes->close();
                         } else {
@@ -786,18 +810,55 @@ $active_theme = loadActiveTheme($conn);
                         <div id="editSchemeList" style="background: #f8f9fa; padding: 16px; border-radius: 6px; border: 1px solid #dee2e6;">
                             <?php if ($schemes_result && $schemes_result->num_rows > 0): ?>
                                 <?php while ($scheme = $schemes_result->fetch_assoc()): ?>
-                                    <?php $linkedCentres = $schemeCentreMap[(int) $scheme['id']] ?? []; ?>
-                                    <label class="scheme-centre-option" data-centres="<?php echo htmlspecialchars(implode(',', $linkedCentres)); ?>" style="align-items: center; gap: 8px; margin-bottom: 8px; cursor: pointer;">
-                                        <input type="checkbox" 
-                                               name="schemes[]" 
-                                               class="course-scheme-checkbox"
-                                               value="<?php echo $scheme['id']; ?>"
-                                               data-label="<?php echo htmlspecialchars(($scheme['scheme_code'] ?? '') . ' — ' . ($scheme['scheme_name'] ?? ''), ENT_QUOTES); ?>"
-                                               <?php echo in_array($scheme['id'], $selected_schemes) ? 'checked' : ''; ?>
-                                               style="width: 18px; height: 18px;">
-                                        <span style="font-weight: 500;"><?php echo htmlspecialchars($scheme['scheme_name']); ?></span>
-                                        <span style="color: #6c757d; font-size: 12px;">(<?php echo htmlspecialchars($scheme['scheme_code']); ?>)</span>
-                                    </label>
+                                    <?php
+                                    $sid = (int) $scheme['id'];
+                                    $linkedCentres = $schemeCentreMap[$sid] ?? [];
+                                    $isChecked = in_array($sid, $selected_schemes, true);
+                                    $sRule = $selected_scheme_rules[$sid] ?? ['payment_mode' => 'default', 'online_receive_amount' => null, 'online_payment_categories' => 'General,OBC,SC,ST,EWS'];
+                                    $sMode = $sRule['payment_mode'];
+                                    $sCats = array_map('trim', explode(',', payment_normalize_categories($sRule['online_payment_categories'])));
+                                    ?>
+                                    <div class="scheme-centre-option" data-centres="<?php echo htmlspecialchars(implode(',', $linkedCentres)); ?>" style="flex-direction: column; align-items: stretch; margin-bottom: 10px; padding: 8px 10px; background: #fff; border: 1px solid #e2e8f0; border-radius: 6px;">
+                                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; margin: 0;">
+                                            <input type="checkbox" 
+                                                   name="schemes[]" 
+                                                   class="course-scheme-checkbox"
+                                                   value="<?php echo $sid; ?>"
+                                                   data-label="<?php echo htmlspecialchars(($scheme['scheme_code'] ?? '') . ' — ' . ($scheme['scheme_name'] ?? ''), ENT_QUOTES); ?>"
+                                                   <?php echo $isChecked ? 'checked' : ''; ?>
+                                                   onchange="toggleSchemePaymentBox(<?php echo $sid; ?>, this.checked)"
+                                                   style="width: 18px; height: 18px;">
+                                            <span style="font-weight: 500;"><?php echo htmlspecialchars($scheme['scheme_name']); ?></span>
+                                            <span style="color: #6c757d; font-size: 12px;">(<?php echo htmlspecialchars($scheme['scheme_code']); ?>)</span>
+                                        </label>
+                                        <div id="scheme_pay_box_<?php echo $sid; ?>" style="display: <?php echo $isChecked ? 'block' : 'none'; ?>; margin-top: 8px; padding: 8px 10px; background: #f8fafc; border-left: 3px solid #3b82f6; border-radius: 4px; font-size: 13px;">
+                                            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
+                                                <label style="margin: 0; font-weight: 600; color: #334155;">Fee Rule:</label>
+                                                <select name="scheme_payment_mode[<?php echo $sid; ?>]" class="form-control" style="width: auto; min-width: 220px; padding: 4px 8px; font-size: 13px;" onchange="toggleSchemeCustomFields(<?php echo $sid; ?>, this.value)">
+                                                    <option value="default" <?php echo $sMode === 'default' ? 'selected' : ''; ?>>Use Course Default</option>
+                                                    <option value="free" <?php echo $sMode === 'free' ? 'selected' : ''; ?>>Free / Exempt All (No Online Payment)</option>
+                                                    <option value="custom" <?php echo $sMode === 'custom' ? 'selected' : ''; ?>>Custom Categories / Amount (e.g. Paid for SC/ST)</option>
+                                                </select>
+                                            </div>
+                                            <div id="scheme_custom_fields_<?php echo $sid; ?>" style="display: <?php echo $sMode === 'custom' ? 'block' : 'none'; ?>; margin-top: 8px; padding-top: 8px; border-top: 1px dashed #cbd5e1;">
+                                                <div style="margin-bottom: 6px;">
+                                                    <label style="font-size: 12px; color: #475569; margin-bottom: 2px; display: block;">Custom Amount (₹, leave blank to use course amount):</label>
+                                                    <input type="number" min="0" name="scheme_online_amount[<?php echo $sid; ?>]" value="<?php echo $sRule['online_receive_amount'] !== null ? (int) $sRule['online_receive_amount'] : ''; ?>" placeholder="Course default" class="form-control" style="max-width: 180px; padding: 4px 8px; font-size: 13px;">
+                                                </div>
+                                                <div>
+                                                    <span style="font-size: 12px; color: #475569; display: block; margin-bottom: 4px;">Categories who MUST pay under this scheme (unchecked = exempted):</span>
+                                                    <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                                                        <?php foreach (['General', 'OBC', 'SC', 'ST', 'EWS'] as $catOpt): ?>
+                                                        <label style="display: inline-flex; align-items: center; gap: 4px; font-size: 12px; cursor: pointer; margin: 0;">
+                                                            <input type="checkbox" name="scheme_payment_categories[<?php echo $sid; ?>][]" value="<?php echo $catOpt; ?>" <?php echo in_array($catOpt, $sCats, true) ? 'checked' : ''; ?>>
+                                                            <?php echo $catOpt; ?>
+                                                        </label>
+                                                        <?php endforeach; ?>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
                                 <?php endwhile; ?>
                             <?php else: ?>
                                 <p style="color: #6c757d; margin: 0;">
@@ -806,6 +867,16 @@ $active_theme = loadActiveTheme($conn);
                                 </p>
                             <?php endif; ?>
                         </div>
+                        <script>
+                        function toggleSchemePaymentBox(sid, checked) {
+                            var el = document.getElementById('scheme_pay_box_' + sid);
+                            if (el) el.style.display = checked ? 'block' : 'none';
+                        }
+                        function toggleSchemeCustomFields(sid, mode) {
+                            var el = document.getElementById('scheme_custom_fields_' + sid);
+                            if (el) el.style.display = (mode === 'custom') ? 'block' : 'none';
+                        }
+                        </script>
                         <div style="margin-top: 12px; padding: 12px; background: #e8f4fd; border: 1px solid #b6d4fe; border-radius: 6px;">
                             <p style="margin: 0 0 10px; font-size: 0.9rem; color: #0c5460;">
                                 <i class="fas fa-info-circle"></i>

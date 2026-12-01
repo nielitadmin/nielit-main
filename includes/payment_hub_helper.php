@@ -312,18 +312,10 @@ if (!function_exists('payment_hub_config')) {
         string $phone
     ): array {
         $cfg = payment_hub_config();
-        $studentCategory = '';
-        $cStmt = $conn->prepare("SELECT category FROM students WHERE student_id = ? OR id = ? LIMIT 1");
-        if ($cStmt) {
-            $cStmt->bind_param('ss', $studentCode, $studentCode);
-            $cStmt->execute();
-            $cRow = $cStmt->get_result()->fetch_assoc();
-            $cStmt->close();
-            if ($cRow && !empty($cRow['category'])) {
-                $studentCategory = (string) $cRow['category'];
-            }
-        }
-        $offer = payment_course_offer($conn, $courseId, $studentCategory);
+        $resolved = payment_resolve_student_category_scheme($conn, $studentCode, $courseId, $recordId);
+        $studentCategory = $resolved['category'];
+        $studentSchemeId = $resolved['scheme_id'] > 0 ? $resolved['scheme_id'] : null;
+        $offer = payment_course_offer($conn, $courseId, $studentCategory ?: null, $studentSchemeId);
         if (!$offer['enabled']) {
             if (!empty($offer['category_exempt'])) {
                 return ['ok' => false, 'error' => 'You are exempted from paying this online course fee under candidate category ' . htmlspecialchars($studentCategory) . '.'];

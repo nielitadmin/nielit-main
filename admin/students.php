@@ -2447,8 +2447,9 @@ if ($other_gender_count > 0) {
                             <td>
                                 <?php
                                 $rowCategory = (string)($row['category'] ?? '');
+                                $rowSchemeId = !empty($row['scheme_id']) ? (int)$row['scheme_id'] : null;
                                 $feeState = $row_course_id > 0
-                                    ? payment_student_status_label($conn, (string) $row['student_id'], $row_course_id, $rowCategory)
+                                    ? payment_student_status_label($conn, (string) $row['student_id'], $row_course_id, $rowCategory, $rowSchemeId)
                                     : 'not_required';
                                 $feeInvoices = $row_course_id > 0
                                     ? payment_student_course_invoices($conn, (string) $row['student_id'], $row_course_id)
