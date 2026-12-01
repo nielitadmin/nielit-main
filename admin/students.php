@@ -603,6 +603,75 @@ if (isset($_POST['bulk_remove_course_enrollment'])) {
     exit();
 }
 
+// ─── HANDLE: Change student scheme/project (Admin & Course Coordinator) ──────
+if (isset($_POST['change_student_scheme'])) {
+    if ($is_front_office) {
+        $_SESSION['message'] = 'Access denied. Front Office Desk cannot change student schemes.';
+        $_SESSION['message_type'] = 'danger';
+        header('Location: ' . studentsRedirectFromSource($_POST));
+        exit();
+    }
+
+    $target_record_id = (int)($_POST['student_record_id'] ?? 0);
+    $new_scheme_id    = normalizeEnrollmentSchemeId($_POST['scheme_id'] ?? null);
+
+    if ($target_record_id <= 0) {
+        $_SESSION['message'] = 'Invalid student record selected.';
+        $_SESSION['message_type'] = 'warning';
+        header('Location: ' . studentsRedirectFromSource($_POST));
+        exit();
+    }
+
+    $rec_stmt = $conn->prepare('SELECT id, student_id, name, course_id FROM students WHERE id = ? LIMIT 1');
+    $rec_row = null;
+    if ($rec_stmt) {
+        $rec_stmt->bind_param('i', $target_record_id);
+        $rec_stmt->execute();
+        $rec_row = $rec_stmt->get_result()->fetch_assoc();
+        $rec_stmt->close();
+    }
+
+    if (!$rec_row) {
+        $_SESSION['message'] = 'Student record not found.';
+        $_SESSION['message_type'] = 'danger';
+        header('Location: ' . studentsRedirectFromSource($_POST));
+        exit();
+    }
+
+    $target_course_id = (int)($rec_row['course_id'] ?? 0);
+    if ($is_course_coordinator && !empty($admin_course_ids) && !in_array($target_course_id, $admin_course_ids, true)) {
+        $_SESSION['message'] = 'Access denied. You can only change schemes for your assigned courses.';
+        $_SESSION['message_type'] = 'danger';
+        header('Location: ' . studentsRedirectFromSource($_POST));
+        exit();
+    }
+
+    $result = adminUpdateStudentScheme($conn, $target_record_id, $new_scheme_id);
+    if (!empty($result['success']) && file_exists(__DIR__ . '/../includes/activity_logger.php')) {
+        require_once __DIR__ . '/../includes/activity_logger.php';
+        if (function_exists('logStudentAdminActivity')) {
+            logStudentAdminActivity(
+                $conn,
+                'student_scheme_updated',
+                'Updated scheme/project for student ' . ($rec_row['name'] ?? '') . ' (' . ($rec_row['student_id'] ?? '') . ').',
+                (string)($rec_row['student_id'] ?? ''),
+                (string)($rec_row['name'] ?? ''),
+                [
+                    'source' => 'manage_students',
+                    'student_record_id' => $target_record_id,
+                    'course_id' => $target_course_id,
+                    'scheme_id' => $new_scheme_id,
+                ]
+            );
+        }
+    }
+
+    $_SESSION['message'] = $result['message'] ?? 'Scheme update completed.';
+    $_SESSION['message_type'] = !empty($result['success']) ? 'success' : 'danger';
+    header('Location: ' . studentsRedirectFromSource($_POST));
+    exit();
+}
+
 // ─── STAT CARDS ───────────────────────────────────────────────────────────────
 // Helper: run a COUNT query safely
 function runCount($conn, $sql, $types = '', $values = []) {
@@ -693,6 +762,31 @@ $batches_load   = loadBatches($conn, $is_course_coordinator, $admin_id, $has_cre
 if ($batches_load) {
     while ($batch_row = $batches_load->fetch_assoc()) {
         $active_batches[] = $batch_row;
+    }
+}
+
+// Load schemes linked per course (only schemes configured when creating/editing each course)
+$course_schemes_map = [];
+if (function_exists('hasSchemeEnrollmentColumns') && hasSchemeEnrollmentColumns($conn)) {
+    $cs_res = @$conn->query(
+        "SELECT cs.course_id, s.id AS scheme_id, s.scheme_name, s.scheme_code
+         FROM course_schemes cs
+         INNER JOIN schemes s ON s.id = cs.scheme_id
+         WHERE s.status = 'Active'
+         ORDER BY s.scheme_name ASC"
+    );
+    if ($cs_res) {
+        while ($cs_row = $cs_res->fetch_assoc()) {
+            $cid = (int)($cs_row['course_id'] ?? 0);
+            if ($cid <= 0) {
+                continue;
+            }
+            $course_schemes_map[$cid][] = [
+                'id'          => (int)$cs_row['scheme_id'],
+                'scheme_name' => (string)($cs_row['scheme_name'] ?? ''),
+                'scheme_code' => (string)($cs_row['scheme_code'] ?? ''),
+            ];
+        }
     }
 }
 
@@ -2475,6 +2569,20 @@ if ($other_gender_count > 0) {
                                                 data-enrollments="<?php echo htmlspecialchars(json_encode($batch_assign_enrollments), ENT_QUOTES, 'UTF-8'); ?>">
                                             <i class="fas fa-plus-circle"></i>
                                         </button>
+                                        <?php $row_course_schemes = $course_schemes_map[$row_course_id] ?? []; ?>
+                                        <?php if (!empty($row_course_schemes)): ?>
+                                        <button type="button"
+                                                class="btn btn-outline-primary btn-sm change-scheme-btn"
+                                                title="Change Scheme / Project"
+                                                data-student-record-id="<?php echo $primary_record_id; ?>"
+                                                data-student-name="<?php echo htmlspecialchars($row['name']); ?>"
+                                                data-course="<?php echo $course_display; ?>"
+                                                data-course-id="<?php echo $row_course_id; ?>"
+                                                data-scheme-id="<?php echo (int)($row['scheme_id'] ?? 0); ?>"
+                                                data-enrollments="<?php echo htmlspecialchars(json_encode($batch_assign_enrollments), ENT_QUOTES, 'UTF-8'); ?>">
+                                            <i class="fas fa-project-diagram"></i>
+                                        </button>
+                                        <?php endif; ?>
                                     <?php endif; ?>
                                 <?php else: ?>
                                     <a href="<?php echo htmlspecialchars(relative_url('edit_student.php')); ?>?id=<?php echo urlencode($row['student_id']); ?>"
@@ -2622,6 +2730,53 @@ if ($other_gender_count > 0) {
         </form>
     </div>
 </div>
+
+<!-- Change Scheme / Project Modal -->
+<?php if (!$is_front_office): ?>
+<div id="changeSchemeModal" class="batch-modal">
+    <div class="batch-modal-content">
+        <div class="batch-modal-header">
+            <h3><i class="fas fa-project-diagram"></i> Change Student Scheme / Project</h3>
+            <button class="close-modal" onclick="closeChangeSchemeModal()">&times;</button>
+        </div>
+        <div class="batch-info">
+            <p><strong>Student:</strong> <span id="scheme-modal-student-name"></span></p>
+            <p><strong>Course:</strong> <span id="scheme-modal-course"></span></p>
+            <p style="font-size:12px;color:#64748b;margin-top:6px;">
+                <i class="fas fa-info-circle"></i> Only schemes/projects linked to this course are shown. Changing the scheme updates which batches appear in Assign to Batch.
+            </p>
+        </div>
+        <form method="POST" action="<?php echo htmlspecialchars(adminStudentsPageUrl()); ?>" id="change-scheme-form">
+            <input type="hidden" name="filter_course" value="<?php echo htmlspecialchars($selected_course); ?>">
+            <input type="hidden" name="filter_gender" value="<?php echo htmlspecialchars($selected_gender); ?>">
+            <input type="hidden" name="filter_scheme" value="<?php echo htmlspecialchars($selected_scheme); ?>">
+            <?php renderStudentCategoryHiddenInputs($selected_categories); ?>
+            <input type="hidden" name="filter_status" value="<?php echo htmlspecialchars($selected_status); ?>">
+            <input type="hidden" name="start_date"    value="<?php echo htmlspecialchars($start_date); ?>">
+            <input type="hidden" name="end_date"      value="<?php echo htmlspecialchars($end_date); ?>">
+            <input type="hidden" name="page"          value="<?php echo (int)$page; ?>">
+            <input type="hidden" name="per_page"      value="<?php echo (int)$per_page; ?>">
+            <div class="form-group" id="scheme-modal-record-wrap" style="display:none;margin-bottom:12px;">
+                <label class="form-label">Select Enrollment Record</label>
+                <select id="scheme-modal-record-select" class="form-control"></select>
+            </div>
+            <input type="hidden" name="student_record_id" id="scheme-modal-record-id" value="">
+            <div class="form-group">
+                <label class="form-label">Select Scheme / Project</label>
+                <select name="scheme_id" id="change-scheme-select" class="form-control" required></select>
+            </div>
+            <div style="display:flex;gap:10px;margin-top:20px;">
+                <button type="submit" name="change_student_scheme" class="btn btn-primary" style="flex:1;">
+                    <i class="fas fa-save"></i> Save Scheme
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="closeChangeSchemeModal()" style="flex:1;">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+<?php endif; ?>
 
 <!-- Bulk Batch Assignment Modal -->
 <div id="bulkBatchModal" class="batch-modal">
@@ -2941,6 +3096,68 @@ const ALL_BATCHES = <?php
     }, $active_batches);
     echo json_encode($batch_js, JSON_UNESCAPED_UNICODE);
 ?>;
+
+const ALL_COURSE_SCHEMES = <?php echo json_encode($course_schemes_map, JSON_UNESCAPED_UNICODE); ?>;
+
+function openChangeSchemeModal(studentRecordId, studentName, courseName, courseId, currentSchemeId, enrollmentsJson) {
+    const modal = document.getElementById('changeSchemeModal');
+    if (!modal) return;
+    document.getElementById('scheme-modal-student-name').textContent = studentName || '';
+    document.getElementById('scheme-modal-course').textContent = courseName || '';
+
+    const schemes = ALL_COURSE_SCHEMES[String(courseId)] || [];
+    const schemeSelect = document.getElementById('change-scheme-select');
+    schemeSelect.innerHTML = '';
+    schemes.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = String(s.id);
+        opt.textContent = s.scheme_code ? `${s.scheme_name} (${s.scheme_code})` : s.scheme_name;
+        schemeSelect.appendChild(opt);
+    });
+
+    let enrollments = [];
+    try { enrollments = JSON.parse(enrollmentsJson || '[]'); } catch (e) { enrollments = []; }
+
+    const recWrap = document.getElementById('scheme-modal-record-wrap');
+    const recSel  = document.getElementById('scheme-modal-record-select');
+    const recIdInput = document.getElementById('scheme-modal-record-id');
+
+    if (enrollments.length > 1) {
+        recWrap.style.display = 'block';
+        recSel.innerHTML = '';
+        enrollments.forEach(enr => {
+            const opt = document.createElement('option');
+            opt.value = String(enr.record_id);
+            opt.dataset.schemeId = String(enr.scheme_id || 0);
+            opt.textContent = `#${enr.record_id} — Current: ${enr.scheme_name || 'Not set'}`;
+            recSel.appendChild(opt);
+        });
+        recIdInput.value = String(enrollments[0].record_id);
+        schemeSelect.value = String(enrollments[0].scheme_id || (schemes[0] ? schemes[0].id : ''));
+        recSel.onchange = function () {
+            recIdInput.value = this.value;
+            const chosen = this.options[this.selectedIndex];
+            if (chosen && chosen.dataset.schemeId && chosen.dataset.schemeId !== '0') {
+                schemeSelect.value = chosen.dataset.schemeId;
+            }
+        };
+    } else {
+        recWrap.style.display = 'none';
+        const effectiveRecId = enrollments.length === 1 ? enrollments[0].record_id : studentRecordId;
+        const effectiveSchemeId = enrollments.length === 1 ? enrollments[0].scheme_id : currentSchemeId;
+        recIdInput.value = String(effectiveRecId || '');
+        if (effectiveSchemeId && String(effectiveSchemeId) !== '0') {
+            schemeSelect.value = String(effectiveSchemeId);
+        }
+    }
+
+    modal.classList.add('show');
+}
+
+function closeChangeSchemeModal() {
+    const modal = document.getElementById('changeSchemeModal');
+    if (modal) modal.classList.remove('show');
+}
 
 function schemeMatchesBatch(studentSchemeId, batchSchemeId) {
     const s = parseInt(studentSchemeId, 10) || 0;
@@ -3271,6 +3488,20 @@ document.addEventListener('DOMContentLoaded', function () {
                 this.dataset.schemeId || '0',
                 this.dataset.courseId || '0',
                 this.dataset.assignedBatchIds || '',
+                this.dataset.enrollments || '[]'
+            );
+        });
+    });
+
+    // Change scheme buttons
+    document.querySelectorAll('.change-scheme-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+            openChangeSchemeModal(
+                this.dataset.studentRecordId,
+                this.dataset.studentName,
+                this.dataset.course,
+                this.dataset.courseId || '0',
+                this.dataset.schemeId || '0',
                 this.dataset.enrollments || '[]'
             );
         });
