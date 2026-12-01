@@ -103,7 +103,13 @@ if (!function_exists('batch_assignment_ensure_schema')) {
             return ['success' => false, 'type' => 'error', 'message' => 'Please select at least one batch to assign.'];
         }
 
-        $role = $conn->prepare("SELECT id FROM admin WHERE id = ? AND role = 'course_coordinator' AND is_active = 1");
+        $actorRole = (string) ($_SESSION['admin_role'] ?? '');
+        $isCoordinatorActor = ($actorRole === 'course_coordinator');
+        $allowedTargetSql = $isCoordinatorActor
+            ? "role = 'assistant_course_coordinator'"
+            : "role IN ('course_coordinator', 'assistant_course_coordinator')";
+
+        $role = $conn->prepare("SELECT id, role FROM admin WHERE id = ? AND {$allowedTargetSql} AND is_active = 1");
         if (!$role) {
             return ['success' => false, 'type' => 'error', 'message' => 'Could not check the coordinator.'];
         }
@@ -111,9 +117,24 @@ if (!function_exists('batch_assignment_ensure_schema')) {
         $role->execute();
         if (!$role->get_result()->fetch_assoc()) {
             $role->close();
-            return ['success' => false, 'type' => 'error', 'message' => 'That user is not an active course coordinator.'];
+            return ['success' => false, 'type' => 'error', 'message' => $isCoordinatorActor ? 'That user is not an active assistant course coordinator.' : 'That user is not an active coordinator.'];
         }
         $role->close();
+
+        // If a course_coordinator is delegating, verify each batch belongs to their courses or batches
+        $coordAllowedCourseIds = [];
+        if ($isCoordinatorActor && $assignedBy > 0) {
+            $cs = $conn->prepare('SELECT course_id FROM admin_course_assignments WHERE admin_id = ? AND is_active = 1');
+            if ($cs) {
+                $cs->bind_param('i', $assignedBy);
+                $cs->execute();
+                $cres = $cs->get_result();
+                while ($crow = $cres->fetch_assoc()) {
+                    $coordAllowedCourseIds[(int) $crow['course_id']] = true;
+                }
+                $cs->close();
+            }
+        }
 
         $success = $duplicates = $errors = 0;
         $duplicateNames = [];
@@ -122,7 +143,7 @@ if (!function_exists('batch_assignment_ensure_schema')) {
             if ($batchId <= 0) {
                 continue;
             }
-            $nameStmt = $conn->prepare('SELECT batch_name FROM batches WHERE id = ?');
+            $nameStmt = $conn->prepare('SELECT batch_name, course_id, created_by FROM batches WHERE id = ?');
             if (!$nameStmt) {
                 $errors++;
                 continue;
@@ -134,6 +155,24 @@ if (!function_exists('batch_assignment_ensure_schema')) {
             if (!$batch) {
                 $errors++;
                 continue;
+            }
+            if ($isCoordinatorActor && $assignedBy > 0) {
+                $bCourseId = (int) ($batch['course_id'] ?? 0);
+                $bCreatedBy = (int) ($batch['created_by'] ?? 0);
+                $ownsBatch = ($bCreatedBy === $assignedBy) || isset($coordAllowedCourseIds[$bCourseId]);
+                if (!$ownsBatch) {
+                    $chkB = $conn->prepare('SELECT 1 FROM admin_batch_assignments WHERE admin_id = ? AND batch_id = ? AND is_active = 1 LIMIT 1');
+                    if ($chkB) {
+                        $chkB->bind_param('ii', $assignedBy, $batchId);
+                        $chkB->execute();
+                        $ownsBatch = (bool) $chkB->get_result()->fetch_assoc();
+                        $chkB->close();
+                    }
+                }
+                if (!$ownsBatch) {
+                    $errors++;
+                    continue;
+                }
             }
             $batchName = $batch['batch_name'] ?: ('Batch #' . $batchId);
 

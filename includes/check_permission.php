@@ -50,6 +50,27 @@ function get_permission_matrix() {
             'generate_reports',
             'export_reports'
         ],
+
+        'assistant_course_coordinator' => [
+            // Student management (within assigned courses/batches)
+            'view_students',
+            'add_students',
+            'edit_students',
+            'manage_course_students',
+
+            // Batch management (within assigned courses/batches; no course add/edit or payments)
+            'view_batches',
+            'edit_batches',
+            'add_batches',
+            'manage_course_batches',
+            'generate_admission_orders',
+            'approve_students',
+
+            // Reports
+            'view_reports',
+            'generate_reports',
+            'export_reports'
+        ],
         
         'data_entry_operator' => [
             'view_students',
@@ -115,8 +136,8 @@ function has_permission($action, $context = []) {
         return false;
     }
     
-    // For course coordinators, check course-specific access
-    if ($role === 'course_coordinator') {
+    // For course coordinators & assistant coordinators, check course-specific access
+    if (in_array($role, ['course_coordinator', 'assistant_course_coordinator'], true)) {
         // If action requires course access, verify it
         if (isset($context['course_id'])) {
             if (!has_course_access($context['course_id'])) {

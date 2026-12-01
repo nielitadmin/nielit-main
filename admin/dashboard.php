@@ -33,6 +33,12 @@ if (!isset($_SESSION['admin'])) {
     header("Location: login.php");
     exit();
 }
+if (($_SESSION['admin_role'] ?? '') === 'assistant_course_coordinator') {
+    $_SESSION['message'] = 'Access denied. Assistant Course Coordinators cannot add or edit courses.';
+    $_SESSION['message_type'] = 'danger';
+    header("Location: students.php");
+    exit();
+}
 
 // Initialize session if role is missing (for backward compatibility)
 if (!isset($_SESSION['admin_role']) || !isset($_SESSION['admin_id'])) {

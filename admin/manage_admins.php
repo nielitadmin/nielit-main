@@ -226,7 +226,7 @@ if (isset($_POST['update_role'])) {
     $new_role = $_POST['role'];
     
     // Whitelist valid roles
-    $allowed_roles = ['master_admin', 'course_coordinator', 'faculty', 'nsqf_course_manager', 'front_office_desk', 'placement_coordinator', 'data_entry_operator', 'report_viewer'];
+    $allowed_roles = ['master_admin', 'course_coordinator', 'assistant_course_coordinator', 'faculty', 'nsqf_course_manager', 'front_office_desk', 'placement_coordinator', 'data_entry_operator', 'report_viewer'];
     
     // Prevent changing own role
     if ($admin_id == $_SESSION['admin_id']) {
@@ -621,6 +621,7 @@ $active_theme = loadActiveTheme($conn);
                                         <select name="role" class="form-select" style="display: inline-block; width: auto; padding: 8px 12px; margin-right: 8px;">
                                             <option value="master_admin" <?php echo $admin['role'] === 'master_admin' ? 'selected' : ''; ?>>Master Admin</option>
                                             <option value="course_coordinator" <?php echo $admin['role'] === 'course_coordinator' ? 'selected' : ''; ?>>Course Coordinator</option>
+                                            <option value="assistant_course_coordinator" <?php echo $admin['role'] === 'assistant_course_coordinator' ? 'selected' : ''; ?>>Assistant Course Coordinator</option>
                                             <option value="faculty" <?php echo $admin['role'] === 'faculty' ? 'selected' : ''; ?>>Faculty</option>
                                             <option value="nsqf_course_manager" <?php echo $admin['role'] === 'nsqf_course_manager' ? 'selected' : ''; ?>>NSQF Course Manager</option>
                                             <option value="front_office_desk" <?php echo $admin['role'] === 'front_office_desk' ? 'selected' : ''; ?>>Front Office Desk</option>

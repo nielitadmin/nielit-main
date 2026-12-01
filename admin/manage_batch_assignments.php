@@ -6,10 +6,13 @@ if (!$is_logged_in) {
     header('Location: login.php');
     exit();
 }
-if (!isset($_SESSION['admin_role']) || $_SESSION['admin_role'] !== 'master_admin') {
+$currentRole = $_SESSION['admin_role'] ?? '';
+if (!in_array($currentRole, ['master_admin', 'course_coordinator'], true)) {
     header('Location: dashboard.php');
     exit();
 }
+$isMasterAdmin = ($currentRole === 'master_admin');
+$isCoordinator = ($currentRole === 'course_coordinator');
 
 require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../includes/admin_assets.php';
@@ -20,17 +23,47 @@ require_once __DIR__ . '/../includes/batch_assignment_helper.php';
 
 batch_assignment_ensure_schema($conn);
 $active_theme = loadActiveTheme($conn);
+$actorId = batch_assignment_actor_id($conn);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['remove_assignment_id'])) {
     $removeId = (int) $_POST['remove_assignment_id'];
-    $removed = $conn->prepare('UPDATE admin_batch_assignments SET is_active = 0 WHERE id = ? AND is_active = 1');
     $ok = false;
-    if ($removed && $removeId > 0) {
-        $removed->bind_param('i', $removeId);
-        $ok = $removed->execute() && $removed->affected_rows > 0;
-        $removed->close();
+    if ($removeId > 0) {
+        if ($isCoordinator) {
+            $chk = $conn->prepare("SELECT aba.id
+                FROM admin_batch_assignments aba
+                JOIN admin a ON aba.admin_id = a.id
+                JOIN batches b ON aba.batch_id = b.id
+                WHERE aba.id = ? AND aba.is_active = 1 AND a.role = 'assistant_course_coordinator'
+                  AND (b.created_by = ?
+                       OR b.course_id IN (SELECT course_id FROM admin_course_assignments WHERE admin_id = ? AND is_active = 1)
+                       OR b.id IN (SELECT batch_id FROM admin_batch_assignments WHERE admin_id = ? AND is_active = 1))
+                LIMIT 1");
+            $canRemove = false;
+            if ($chk) {
+                $chk->bind_param('iiii', $removeId, $actorId, $actorId, $actorId);
+                $chk->execute();
+                $canRemove = (bool) $chk->get_result()->fetch_assoc();
+                $chk->close();
+            }
+            if ($canRemove) {
+                $removed = $conn->prepare('UPDATE admin_batch_assignments SET is_active = 0 WHERE id = ? AND is_active = 1');
+                if ($removed) {
+                    $removed->bind_param('i', $removeId);
+                    $ok = $removed->execute() && $removed->affected_rows > 0;
+                    $removed->close();
+                }
+            }
+        } else {
+            $removed = $conn->prepare('UPDATE admin_batch_assignments SET is_active = 0 WHERE id = ? AND is_active = 1');
+            if ($removed) {
+                $removed->bind_param('i', $removeId);
+                $ok = $removed->execute() && $removed->affected_rows > 0;
+                $removed->close();
+            }
+        }
     }
-    $_SESSION['batch_assignment_flash'] = $ok ? 'Batch assignment removed.' : 'Assignment was already removed.';
+    $_SESSION['batch_assignment_flash'] = $ok ? 'Batch assignment removed.' : 'Assignment could not be removed or was already removed.';
     $_SESSION['batch_assignment_flash_type'] = $ok ? 'assignment' : 'warning';
     header('Location: manage_batch_assignments.php');
     exit();
@@ -46,12 +79,50 @@ $assignmentFlash = $_SESSION['batch_assignment_flash'] ?? '';
 $assignmentFlashType = $_SESSION['batch_assignment_flash_type'] ?? 'info';
 unset($_SESSION['batch_assignment_flash'], $_SESSION['batch_assignment_flash_type']);
 $savedAssignments = batch_assignment_rows($conn);
+if ($isCoordinator) {
+    $coordBatchIds = [];
+    $cbStmt = $conn->prepare("SELECT b.id FROM batches b
+        WHERE b.created_by = ?
+           OR b.course_id IN (SELECT course_id FROM admin_course_assignments WHERE admin_id = ? AND is_active = 1)
+           OR b.id IN (SELECT batch_id FROM admin_batch_assignments WHERE admin_id = ? AND is_active = 1)");
+    if ($cbStmt) {
+        $cbStmt->bind_param('iii', $actorId, $actorId, $actorId);
+        $cbStmt->execute();
+        $cbRes = $cbStmt->get_result();
+        while ($cbRow = $cbRes->fetch_assoc()) {
+            $coordBatchIds[(int) $cbRow['id']] = true;
+        }
+        $cbStmt->close();
+    }
+    $savedAssignments = array_values(array_filter($savedAssignments, static function ($r) use ($coordBatchIds) {
+        return isset($coordBatchIds[(int) ($r['batch_id'] ?? 0)]) && ($r['admin_id'] ?? 0) != ($_SESSION['admin_id'] ?? 0);
+    }));
+}
 
-$coordinators_result = $conn->query("SELECT id, username, email FROM admin WHERE role = 'course_coordinator' AND is_active = 1 ORDER BY username");
-$batches_result = $conn->query("SELECT b.id, b.batch_name, b.batch_code, COALESCE(c.course_name, '') AS course_name
-    FROM batches b
-    LEFT JOIN courses c ON b.course_id = c.id
-    ORDER BY c.course_name, b.batch_name");
+$coordRoleSql = $isCoordinator
+    ? "role = 'assistant_course_coordinator'"
+    : "role IN ('course_coordinator', 'assistant_course_coordinator')";
+$coordinators_result = $conn->query("SELECT id, username, email, role FROM admin WHERE {$coordRoleSql} AND is_active = 1 ORDER BY username");
+if ($isCoordinator) {
+    $batches_stmt = $conn->prepare("SELECT b.id, b.batch_name, b.batch_code, COALESCE(c.course_name, '') AS course_name
+        FROM batches b
+        LEFT JOIN courses c ON b.course_id = c.id
+        WHERE b.created_by = ?
+           OR b.course_id IN (SELECT course_id FROM admin_course_assignments WHERE admin_id = ? AND is_active = 1)
+           OR b.id IN (SELECT batch_id FROM admin_batch_assignments WHERE admin_id = ? AND is_active = 1)
+        ORDER BY c.course_name, b.batch_name");
+    $batches_result = false;
+    if ($batches_stmt) {
+        $batches_stmt->bind_param('iii', $actorId, $actorId, $actorId);
+        $batches_stmt->execute();
+        $batches_result = $batches_stmt->get_result();
+    }
+} else {
+    $batches_result = $conn->query("SELECT b.id, b.batch_name, b.batch_code, COALESCE(c.course_name, '') AS course_name
+        FROM batches b
+        LEFT JOIN courses c ON b.course_id = c.id
+        ORDER BY c.course_name, b.batch_name");
+}
 $stats = batch_assignment_stats($conn);
 
 $coordinators = [];

@@ -60,7 +60,7 @@ if (function_exists('repairStudentCourseIdFromBatchAssignment')) {
 
 // Role flags
 $admin_role = $_SESSION['admin_role'] ?? '';
-$is_course_coordinator = ($admin_role === 'course_coordinator');
+$is_course_coordinator = in_array($admin_role, ['course_coordinator', 'assistant_course_coordinator'], true);
 $is_front_office = ($admin_role === 'front_office_desk');
 
 $student_category_filter_options = ['General', 'OBC', 'SC', 'ST', 'EWS'];

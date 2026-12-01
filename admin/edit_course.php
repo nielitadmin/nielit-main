@@ -4,6 +4,16 @@ ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
 
 session_start();
+if (!isset($_SESSION['admin'])) {
+    header('Location: login.php');
+    exit();
+}
+if (($_SESSION['admin_role'] ?? '') === 'assistant_course_coordinator') {
+    $_SESSION['message'] = 'Access denied. Assistant Course Coordinators cannot add or edit courses.';
+    $_SESSION['message_type'] = 'danger';
+    header('Location: students.php');
+    exit();
+}
 require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../includes/theme_loader.php';
 require_once __DIR__ . '/../includes/url_helper.php';

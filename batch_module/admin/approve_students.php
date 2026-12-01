@@ -85,7 +85,7 @@ if (!$test_query || $test_query->num_rows === 0) {
 
 // Get admin's assigned courses for filtering (used throughout the page)
 $admin_courses = [];
-$is_course_coordinator = isset($_SESSION['admin_role']) && $_SESSION['admin_role'] === 'course_coordinator';
+$is_course_coordinator = isset($_SESSION['admin_role']) && in_array($_SESSION['admin_role'], ['course_coordinator', 'assistant_course_coordinator'], true);
 
 if ($is_course_coordinator) {
     // Get admin_id from session or fetch from database

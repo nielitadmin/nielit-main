@@ -6,7 +6,7 @@
 if (!function_exists('admin_role_enum_sql')) {
     function admin_role_enum_sql(): string
     {
-        return "ENUM('master_admin','course_coordinator','nsqf_course_manager','data_entry_operator','report_viewer','front_office_desk','placement_coordinator','faculty') NOT NULL DEFAULT 'course_coordinator'";
+        return "ENUM('master_admin','course_coordinator','assistant_course_coordinator','nsqf_course_manager','data_entry_operator','report_viewer','front_office_desk','placement_coordinator','faculty') NOT NULL DEFAULT 'course_coordinator'";
     }
 }
 
@@ -78,11 +78,11 @@ if (!function_exists('admin_can_update_lesson_plan_daily')) {
 }
 
 if (!function_exists('admin_lesson_plan_own_only')) {
-    /** Faculty and course coordinators only see/edit plans they created. */
+    /** Faculty, course coordinators, and assistant coordinators only see/edit plans they created. */
     function admin_lesson_plan_own_only(?string $role = null): bool
     {
         $role = $role ?? (string) ($_SESSION['admin_role'] ?? '');
-        return in_array($role, ['faculty', 'course_coordinator'], true);
+        return in_array($role, ['faculty', 'course_coordinator', 'assistant_course_coordinator'], true);
     }
 }
 

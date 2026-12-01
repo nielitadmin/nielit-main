@@ -15,8 +15,9 @@ if (!$is_logged_in) {
     exit();
 }
 
-if (!isset($_SESSION['admin_role']) || $_SESSION['admin_role'] !== 'master_admin') {
-    error_log("AJAX: User not master admin, role: " . ($_SESSION['admin_role'] ?? 'none'));
+$current_role = $_SESSION['admin_role'] ?? '';
+if (!in_array($current_role, ['master_admin', 'course_coordinator'], true)) {
+    error_log("AJAX: User unauthorized, role: " . ($current_role ?: 'none'));
     http_response_code(403);
     echo json_encode(['success' => false, 'message' => 'Access denied']);
     exit();
@@ -86,6 +87,38 @@ function assignCourses() {
         return;
     }
 
+    $is_coordinator_actor = (($_SESSION['admin_role'] ?? '') === 'course_coordinator');
+    $targetRoleSql = $is_coordinator_actor
+        ? "role = 'assistant_course_coordinator'"
+        : "role IN ('course_coordinator', 'assistant_course_coordinator')";
+    $tStmt = $conn->prepare("SELECT id FROM admin WHERE id = ? AND {$targetRoleSql} AND is_active = 1 LIMIT 1");
+    if (!$tStmt) {
+        echo json_encode(['success' => false, 'message' => 'Failed to validate target user.']);
+        return;
+    }
+    $tStmt->bind_param("i", $admin_id);
+    $tStmt->execute();
+    if (!$tStmt->get_result()->fetch_assoc()) {
+        $tStmt->close();
+        echo json_encode(['success' => false, 'message' => $is_coordinator_actor ? 'You can only assign courses to active Assistant Course Coordinators.' : 'Invalid coordinator selected.']);
+        return;
+    }
+    $tStmt->close();
+
+    $allowed_coord_courses = [];
+    if ($is_coordinator_actor) {
+        $acStmt = $conn->prepare("SELECT course_id FROM admin_course_assignments WHERE admin_id = ? AND is_active = 1");
+        if ($acStmt) {
+            $acStmt->bind_param("i", $assigned_by);
+            $acStmt->execute();
+            $acRes = $acStmt->get_result();
+            while ($acRow = $acRes->fetch_assoc()) {
+                $allowed_coord_courses[(int)$acRow['course_id']] = true;
+            }
+            $acStmt->close();
+        }
+    }
+
     // Check if assignment_type column exists
     $has_assignment_type = false;
     try {
@@ -99,6 +132,10 @@ function assignCourses() {
 
     foreach ($course_ids as $cid) {
         $cid = intval($cid);
+        if ($is_coordinator_actor && !isset($allowed_coord_courses[$cid])) {
+            $error_count++;
+            continue;
+        }
         try {
             // Get course name
             $s = $conn->prepare("SELECT course_name FROM courses WHERE id = ?");
@@ -186,7 +223,7 @@ function removeAssignment() {
     }
 
     // Get assignment details before removing
-    $s = $conn->prepare("SELECT a.username AS admin_name, c.course_name
+    $s = $conn->prepare("SELECT a.username AS admin_name, a.role AS admin_role, aca.course_id, c.course_name
                          FROM admin_course_assignments aca
                          JOIN admin a ON aca.admin_id = a.id
                          JOIN courses c ON aca.course_id = c.id
@@ -198,6 +235,25 @@ function removeAssignment() {
     if (!$details) {
         echo json_encode(['success' => false, 'message' => 'Assignment not found or already removed']);
         return;
+    }
+
+    if (($_SESSION['admin_role'] ?? '') === 'course_coordinator') {
+        $actor_id = (int)($_SESSION['admin_id'] ?? 0);
+        $cid = (int)($details['course_id'] ?? 0);
+        $ownsCourse = false;
+        if ($actor_id > 0 && $cid > 0) {
+            $chk = $conn->prepare("SELECT 1 FROM admin_course_assignments WHERE admin_id = ? AND course_id = ? AND is_active = 1 LIMIT 1");
+            if ($chk) {
+                $chk->bind_param("ii", $actor_id, $cid);
+                $chk->execute();
+                $ownsCourse = (bool)$chk->get_result()->fetch_assoc();
+                $chk->close();
+            }
+        }
+        if (($details['admin_role'] ?? '') !== 'assistant_course_coordinator' || !$ownsCourse) {
+            echo json_encode(['success' => false, 'message' => 'Access denied. You can only remove your own Assistant Course Coordinator assignments.']);
+            return;
+        }
     }
 
     // Remove assignment
@@ -217,7 +273,13 @@ function removeAssignment() {
 
 function getAssignments() {
     global $conn;
-    
+
+    $is_coord = (($_SESSION['admin_role'] ?? '') === 'course_coordinator');
+    $actor_id = (int)($_SESSION['admin_id'] ?? 0);
+    $coordFilter = $is_coord
+        ? " AND a.role = 'assistant_course_coordinator' AND aca.course_id IN (SELECT course_id FROM admin_course_assignments WHERE admin_id = {$actor_id} AND is_active = 1)"
+        : "";
+
     $result = $conn->query("SELECT aca.*, 
                             a.username AS admin_name, 
                             a.email AS admin_email,
@@ -233,7 +295,7 @@ function getAssignments() {
                             JOIN admin a ON aca.admin_id = a.id
                             JOIN courses c ON aca.course_id = c.id
                             LEFT JOIN admin ma ON aca.assigned_by = ma.id
-                            WHERE aca.is_active = 1
+                            WHERE aca.is_active = 1{$coordFilter}
                             ORDER BY aca.assigned_at DESC, a.username, c.course_name");
 
     $assignments = [];
@@ -248,12 +310,26 @@ function getAssignments() {
 
 function getStats() {
     global $conn;
-    
-    $stats_result = $conn->query("SELECT
-        COUNT(DISTINCT aca.admin_id) AS total_coordinators_with_assignments,
-        COUNT(aca.id) AS total_assignments,
-        COUNT(DISTINCT aca.course_id) AS total_courses_assigned
-        FROM admin_course_assignments aca WHERE aca.is_active = 1");
+
+    $is_coord = (($_SESSION['admin_role'] ?? '') === 'course_coordinator');
+    $actor_id = (int)($_SESSION['admin_id'] ?? 0);
+    if ($is_coord) {
+        $stats_result = $conn->query("SELECT
+            COUNT(DISTINCT aca.admin_id) AS total_coordinators_with_assignments,
+            COUNT(aca.id) AS total_assignments,
+            COUNT(DISTINCT aca.course_id) AS total_courses_assigned
+            FROM admin_course_assignments aca
+            JOIN admin a ON aca.admin_id = a.id
+            WHERE aca.is_active = 1
+              AND a.role = 'assistant_course_coordinator'
+              AND aca.course_id IN (SELECT course_id FROM admin_course_assignments WHERE admin_id = {$actor_id} AND is_active = 1)");
+    } else {
+        $stats_result = $conn->query("SELECT
+            COUNT(DISTINCT aca.admin_id) AS total_coordinators_with_assignments,
+            COUNT(aca.id) AS total_assignments,
+            COUNT(DISTINCT aca.course_id) AS total_courses_assigned
+            FROM admin_course_assignments aca WHERE aca.is_active = 1");
+    }
     
     $stats = $stats_result ? $stats_result->fetch_assoc() : [
         'total_coordinators_with_assignments' => 0,

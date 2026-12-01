@@ -8,6 +8,10 @@ if (!isset($_SESSION['admin'])) {
     header('Location: login.php');
     exit;
 }
+if (($_SESSION['admin_role'] ?? '') === 'assistant_course_coordinator') {
+    http_response_code(403);
+    exit('Access denied. Payment features are disabled for Assistant Course Coordinators.');
+}
 
 $paymentId = (int) ($_GET['id'] ?? 0);
 payment_gateway_ensure_schema($conn);

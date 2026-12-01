@@ -9,11 +9,13 @@ if (!$is_logged_in) {
     exit();
 }
 
-// Check if admin has master admin role
-if (!isset($_SESSION['admin_role']) || $_SESSION['admin_role'] !== 'master_admin') {
+// Check if admin is Master Admin or Course Coordinator
+$current_role = $_SESSION['admin_role'] ?? '';
+if (!in_array($current_role, ['master_admin', 'course_coordinator'], true)) {
     header('Location: dashboard.php');
     exit();
 }
+$is_coordinator_actor = ($current_role === 'course_coordinator');
 
 require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../includes/admin_assets.php';
@@ -139,27 +141,57 @@ unset($_SESSION['flash_message'], $_SESSION['flash_type']);
 // ── Load page data ────────────────────────────────────────────────────────────
 $active_theme = loadActiveTheme($conn);
 
-$coordinators_result = $conn->query("SELECT id, username, email FROM admin WHERE role = 'course_coordinator' AND is_active = 1 ORDER BY username");
-$courses_result      = $conn->query("SELECT id, course_name, course_code FROM courses ORDER BY course_name");
-$assignments_result  = $conn->query("SELECT aca.*, 
-                                     a.username AS admin_name, 
-                                     a.email AS admin_email,
-                                     c.course_name, 
-                                     c.course_code, 
-                                     COALESCE(ma.username, 'System') AS assigned_by_name,
-                                     COALESCE(aca.assignment_type, 'Manual') AS assignment_type,
-                                     aca.assigned_at
-                                     FROM admin_course_assignments aca
-                                     JOIN admin a ON aca.admin_id = a.id
-                                     JOIN courses c ON aca.course_id = c.id
-                                     LEFT JOIN admin ma ON aca.assigned_by = ma.id
-                                     WHERE aca.is_active = 1
-                                     ORDER BY aca.assigned_at DESC, a.username, c.course_name");
-$stats_result = $conn->query("SELECT
-    COUNT(DISTINCT aca.admin_id) AS total_coordinators_with_assignments,
-    COUNT(aca.id) AS total_assignments,
-    COUNT(DISTINCT aca.course_id) AS total_courses_assigned
-    FROM admin_course_assignments aca WHERE aca.is_active = 1");
+$actor_id = isset($_SESSION['admin_id']) ? (int)$_SESSION['admin_id'] : 0;
+if ($is_coordinator_actor && $actor_id > 0) {
+    $coordinators_result = $conn->query("SELECT id, username, email, role FROM admin WHERE role = 'assistant_course_coordinator' AND is_active = 1 ORDER BY username");
+    $courses_result = $conn->query("SELECT c.id, c.course_name, c.course_code
+        FROM courses c
+        INNER JOIN admin_course_assignments aca ON aca.course_id = c.id AND aca.admin_id = {$actor_id} AND aca.is_active = 1
+        ORDER BY c.course_name");
+    $assignments_result = $conn->query("SELECT aca.*,
+        a.username AS admin_name, a.email AS admin_email,
+        c.course_name, c.course_code,
+        COALESCE(ma.username, 'System') AS assigned_by_name,
+        COALESCE(aca.assignment_type, 'Manual') AS assignment_type,
+        aca.assigned_at
+        FROM admin_course_assignments aca
+        JOIN admin a ON aca.admin_id = a.id
+        JOIN courses c ON aca.course_id = c.id
+        LEFT JOIN admin ma ON aca.assigned_by = ma.id
+        WHERE aca.is_active = 1
+          AND a.role = 'assistant_course_coordinator'
+          AND aca.course_id IN (SELECT course_id FROM admin_course_assignments WHERE admin_id = {$actor_id} AND is_active = 1)
+        ORDER BY aca.assigned_at DESC, a.username, c.course_name");
+    $stats_result = $conn->query("SELECT
+        COUNT(DISTINCT aca.admin_id) AS total_coordinators_with_assignments,
+        COUNT(aca.id) AS total_assignments,
+        COUNT(DISTINCT aca.course_id) AS total_courses_assigned
+        FROM admin_course_assignments aca
+        JOIN admin a ON aca.admin_id = a.id
+        WHERE aca.is_active = 1
+          AND a.role = 'assistant_course_coordinator'
+          AND aca.course_id IN (SELECT course_id FROM admin_course_assignments WHERE admin_id = {$actor_id} AND is_active = 1)");
+} else {
+    $coordinators_result = $conn->query("SELECT id, username, email, role FROM admin WHERE role IN ('course_coordinator', 'assistant_course_coordinator') AND is_active = 1 ORDER BY username");
+    $courses_result      = $conn->query("SELECT id, course_name, course_code FROM courses ORDER BY course_name");
+    $assignments_result  = $conn->query("SELECT aca.*,
+        a.username AS admin_name, a.email AS admin_email,
+        c.course_name, c.course_code,
+        COALESCE(ma.username, 'System') AS assigned_by_name,
+        COALESCE(aca.assignment_type, 'Manual') AS assignment_type,
+        aca.assigned_at
+        FROM admin_course_assignments aca
+        JOIN admin a ON aca.admin_id = a.id
+        JOIN courses c ON aca.course_id = c.id
+        LEFT JOIN admin ma ON aca.assigned_by = ma.id
+        WHERE aca.is_active = 1
+        ORDER BY aca.assigned_at DESC, a.username, c.course_name");
+    $stats_result = $conn->query("SELECT
+        COUNT(DISTINCT aca.admin_id) AS total_coordinators_with_assignments,
+        COUNT(aca.id) AS total_assignments,
+        COUNT(DISTINCT aca.course_id) AS total_courses_assigned
+        FROM admin_course_assignments aca WHERE aca.is_active = 1");
+}
 $stats = $stats_result->fetch_assoc();
 ?>
 <!DOCTYPE html>

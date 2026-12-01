@@ -4,6 +4,12 @@ if (!isset($_SESSION['admin'])) {
     header('Location: login.php');
     exit();
 }
+if (($_SESSION['admin_role'] ?? '') === 'assistant_course_coordinator') {
+    $_SESSION['message'] = 'Access denied. Assistant Course Coordinators cannot add or edit courses.';
+    $_SESSION['message_type'] = 'danger';
+    header('Location: students.php');
+    exit();
+}
 
 require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../includes/teaching_access.php';

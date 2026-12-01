@@ -14,6 +14,7 @@ if (!isset($_SESSION['admin_role'])) {
 
 $is_master_admin = ($_SESSION['admin_role'] === 'master_admin');
 $is_course_coordinator = ($_SESSION['admin_role'] === 'course_coordinator');
+$is_assistant_course_coordinator = ($_SESSION['admin_role'] === 'assistant_course_coordinator');
 $is_nsqf_manager = ($_SESSION['admin_role'] === 'nsqf_course_manager');
 $is_front_office = ($_SESSION['admin_role'] === 'front_office_desk');
 $is_placement_coordinator = ($_SESSION['admin_role'] === 'placement_coordinator');
@@ -198,7 +199,7 @@ $sidebarStyleClass = sidebarThemeBodyClass($sidebarStyleKey);
                 <i class="fas fa-award"></i> Results &amp; Certification
             </a>
         </div>
-        <?php elseif (!$is_faculty && !$is_front_office && !$is_placement_coordinator): ?>
+        <?php elseif (!$is_faculty && !$is_front_office && !$is_placement_coordinator && !$is_assistant_course_coordinator): ?>
         <!-- Other Roles - Full Course Management -->
         <div class="nav-item">
             <a href="<?php echo app_url('admin/dashboard'); ?>" class="nav-link <?php echo ($current_page === 'dashboard.php') ? 'active' : ''; ?>">
@@ -341,6 +342,21 @@ $sidebarStyleClass = sidebarThemeBodyClass($sidebarStyleKey);
                 </a>
                 <a href="<?php echo app_url('api/admin/manage_api_keys'); ?>" class="dropdown-item <?php echo ($current_page === 'manage_api_keys.php') ? 'active' : ''; ?>">
                     <i class="fas fa-key"></i> API Management
+                </a>
+            </div>
+        </div>
+        <?php elseif ($is_course_coordinator): ?>
+        <div class="nav-item has-dropdown">
+            <button type="button" class="nav-link <?php echo in_array($current_page, ['manage_course_assignments.php', 'manage_batch_assignments.php'], true) ? 'active' : ''; ?>" onclick="toggleDropdown(this)">
+                <i class="fas fa-user-shield"></i> Assistant Access
+                <i class="fas fa-chevron-down dropdown-icon"></i>
+            </button>
+            <div class="dropdown-menu<?php echo in_array($current_page, ['manage_course_assignments.php', 'manage_batch_assignments.php'], true) ? ' show' : ''; ?>">
+                <a href="<?php echo app_url('admin/manage_course_assignments'); ?>" class="dropdown-item <?php echo ($current_page === 'manage_course_assignments.php') ? 'active' : ''; ?>">
+                    <i class="fas fa-user-tie"></i> Course Assignments
+                </a>
+                <a href="<?php echo app_url('admin/manage_batch_assignments'); ?>" class="dropdown-item <?php echo ($current_page === 'manage_batch_assignments.php') ? 'active' : ''; ?>">
+                    <i class="fas fa-layer-group"></i> Batch Assignments
                 </a>
             </div>
         </div>
@@ -543,7 +559,7 @@ $sidebarStyleClass = sidebarThemeBodyClass($sidebarStyleKey);
         </div>
         <?php endif; ?>
 
-        <?php if ($is_master_admin || $is_course_coordinator || $is_faculty): ?>
+        <?php if ($is_master_admin || $is_course_coordinator || $is_assistant_course_coordinator || $is_faculty): ?>
         <div class="nav-divider"></div>
         <div class="nav-item">
             <a href="<?php echo app_url('admin/reset_password'); ?>" class="nav-link <?php echo ($current_page === 'reset_password.php') ? 'active' : ''; ?>">

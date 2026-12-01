@@ -147,9 +147,9 @@ function load_admin_permissions($admin_id) {
         // Initialize assignment arrays
         $_SESSION['assigned_courses'] = [];
         
-        // Load course assignments for course coordinators
-        // Course coordinators manage both courses AND batches through course assignments
-        if (isset($_SESSION['admin_role']) && $_SESSION['admin_role'] === 'course_coordinator') {
+        // Load course assignments for course coordinators & assistant course coordinators
+        // Course coordinators manage courses & batches; assistant coordinators manage assigned courses/batches
+        if (isset($_SESSION['admin_role']) && in_array($_SESSION['admin_role'], ['course_coordinator', 'assistant_course_coordinator'], true)) {
             $stmt = $conn->prepare("
                 SELECT course_id 
                 FROM admin_course_assignments 
@@ -360,6 +360,7 @@ function get_role_display_name($role = null) {
     $role_names = [
         'master_admin' => 'Master Administrator',
         'course_coordinator' => 'Course Coordinator',
+        'assistant_course_coordinator' => 'Assistant Course Coordinator',
         'nsqf_course_manager' => 'NSQF Course Manager',
         'front_office_desk' => 'Front Office Desk',
         'placement_coordinator' => 'Placement Coordinator',
@@ -381,6 +382,7 @@ function get_admin_post_login_url($role = null) {
 
     switch ($role) {
         case 'front_office_desk':
+        case 'assistant_course_coordinator':
             return APP_URL . '/admin/students';
         case 'placement_coordinator':
             return APP_URL . '/batch_module/admin/manage_batches.php';
