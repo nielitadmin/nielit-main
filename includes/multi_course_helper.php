@@ -3017,6 +3017,9 @@ if (!function_exists('isMultiCourseSystemInstalled')) {
         if (!$batch) {
             return ['success' => false, 'message' => 'Batch not found.'];
         }
+        if (function_exists('isBatchLocked') && isBatchLocked($batchId, $conn)) {
+            return ['success' => false, 'message' => 'This batch is locked. Unlock it before assigning students.'];
+        }
 
         $studentScheme = null;
         $batchScheme = normalizeEnrollmentSchemeId($batch['scheme_id'] ?? null);

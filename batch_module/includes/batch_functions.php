@@ -1311,18 +1311,58 @@ function getBatchStats($batch_id, $conn) {
 }
 
 /**
+ * True only when the stored flag is locked.
+ * A BIT(1) zero comes back from MySQL as a 1-byte string, which PHP treats as true.
+ */
+function batchRowIsLocked($value): bool {
+    if ($value === null || $value === false || $value === '') {
+        return false;
+    }
+    if (is_string($value) && strlen($value) === 1) {
+        $ord = ord($value);
+        if ($ord <= 1) {
+            return $ord === 1;
+        }
+    }
+    return (int) $value === 1;
+}
+
+function ensureBatchLockColumns(mysqli $conn): void {
+    static $ready = false;
+    if ($ready) {
+        return;
+    }
+    $ready = true;
+    $has = $conn->query("SHOW COLUMNS FROM batches LIKE 'is_locked'");
+    if (!$has || $has->num_rows === 0) {
+        $conn->query("ALTER TABLE batches ADD COLUMN is_locked TINYINT(1) NOT NULL DEFAULT 0");
+    }
+    $hasAt = $conn->query("SHOW COLUMNS FROM batches LIKE 'locked_at'");
+    if (!$hasAt || $hasAt->num_rows === 0) {
+        $conn->query("ALTER TABLE batches ADD COLUMN locked_at TIMESTAMP NULL DEFAULT NULL");
+    }
+    $hasBy = $conn->query("SHOW COLUMNS FROM batches LIKE 'locked_by'");
+    if (!$hasBy || $hasBy->num_rows === 0) {
+        $conn->query("ALTER TABLE batches ADD COLUMN locked_by INT(11) NULL DEFAULT NULL");
+    }
+}
+
+/**
  * Check if batch is locked
  */
 function isBatchLocked($batch_id, $conn) {
     $sql = "SELECT is_locked FROM batches WHERE id = ?";
     $stmt = $conn->prepare($sql);
+    if (!$stmt) {
+        return false;
+    }
     $stmt->bind_param("i", $batch_id);
     $stmt->execute();
     $result = $stmt->get_result();
-    $batch = $result->fetch_assoc();
+    $batch = $result ? $result->fetch_assoc() : null;
     $stmt->close();
-    
-    return $batch ? (bool)$batch['is_locked'] : false;
+
+    return $batch ? batchRowIsLocked($batch['is_locked'] ?? null) : false;
 }
 
 /**
@@ -1342,22 +1382,26 @@ function lockBatch($batch_id, $admin_id, $conn) {
         return ['success' => false, 'message' => 'Batch not found'];
     }
     
-    if ($batch['is_locked']) {
+    if (batchRowIsLocked($batch['is_locked'] ?? null)) {
         return ['success' => false, 'message' => 'Batch is already locked'];
     }
-    
-    // Lock the batch
+
+    ensureBatchLockColumns($conn);
+
     $lock_sql = "UPDATE batches SET is_locked = 1, locked_at = NOW(), locked_by = ? WHERE id = ?";
     $lock_stmt = $conn->prepare($lock_sql);
+    if (!$lock_stmt) {
+        return ['success' => false, 'message' => 'Failed to lock batch: ' . $conn->error];
+    }
     $lock_stmt->bind_param("ii", $admin_id, $batch_id);
     $success = $lock_stmt->execute();
+    $error = $lock_stmt->error;
     $lock_stmt->close();
-    
+
     if ($success) {
         return ['success' => true, 'message' => 'Batch "' . $batch['batch_name'] . '" has been locked successfully. No further modifications are allowed.'];
-    } else {
-        return ['success' => false, 'message' => 'Failed to lock batch'];
     }
+    return ['success' => false, 'message' => 'Failed to lock batch' . ($error !== '' ? ': ' . $error : '')];
 }
 
 /**
@@ -1377,7 +1421,7 @@ function unlockBatch($batch_id, $admin_id, $conn) {
         return ['success' => false, 'message' => 'Batch not found'];
     }
     
-    if (!$batch['is_locked']) {
+    if (!batchRowIsLocked($batch['is_locked'] ?? null)) {
         return ['success' => false, 'message' => 'Batch is not locked'];
     }
     

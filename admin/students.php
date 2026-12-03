@@ -779,6 +779,9 @@ $active_batches = [];
 $batches_load   = loadBatches($conn, $is_course_coordinator, $admin_id, $has_created_by_column, $admin_role);
 if ($batches_load) {
     while ($batch_row = $batches_load->fetch_assoc()) {
+        if (function_exists('batchRowIsLocked') && batchRowIsLocked($batch_row['is_locked'] ?? null)) {
+            continue;
+        }
         $active_batches[] = $batch_row;
     }
 }
