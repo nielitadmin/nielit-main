@@ -585,14 +585,6 @@ $create_form_defaults = [
 
         <!-- Main Content Area -->
         <div class="admin-main">
-            <!-- Messages -->
-            <?php if (!empty($message)): ?>
-                <div class="alert alert-<?php echo $message_type; ?>">
-                    <i class="fas fa-<?php echo $message_type === 'success' ? 'check-circle' : 'exclamation-circle'; ?>"></i>
-                    <?php echo $message; ?>
-                </div>
-            <?php endif; ?>
-
             <!-- Role-based Information Banner -->
             <?php if ($is_placement_coordinator): ?>
                 <div class="alert alert-info">
@@ -773,7 +765,7 @@ $create_form_defaults = [
                                                     <form method="POST" style="display: inline;">
                                                         <input type="hidden" name="batch_id" value="<?php echo $batch['id']; ?>">
                                                         <input type="hidden" name="lock_action" value="unlock">
-                                                        <button type="submit" class="btn btn-success btn-sm" title="Unlock Batch" onclick="return confirm('Are you sure you want to unlock this batch? This will allow modifications.')">
+                                                        <button type="button" class="btn btn-success btn-sm lock-batch-btn" title="Unlock Batch" data-lock-action="unlock">
                                                             <i class="fas fa-unlock"></i>
                                                         </button>
                                                     </form>
@@ -802,7 +794,7 @@ $create_form_defaults = [
                                                     <form method="POST" style="display: inline;">
                                                         <input type="hidden" name="batch_id" value="<?php echo $batch['id']; ?>">
                                                         <input type="hidden" name="lock_action" value="lock">
-                                                        <button type="submit" class="btn btn-warning btn-sm" title="Lock Batch" onclick="return confirm('Are you sure you want to lock this batch? This will prevent all modifications.')">
+                                                        <button type="button" class="btn btn-warning btn-sm lock-batch-btn" title="Lock Batch" data-lock-action="lock">
                                                             <i class="fas fa-lock"></i>
                                                         </button>
                                                     </form>
@@ -1200,6 +1192,27 @@ document.addEventListener('DOMContentLoaded', function() {
     <?php if ($reopen_edit_batch_id > 0 && !$is_placement_coordinator): ?>
     openEditBatchModal(<?php echo (int) $reopen_edit_batch_id; ?>);
     <?php endif; ?>
+
+    document.querySelectorAll('.lock-batch-btn').forEach(function (button) {
+        button.addEventListener('click', async function () {
+            const locking = this.getAttribute('data-lock-action') === 'lock';
+            const confirmed = await showConfirm({
+                title: locking ? 'Lock batch' : 'Unlock batch',
+                message: locking
+                    ? 'Are you sure you want to lock this batch? This will prevent all modifications.'
+                    : 'Are you sure you want to unlock this batch? This will allow modifications.',
+                confirmText: locking ? 'Lock' : 'Unlock',
+                cancelText: 'Cancel',
+                type: locking ? 'warning' : 'info'
+            });
+            if (confirmed) {
+                const form = this.closest('form');
+                if (form) {
+                    form.submit();
+                }
+            }
+        });
+    });
 
     const deleteButtons = document.querySelectorAll('.delete-batch-btn');
     deleteButtons.forEach(button => {
