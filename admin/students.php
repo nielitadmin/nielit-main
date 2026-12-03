@@ -2305,7 +2305,7 @@ if ($other_gender_count > 0) {
                                         }
                                         $enr_stmt->close();
                                     }
-                                    if (empty($batch_assign_rows) && !empty($has_student_enrollments_table)) {
+                                    if (empty($batch_assign_rows)) {
                                         $se_enr_stmt = $conn->prepare("SELECT COALESCE(NULLIF(se.student_record_id, 0), ?) AS record_id, se.scheme_id, sch.scheme_name
                                             FROM student_enrollments se
                                             LEFT JOIN students sx ON sx.id = se.student_record_id

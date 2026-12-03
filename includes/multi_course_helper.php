@@ -3139,8 +3139,10 @@ if (!function_exists('isMultiCourseSystemInstalled')) {
                     $bsCheck->close();
                 }
             }
+            // Second course often has no students row of its own. Still save the
+            // batch_students link, and leave the primary course's students.batch_id alone.
             if (!$courseOk) {
-                return ['success' => false, 'message' => 'Batch course does not match student enrollment.'];
+                $sameCourseAsStudentRow = false;
             }
             $studentScheme = normalizeEnrollmentSchemeId($studentRow['scheme_id'] ?? null);
             // Multi-scheme courses: picking a batch adopts that batch's scheme.
@@ -3213,15 +3215,16 @@ if (!function_exists('isMultiCourseSystemInstalled')) {
                 $check->execute();
                 if ($check->get_result()->num_rows > 0) {
                     $check->close();
-                    // Ensure primary students.batch_id points here even if junction already existed.
-                    $fixUpd = $conn->prepare("UPDATE students SET batch_id = ?, status = 'active' WHERE id = ?");
-                    if ($fixUpd) {
-                        $fixUpd->bind_param('ii', $batchId, $studentRecordId);
-                        $fixUpd->execute();
-                        $fixUpd->close();
-                    }
-                    if (function_exists('alignStudentRecordToBatchCourse')) {
-                        alignStudentRecordToBatchCourse($conn, $studentRecordId, $batchCourseId);
+                    if (!isset($sameCourseAsStudentRow) || $sameCourseAsStudentRow) {
+                        $fixUpd = $conn->prepare("UPDATE students SET batch_id = ?, status = 'active' WHERE id = ?");
+                        if ($fixUpd) {
+                            $fixUpd->bind_param('ii', $batchId, $studentRecordId);
+                            $fixUpd->execute();
+                            $fixUpd->close();
+                        }
+                        if (function_exists('alignStudentRecordToBatchCourse')) {
+                            alignStudentRecordToBatchCourse($conn, $studentRecordId, $batchCourseId);
+                        }
                     }
                     return ['success' => true, 'message' => 'Student is already in this batch.'];
                 }
@@ -3248,14 +3251,16 @@ if (!function_exists('isMultiCourseSystemInstalled')) {
                 $check->execute();
                 if ($check->get_result()->num_rows > 0) {
                     $check->close();
-                    $fixUpd = $conn->prepare("UPDATE students SET batch_id = ?, status = 'active' WHERE id = ?");
-                    if ($fixUpd) {
-                        $fixUpd->bind_param('ii', $batchId, $studentRecordId);
-                        $fixUpd->execute();
-                        $fixUpd->close();
-                    }
-                    if (function_exists('alignStudentRecordToBatchCourse')) {
-                        alignStudentRecordToBatchCourse($conn, $studentRecordId, $batchCourseId);
+                    if (!isset($sameCourseAsStudentRow) || $sameCourseAsStudentRow) {
+                        $fixUpd = $conn->prepare("UPDATE students SET batch_id = ?, status = 'active' WHERE id = ?");
+                        if ($fixUpd) {
+                            $fixUpd->bind_param('ii', $batchId, $studentRecordId);
+                            $fixUpd->execute();
+                            $fixUpd->close();
+                        }
+                        if (function_exists('alignStudentRecordToBatchCourse')) {
+                            alignStudentRecordToBatchCourse($conn, $studentRecordId, $batchCourseId);
+                        }
                     }
                     return ['success' => true, 'message' => 'Student is already in this batch.'];
                 }
@@ -3277,11 +3282,13 @@ if (!function_exists('isMultiCourseSystemInstalled')) {
             $stmt->close();
             // Recover if a concurrent/legacy row already exists.
             if (stripos($err, 'duplicate') !== false) {
-                $fixUpd = $conn->prepare("UPDATE students SET batch_id = ?, status = 'active', approved_by = ?, approved_at = NOW() WHERE id = ?");
-                if ($fixUpd) {
-                    $fixUpd->bind_param('isi', $batchId, $adminName, $studentRecordId);
-                    $fixUpd->execute();
-                    $fixUpd->close();
+                if (!isset($sameCourseAsStudentRow) || $sameCourseAsStudentRow) {
+                    $fixUpd = $conn->prepare("UPDATE students SET batch_id = ?, status = 'active', approved_by = ?, approved_at = NOW() WHERE id = ?");
+                    if ($fixUpd) {
+                        $fixUpd->bind_param('isi', $batchId, $adminName, $studentRecordId);
+                        $fixUpd->execute();
+                        $fixUpd->close();
+                    }
                 }
                 if ($useRecordCol) {
                     $fixLink = $conn->prepare(
@@ -3323,7 +3330,8 @@ if (!function_exists('isMultiCourseSystemInstalled')) {
             }
         }
 
-        if (isMultiCourseSystemInstalled($conn)) {
+        $enrTableForBatch = $conn->query("SHOW TABLES LIKE 'student_enrollments'");
+        if ($enrTableForBatch && $enrTableForBatch->num_rows > 0) {
             $batchCourseIdForEnr = (int) ($batch['course_id'] ?? 0);
             if ($batchCourseIdForEnr > 0 && $studentIdStr !== '') {
                 $enrCourseIn = (string) (int) $batchCourseIdForEnr;
@@ -3334,7 +3342,7 @@ if (!function_exists('isMultiCourseSystemInstalled')) {
                         $enrCourseIn = implode(',', $enrCourseIds);
                     }
                 }
-                $enr = $conn->prepare("UPDATE student_enrollments SET batch_id = ?, status = 'active', approved_by = ?, approved_at = NOW() WHERE (student_record_id = ? OR LOWER(TRIM(IFNULL(student_id,''))) = LOWER(?)) AND course_id IN ({$enrCourseIn})");
+                $enr = $conn->prepare("UPDATE student_enrollments SET batch_id = ?, status = 'active', approved_by = ?, approved_at = NOW() WHERE course_id IN ({$enrCourseIn}) AND (student_record_id = ? OR student_record_id IN (SELECT id FROM students WHERE student_id = ?))");
                 if ($enr) {
                     $enr->bind_param('isis', $batchId, $adminName, $studentRecordId, $studentIdStr);
                     $enr->execute();
