@@ -1001,9 +1001,30 @@ $offset = ($page - 1) * $per_page;
 $showing_from = $total_filtered > 0 ? $offset + 1 : 0;
 $showing_to = min($offset + $per_page, $total_filtered);
 
+$selected_course_name_display = '';
+$selected_equiv_course_ids_sql = '';
+if ($selected_course !== 'All') {
+    $selCid = (int) $selected_course;
+    $selStmt = $conn->prepare('SELECT course_name FROM courses WHERE id = ? LIMIT 1');
+    if ($selStmt) {
+        $selStmt->bind_param('i', $selCid);
+        $selStmt->execute();
+        if ($selRow = $selStmt->get_result()->fetch_assoc()) {
+            $selected_course_name_display = (string) ($selRow['course_name'] ?? '');
+        }
+        $selStmt->close();
+    }
+    $selEquivIds = function_exists('getCourseIdsWithSameName') ? getCourseIdsWithSameName($conn, $selCid) : [$selCid];
+    $selEquivIds = array_values(array_filter(array_map('intval', $selEquivIds), static fn (int $id): bool => $id > 0));
+    if (empty($selEquivIds)) {
+        $selEquivIds = [$selCid];
+    }
+    $selected_equiv_course_ids_sql = implode(',', $selEquivIds);
+}
+
 $list_group_sql = $group_one_row_per_student_for_course
     ? 'SELECT s.student_id, COALESCE(
-                 MAX(CASE WHEN s.course_id = ' . (int) $selected_course . ' THEN s.id END),
+                 MAX(CASE WHEN s.course_id IN (' . $selected_equiv_course_ids_sql . ') THEN s.id END),
                  MAX(s.id)
               ) AS latest_id
               FROM students s
@@ -2195,6 +2216,9 @@ if ($other_gender_count > 0) {
                                 $row_course_id = (int)($row['course_id'] ?? 0);
                                 if ($selected_course !== 'All') {
                                     $row_course_id = (int) $selected_course;
+                                    if ($selected_course_name_display !== '') {
+                                        $course_display = htmlspecialchars($selected_course_name_display);
+                                    }
                                 }
                                 if ($row_course_id > 0 && !isset($course_schemes_cache[$row_course_id])) {
                                     $course_schemes_cache[$row_course_id] = getSchemesForCourse($conn, $row_course_id);
