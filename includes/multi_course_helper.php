@@ -3036,6 +3036,7 @@ if (!function_exists('isMultiCourseSystemInstalled')) {
             if (!$courseOk && function_exists('coursesAreEquivalentForEnrollment')) {
                 $courseOk = coursesAreEquivalentForEnrollment($conn, $studentCourseId, $batchCourseId);
             }
+            $sameCourseAsStudentRow = $courseOk;
             $loginIdForCourseCheck = trim((string) ($studentRow['student_id'] ?? ''));
             if (!$courseOk && isMultiCourseSystemInstalled($conn) && $loginIdForCourseCheck !== '') {
                 $enrCheck = $conn->prepare(
@@ -3057,7 +3058,7 @@ if (!function_exists('isMultiCourseSystemInstalled')) {
             }
             $studentScheme = normalizeEnrollmentSchemeId($studentRow['scheme_id'] ?? null);
             // Multi-scheme courses: picking a batch adopts that batch's scheme.
-            if (hasSchemeEnrollmentColumns($conn) && $batchScheme !== null && $studentScheme !== $batchScheme) {
+            if ($sameCourseAsStudentRow && hasSchemeEnrollmentColumns($conn) && $batchScheme !== null && $studentScheme !== $batchScheme) {
                 $schemeSync = adminUpdateStudentScheme($conn, $studentRecordId, $batchScheme);
                 if (empty($schemeSync['success'])) {
                     // Student may already be linked to another batch; still allow scheme align for same-course reassignment
@@ -3218,35 +3219,55 @@ if (!function_exists('isMultiCourseSystemInstalled')) {
         }
         $stmt->close();
 
-        $upd = $conn->prepare("UPDATE students SET batch_id = ?, status = 'active', approved_by = ?, approved_at = NOW() WHERE id = ?");
-        if ($upd) {
-            $upd->bind_param('isi', $batchId, $adminName, $studentRecordId);
-            $upd->execute();
-            $upd->close();
-        }
+        if (!isset($sameCourseAsStudentRow) || $sameCourseAsStudentRow) {
+            $upd = $conn->prepare("UPDATE students SET batch_id = ?, status = 'active', approved_by = ?, approved_at = NOW() WHERE id = ?");
+            if ($upd) {
+                $upd->bind_param('isi', $batchId, $adminName, $studentRecordId);
+                $upd->execute();
+                $upd->close();
+            }
 
-        if (hasSchemeEnrollmentColumns($conn) && $studentScheme === null && $batchScheme !== null) {
-            $schemeUpd = $conn->prepare('UPDATE students SET scheme_id = ? WHERE id = ?');
-            if ($schemeUpd) {
-                $schemeUpd->bind_param('ii', $batchScheme, $studentRecordId);
-                $schemeUpd->execute();
-                $schemeUpd->close();
+            if (hasSchemeEnrollmentColumns($conn) && $studentScheme === null && $batchScheme !== null) {
+                $schemeUpd = $conn->prepare('UPDATE students SET scheme_id = ? WHERE id = ?');
+                if ($schemeUpd) {
+                    $schemeUpd->bind_param('ii', $batchScheme, $studentRecordId);
+                    $schemeUpd->execute();
+                    $schemeUpd->close();
+                }
             }
         }
 
         if (isMultiCourseSystemInstalled($conn)) {
-            $enr = $conn->prepare("UPDATE student_enrollments SET batch_id = COALESCE(batch_id, ?), status = 'active', approved_by = ?, approved_at = NOW() WHERE student_record_id = ?");
-            if ($enr) {
-                $enr->bind_param('isi', $batchId, $adminName, $studentRecordId);
-                $enr->execute();
-                $enr->close();
-            }
-            if (hasSchemeEnrollmentColumns($conn) && $studentScheme === null && $batchScheme !== null) {
-                $enrScheme = $conn->prepare('UPDATE student_enrollments SET scheme_id = ? WHERE student_record_id = ?');
-                if ($enrScheme) {
-                    $enrScheme->bind_param('ii', $batchScheme, $studentRecordId);
-                    $enrScheme->execute();
-                    $enrScheme->close();
+            $batchCourseIdForEnr = (int) ($batch['course_id'] ?? 0);
+            if ($batchCourseIdForEnr > 0 && $studentIdStr !== '') {
+                $enr = $conn->prepare("UPDATE student_enrollments SET batch_id = ?, status = 'active', approved_by = ?, approved_at = NOW() WHERE (student_record_id = ? OR LOWER(TRIM(IFNULL(student_id,''))) = LOWER(?)) AND course_id = ?");
+                if ($enr) {
+                    $enr->bind_param('isisi', $batchId, $adminName, $studentRecordId, $studentIdStr, $batchCourseIdForEnr);
+                    $enr->execute();
+                    $enr->close();
+                }
+                if (hasSchemeEnrollmentColumns($conn) && $batchScheme !== null) {
+                    $enrScheme = $conn->prepare("UPDATE student_enrollments SET scheme_id = COALESCE(NULLIF(scheme_id, 0), ?) WHERE (student_record_id = ? OR LOWER(TRIM(IFNULL(student_id,''))) = LOWER(?)) AND course_id = ?");
+                    if ($enrScheme) {
+                        $enrScheme->bind_param('iisi', $batchScheme, $studentRecordId, $studentIdStr, $batchCourseIdForEnr);
+                        $enrScheme->execute();
+                        $enrScheme->close();
+                    }
+                }
+            } else {
+                $enr = $conn->prepare("UPDATE student_enrollments SET batch_id = COALESCE(batch_id, ?), status = 'active', approved_by = ?, approved_at = NOW() WHERE student_record_id = ?");
+                if ($enr) {
+                    $enr->bind_param('isi', $batchId, $adminName, $studentRecordId);
+                    $enr->execute();
+                    $enr->close();
+                }
+                if (hasSchemeEnrollmentColumns($conn) && $studentScheme === null && $batchScheme !== null) {
+                    $enrScheme = $conn->prepare('UPDATE student_enrollments SET scheme_id = ? WHERE student_record_id = ?');
+                    if ($enrScheme) {
+                        $enrScheme->bind_param('ii', $batchScheme, $studentRecordId);
+                        $enrScheme->execute();
+                        $enrScheme->close();
+                    }
                 }
             }
         }

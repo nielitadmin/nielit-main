@@ -1090,12 +1090,13 @@ function getBatchesForStudentCourse($conn, string $studentIdStr, int $courseId):
                 COALESCE(NULLIF(bs.student_record_id, 0), bs.student_id) AS student_record_id
                 FROM batch_students bs
                 INNER JOIN batches b ON b.id = bs.batch_id
-                INNER JOIN students s ON s.id = COALESCE(NULLIF(bs.student_record_id, 0), bs.student_id)
-                WHERE s.student_id = ? AND s.course_id IN ({$courseIdIn})
+                LEFT JOIN students s ON s.id = COALESCE(NULLIF(bs.student_record_id, 0), bs.student_id)
+                WHERE b.course_id IN ({$courseIdIn})
+                  AND (s.student_id = ? OR LOWER(TRIM(CAST(bs.student_id AS CHAR))) = LOWER(?))
                 ORDER BY b.batch_name ASC";
         $stmt = $conn->prepare($sql);
         if ($stmt) {
-            $stmt->bind_param('s', $studentIdStr);
+            $stmt->bind_param('ss', $studentIdStr, $studentIdStr);
             $stmt->execute();
             $res = $stmt->get_result();
             while ($row = $res->fetch_assoc()) {
@@ -1110,15 +1111,17 @@ function getBatchesForStudentCourse($conn, string $studentIdStr, int $courseId):
             $stmt->close();
         }
     } else {
-        $sql = "SELECT b.id, b.batch_name, b.batch_code, bs.student_id AS student_record_id
+        $sql = "SELECT b.id, b.batch_name, b.batch_code,
+                COALESCE(s.id, bs.student_id) AS student_record_id
                 FROM batch_students bs
                 INNER JOIN batches b ON b.id = bs.batch_id
-                INNER JOIN students s ON s.id = bs.student_id
-                WHERE s.student_id = ? AND s.course_id IN ({$courseIdIn})
+                LEFT JOIN students s ON s.id = bs.student_id
+                WHERE b.course_id IN ({$courseIdIn})
+                  AND (s.student_id = ? OR LOWER(TRIM(CAST(bs.student_id AS CHAR))) = LOWER(?))
                 ORDER BY b.batch_name ASC";
         $stmt = $conn->prepare($sql);
         if ($stmt) {
-            $stmt->bind_param('s', $studentIdStr);
+            $stmt->bind_param('ss', $studentIdStr, $studentIdStr);
             $stmt->execute();
             $res = $stmt->get_result();
             while ($row = $res->fetch_assoc()) {
@@ -1137,7 +1140,7 @@ function getBatchesForStudentCourse($conn, string $studentIdStr, int $courseId):
     $fallback = $conn->prepare("SELECT s.id AS student_record_id, b.id, b.batch_name, b.batch_code
         FROM students s
         INNER JOIN batches b ON b.id = s.batch_id
-        WHERE s.student_id = ? AND s.course_id IN ({$courseIdIn})
+        WHERE s.student_id = ? AND b.course_id IN ({$courseIdIn})
         AND s.batch_id IS NOT NULL AND s.batch_id > 0");
     if ($fallback) {
         $fallback->bind_param('s', $studentIdStr);
@@ -1155,6 +1158,33 @@ function getBatchesForStudentCourse($conn, string $studentIdStr, int $courseId):
             }
         }
         $fallback->close();
+    }
+
+    if (($seTable = $conn->query("SHOW TABLES LIKE 'student_enrollments'")) && $seTable->num_rows > 0) {
+        $seFallback = $conn->prepare("SELECT COALESCE(NULLIF(se.student_record_id, 0), s.id, 0) AS student_record_id, b.id, b.batch_name, b.batch_code
+            FROM student_enrollments se
+            INNER JOIN batches b ON b.id = se.batch_id
+            LEFT JOIN students s ON s.id = se.student_record_id
+            WHERE (s.student_id = ? OR LOWER(TRIM(IFNULL(se.student_id, ''))) = LOWER(?))
+              AND b.course_id IN ({$courseIdIn})
+              AND se.batch_id IS NOT NULL AND se.batch_id > 0");
+        if ($seFallback) {
+            $seFallback->bind_param('ss', $studentIdStr, $studentIdStr);
+            $seFallback->execute();
+            $res = $seFallback->get_result();
+            while ($row = $res->fetch_assoc()) {
+                $bid = (int)$row['id'];
+                if (!isset($batches[$bid])) {
+                    $batches[$bid] = [
+                        'id' => $bid,
+                        'batch_name' => $row['batch_name'],
+                        'batch_code' => $row['batch_code'],
+                        'student_record_id' => (int)$row['student_record_id'],
+                    ];
+                }
+            }
+            $seFallback->close();
+        }
     }
 
     return array_values($batches);

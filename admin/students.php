@@ -2305,6 +2305,36 @@ if ($other_gender_count > 0) {
                                         }
                                         $enr_stmt->close();
                                     }
+                                    if (empty($batch_assign_rows) && !empty($has_student_enrollments_table)) {
+                                        $se_enr_stmt = $conn->prepare("SELECT COALESCE(NULLIF(se.student_record_id, 0), ?) AS record_id, se.scheme_id, sch.scheme_name
+                                            FROM student_enrollments se
+                                            LEFT JOIN schemes sch ON sch.id = se.scheme_id
+                                            WHERE (se.student_id = ? OR se.student_record_id = ?)
+                                              AND se.course_id IN ({$equiv_course_ids_sql})
+                                              AND LOWER(IFNULL(se.status, '')) NOT IN ('rejected', 'inactive')
+                                            ORDER BY sch.scheme_name ASC, se.id ASC");
+                                        if ($se_enr_stmt) {
+                                            $fallback_rid = (int)$row['id'];
+                                            $se_enr_stmt->bind_param('isi', $fallback_rid, $row['student_id'], $fallback_rid);
+                                            $se_enr_stmt->execute();
+                                            $se_enr_res = $se_enr_stmt->get_result();
+                                            $course_assigned_batches = getBatchesForStudentCourse($conn, (string)$row['student_id'], $row_course_id);
+                                            $course_assigned_ids = array_map(function ($b) {
+                                                return (int)$b['id'];
+                                            }, $course_assigned_batches);
+                                            while ($se_enr_row = $se_enr_res->fetch_assoc()) {
+                                                $batch_assign_rows[] = [
+                                                    'record_id' => (int)$se_enr_row['record_id'],
+                                                    'scheme_id' => (int)($se_enr_row['scheme_id'] ?? 0),
+                                                    'scheme_name' => !empty($se_enr_row['scheme_name'])
+                                                        ? $se_enr_row['scheme_name']
+                                                        : 'Not set',
+                                                    'assigned_batch_ids' => $course_assigned_ids,
+                                                ];
+                                            }
+                                            $se_enr_stmt->close();
+                                        }
+                                    }
                                     $batch_assign_enrollments_cache[$batch_assign_key] = $batch_assign_rows;
                                 }
                                 $batch_assign_enrollments = $batch_assign_enrollments_cache[$batch_assign_key] ?? [];
