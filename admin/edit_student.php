@@ -521,6 +521,17 @@ if (isset($_POST['update_student'])) {
     if ($stmt->execute()) {
         // Log successful database update
         error_log("Student database update successful for student_id: $student_id");
+        if (function_exists('persistCanonicalStudentName') && trim((string) $name) !== '') {
+            persistCanonicalStudentName($conn, (string) $student_id, trim((string) $name));
+        }
+        if (function_exists('isMultiCourseSystemInstalled') && isMultiCourseSystemInstalled($conn)) {
+            $accUpd = $conn->prepare('UPDATE student_accounts SET email = ?, mobile = ? WHERE student_id = ?');
+            if ($accUpd) {
+                $accUpd->bind_param('sss', $email, $mobile, $student_id);
+                $accUpd->execute();
+                $accUpd->close();
+            }
+        }
         if (function_exists('syncStudentRecordCourse') && $student_record_id > 0) {
             syncStudentRecordCourse($conn, $student_record_id, (string) $course);
         }
@@ -982,7 +993,7 @@ $active_theme = loadActiveTheme($conn);
                                         
                                         // Exam Passed dropdown
                                         echo '<td>';
-                                        echo '<select class="form-select form-select-sm" name="exam_passed[]" required onchange="updateExamName(this)">';
+                                        echo '<select class="form-select form-select-sm" name="exam_passed[]" onchange="updateExamName(this)">';
                                         echo '<option value="">Select Level</option>';
                                         $exam_levels = [
                                             'Primary' => 'Primary (5th/8th)',
@@ -1005,14 +1016,14 @@ $active_theme = loadActiveTheme($conn);
                                         // Exam Name dropdown (populated by JavaScript on load; data attribute preserves DB value)
                                         echo '<td>';
                                         $saved_exam_name = $edu['exam_name'] ?? '';
-                                        echo '<select class="form-select form-select-sm" name="exam_name[]" required data-saved-exam-name="' . htmlspecialchars($saved_exam_name, ENT_QUOTES) . '">';
+                                        echo '<select class="form-select form-select-sm" name="exam_name[]" data-saved-exam-name="' . htmlspecialchars($saved_exam_name, ENT_QUOTES) . '">';
                                         echo '<option value="' . htmlspecialchars($saved_exam_name, ENT_QUOTES) . '" selected>' . htmlspecialchars($saved_exam_name ?: 'Select Exam') . '</option>';
                                         echo '</select>';
                                         echo '</td>';
                                         
                                         // Year dropdown
                                         echo '<td>';
-                                        echo '<select class="form-select form-select-sm" name="year_of_passing[]" required>';
+                                        echo '<select class="form-select form-select-sm" name="year_of_passing[]">';
                                         echo '<option value="">Year</option>';
                                         $current_year = date('Y');
                                         for ($year = $current_year + 1; $year >= 1990; $year--) {
@@ -1022,11 +1033,11 @@ $active_theme = loadActiveTheme($conn);
                                         echo '</select>';
                                         echo '</td>';
                                         
-                                        echo '<td><input type="text" class="form-control form-control-sm" name="institute_name[]" value="' . htmlspecialchars($edu['institute_name'] ?? '') . '" placeholder="Board/University" required></td>';
+                                        echo '<td><input type="text" class="form-control form-control-sm" name="institute_name[]" value="' . htmlspecialchars($edu['institute_name'] ?? '') . '" placeholder="Board/University"></td>';
                                         
                                         // Stream dropdown
                                         echo '<td>';
-                                        echo '<select class="form-select form-select-sm" name="stream[]" required onchange="handleStreamOther(this)">';
+                                        echo '<select class="form-select form-select-sm" name="stream[]" onchange="handleStreamOther(this)">';
                                         echo '<option value="">Select Stream</option>';
                                         
                                         // General Streams
@@ -1095,7 +1106,7 @@ $active_theme = loadActiveTheme($conn);
                                         echo '</select>';
                                         echo '</td>';
                                         
-                                        echo '<td><input type="text" class="form-control form-control-sm" name="percentage[]" value="' . htmlspecialchars($edu['percentage'] ?? '') . '" placeholder="85%" required></td>';
+                                        echo '<td><input type="text" class="form-control form-control-sm" name="percentage[]" value="' . htmlspecialchars($edu['percentage'] ?? '') . '" placeholder="85%"></td>';
                                         echo '<td><button type="button" class="btn btn-sm btn-danger" onclick="removeEducationRow(this)"><i class="fas fa-trash"></i></button></td>';
                                         echo '</tr>';
                                     }
@@ -1106,7 +1117,7 @@ $active_theme = loadActiveTheme($conn);
                                     echo '<tr>';
                                     echo '<td>1</td>';
                                     echo '<td>';
-                                    echo '<select class="form-select form-select-sm" name="exam_passed[]" required onchange="updateExamName(this)">';
+                                    echo '<select class="form-select form-select-sm" name="exam_passed[]" onchange="updateExamName(this)">';
                                     echo '<option value="">Select Level</option>';
                                     echo '<option value="Primary">Primary (5th/8th)</option>';
                                     echo '<option value="Matriculation">Matriculation (10th)</option>';
@@ -1120,12 +1131,12 @@ $active_theme = loadActiveTheme($conn);
                                     echo '</select>';
                                     echo '</td>';
                                     echo '<td>';
-                                    echo '<select class="form-select form-select-sm" name="exam_name[]" required>';
+                                    echo '<select class="form-select form-select-sm" name="exam_name[]">';
                                     echo '<option value="">Select Exam</option>';
                                     echo '</select>';
                                     echo '</td>';
                                     echo '<td>';
-                                    echo '<select class="form-select form-select-sm" name="year_of_passing[]" required>';
+                                    echo '<select class="form-select form-select-sm" name="year_of_passing[]">';
                                     echo '<option value="">Year</option>';
                                     $current_year = date('Y');
                                     for ($year = $current_year + 1; $year >= 1990; $year--) {
@@ -1133,9 +1144,9 @@ $active_theme = loadActiveTheme($conn);
                                     }
                                     echo '</select>';
                                     echo '</td>';
-                                    echo '<td><input type="text" class="form-control form-control-sm" name="institute_name[]" placeholder="Board/University" required></td>';
+                                    echo '<td><input type="text" class="form-control form-control-sm" name="institute_name[]" placeholder="Board/University"></td>';
                                     echo '<td>';
-                                    echo '<select class="form-select form-select-sm" name="stream[]" required onchange="handleStreamOther(this)">';
+                                    echo '<select class="form-select form-select-sm" name="stream[]" onchange="handleStreamOther(this)">';
                                     echo '<option value="">Select Stream</option>';
                                     echo '<option value="Science">Science</option>';
                                     echo '<option value="Commerce">Commerce</option>';
@@ -1212,7 +1223,7 @@ $active_theme = loadActiveTheme($conn);
                                     echo '<option value="Other">Other</option>';
                                     echo '</select>';
                                     echo '</td>';
-                                    echo '<td><input type="text" class="form-control form-control-sm" name="percentage[]" placeholder="85%" required></td>';
+                                    echo '<td><input type="text" class="form-control form-control-sm" name="percentage[]" placeholder="85%"></td>';
                                     echo '<td><button type="button" class="btn btn-sm btn-danger" onclick="removeEducationRow(this)"><i class="fas fa-trash"></i></button></td>';
                                     echo '</tr>';
                                 }
