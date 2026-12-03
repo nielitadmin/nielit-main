@@ -3327,6 +3327,9 @@ function openBatchModal(studentRecordId, studentName, course, studentSchemeId, c
         const select = document.createElement('select');
         select.name = 'batch_assignments[' + enrollment.record_id + ']';
         select.className = 'form-control batch-enrollment-select';
+        if (eligible.length) {
+            select.required = true;
+        }
         if (enrollment.record_id === parseInt(studentRecordId, 10)) {
             select.dataset.focus = '1';
         }

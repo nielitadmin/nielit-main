@@ -3032,22 +3032,58 @@ if (!function_exists('isMultiCourseSystemInstalled')) {
             }
             $studentCourseId = (int) ($studentRow['course_id'] ?? 0);
             $batchCourseId = (int) ($batch['course_id'] ?? 0);
-            $courseOk = ($studentCourseId === $batchCourseId);
-            if (!$courseOk && function_exists('coursesAreEquivalentForEnrollment')) {
-                $courseOk = coursesAreEquivalentForEnrollment($conn, $studentCourseId, $batchCourseId);
+            $loginIdForCourseCheck = trim((string) ($studentRow['student_id'] ?? ''));
+            if (!function_exists('getCourseIdsWithSameName')) {
+                require_once __DIR__ . '/batch_assignment_helper.php';
+            }
+            $batchCourseIds = function_exists('getCourseIdsWithSameName')
+                ? getCourseIdsWithSameName($conn, $batchCourseId)
+                : [$batchCourseId];
+            if ($batchCourseIds === []) {
+                $batchCourseIds = [$batchCourseId > 0 ? $batchCourseId : 0];
+            }
+            $batchCourseIds = array_values(array_filter(array_map('intval', $batchCourseIds), static fn (int $id): bool => $id > 0));
+            if ($batchCourseIds === [] && $batchCourseId > 0) {
+                $batchCourseIds = [$batchCourseId];
+            }
+            $batchCourseIn = implode(',', $batchCourseIds);
+
+            $courseOk = in_array($studentCourseId, $batchCourseIds, true);
+            // Primary students row is another course (e.g. O Level). Use the row for this batch's course.
+            if (!$courseOk && $loginIdForCourseCheck !== '' && $batchCourseIn !== '') {
+                $alt = $conn->prepare(
+                    "SELECT id, course_id, scheme_id, batch_id, student_id, name
+                     FROM students
+                     WHERE student_id = ?
+                       AND course_id IN ({$batchCourseIn})
+                       AND LOWER(IFNULL(status,'')) NOT IN ('rejected','inactive')
+                     ORDER BY id DESC
+                     LIMIT 1"
+                );
+                if ($alt) {
+                    $alt->bind_param('s', $loginIdForCourseCheck);
+                    $alt->execute();
+                    $altRow = $alt->get_result()->fetch_assoc();
+                    $alt->close();
+                    if ($altRow) {
+                        $studentRecordId = (int) $altRow['id'];
+                        $studentRow = $altRow;
+                        $studentCourseId = (int) ($altRow['course_id'] ?? 0);
+                        $courseOk = true;
+                    }
+                }
             }
             $sameCourseAsStudentRow = $courseOk;
-            $loginIdForCourseCheck = trim((string) ($studentRow['student_id'] ?? ''));
-            if (!$courseOk && isMultiCourseSystemInstalled($conn) && $loginIdForCourseCheck !== '') {
+            if (!$courseOk && isMultiCourseSystemInstalled($conn) && $loginIdForCourseCheck !== '' && $batchCourseIn !== '') {
                 $enrCheck = $conn->prepare(
                     "SELECT id FROM student_enrollments
-                     WHERE course_id = ?
+                     WHERE course_id IN ({$batchCourseIn})
                        AND (student_record_id = ? OR LOWER(TRIM(IFNULL(student_id,''))) = LOWER(?))
-                       AND LOWER(IFNULL(status,'')) NOT IN ('inactive','rejected')
+                       AND LOWER(IFNULL(status,'')) NOT IN ('inactive','rejected','cancelled')
                      LIMIT 1"
                 );
                 if ($enrCheck) {
-                    $enrCheck->bind_param('iis', $batchCourseId, $studentRecordId, $loginIdForCourseCheck);
+                    $enrCheck->bind_param('is', $studentRecordId, $loginIdForCourseCheck);
                     $enrCheck->execute();
                     $courseOk = $enrCheck->get_result()->num_rows > 0;
                     $enrCheck->close();
@@ -3240,9 +3276,17 @@ if (!function_exists('isMultiCourseSystemInstalled')) {
         if (isMultiCourseSystemInstalled($conn)) {
             $batchCourseIdForEnr = (int) ($batch['course_id'] ?? 0);
             if ($batchCourseIdForEnr > 0 && $studentIdStr !== '') {
-                $enr = $conn->prepare("UPDATE student_enrollments SET batch_id = ?, status = 'active', approved_by = ?, approved_at = NOW() WHERE (student_record_id = ? OR LOWER(TRIM(IFNULL(student_id,''))) = LOWER(?)) AND course_id = ?");
+                $enrCourseIn = (string) (int) $batchCourseIdForEnr;
+                if (function_exists('getCourseIdsWithSameName')) {
+                    $enrCourseIds = getCourseIdsWithSameName($conn, $batchCourseIdForEnr);
+                    $enrCourseIds = array_values(array_filter(array_map('intval', $enrCourseIds), static fn (int $id): bool => $id > 0));
+                    if ($enrCourseIds !== []) {
+                        $enrCourseIn = implode(',', $enrCourseIds);
+                    }
+                }
+                $enr = $conn->prepare("UPDATE student_enrollments SET batch_id = ?, status = 'active', approved_by = ?, approved_at = NOW() WHERE (student_record_id = ? OR LOWER(TRIM(IFNULL(student_id,''))) = LOWER(?)) AND course_id IN ({$enrCourseIn})");
                 if ($enr) {
-                    $enr->bind_param('isisi', $batchId, $adminName, $studentRecordId, $studentIdStr, $batchCourseIdForEnr);
+                    $enr->bind_param('isis', $batchId, $adminName, $studentRecordId, $studentIdStr);
                     $enr->execute();
                     $enr->close();
                 }

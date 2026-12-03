@@ -1085,18 +1085,38 @@ function getBatchesForStudentCourse($conn, string $studentIdStr, int $courseId):
     $hasRecordCol = $conn->query("SHOW COLUMNS FROM batch_students LIKE 'student_record_id'");
     $useRecordCol = ($hasRecordCol && $hasRecordCol->num_rows > 0);
 
+    // Match the student by login id across every enrollment row.
+    // Do not require students.course_id = the filtered course: a second course
+    // often lives only in student_enrollments while batch_students points at the primary row.
+    $studentMatchSql = "EXISTS (
+                    SELECT 1 FROM students sx
+                    WHERE LOWER(TRIM(sx.student_id)) = LOWER(?)
+                      AND (
+                        sx.id = bs.student_record_id
+                        OR sx.id = bs.student_id
+                        OR LOWER(TRIM(CAST(bs.student_id AS CHAR))) = LOWER(TRIM(sx.student_id))
+                      )
+                )
+                OR LOWER(TRIM(CAST(bs.student_id AS CHAR))) = LOWER(?)";
+
     if ($useRecordCol) {
         $sql = "SELECT b.id, b.batch_name, b.batch_code,
-                COALESCE(NULLIF(bs.student_record_id, 0), bs.student_id) AS student_record_id
+                COALESCE(
+                    NULLIF(bs.student_record_id, 0),
+                    (SELECT sx.id FROM students sx
+                     WHERE LOWER(TRIM(sx.student_id)) = LOWER(?)
+                       AND sx.course_id IN ({$courseIdIn})
+                     ORDER BY sx.id DESC LIMIT 1),
+                    bs.student_id
+                ) AS student_record_id
                 FROM batch_students bs
                 INNER JOIN batches b ON b.id = bs.batch_id
-                LEFT JOIN students s ON s.id = COALESCE(NULLIF(bs.student_record_id, 0), bs.student_id)
                 WHERE b.course_id IN ({$courseIdIn})
-                  AND (s.student_id = ? OR LOWER(TRIM(CAST(bs.student_id AS CHAR))) = LOWER(?))
+                  AND ({$studentMatchSql})
                 ORDER BY b.batch_name ASC";
         $stmt = $conn->prepare($sql);
         if ($stmt) {
-            $stmt->bind_param('ss', $studentIdStr, $studentIdStr);
+            $stmt->bind_param('sss', $studentIdStr, $studentIdStr, $studentIdStr);
             $stmt->execute();
             $res = $stmt->get_result();
             while ($row = $res->fetch_assoc()) {
