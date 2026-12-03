@@ -10,6 +10,8 @@ require_once __DIR__ . '/../includes/course_public_display.php';
 require_once __DIR__ . '/../includes/course_category_options.php';
 require_once __DIR__ . '/../includes/workshop_registration_helper.php';
 require_once __DIR__ . '/../includes/state_city_registration.php';
+require_once __DIR__ . '/../includes/course_required_documents_helper.php';
+require_once __DIR__ . '/../includes/student_document_upload_helper.php';
 
 ensureWorkshopRegistrationSchema($conn);
 
@@ -55,6 +57,8 @@ function workshopFieldValue(array $formData, string $key, string $default = ''):
 $programLabel = workshopProgramLabelFromCourse($course_details);
 $shortFormTitle = getWorkshopShortFormTitle();
 $registration_page_title = $shortFormTitle . ' — Short Form';
+$requiredDocKeys = getCourseRequiredDocumentKeys($conn, $course_details);
+$docCatalog = studentDocumentSlotCatalog();
 $wrCssVer = is_file(__DIR__ . '/../assets/css/workshop-registration.css')
     ? filemtime(__DIR__ . '/../assets/css/workshop-registration.css')
     : time();
@@ -228,15 +232,16 @@ function workshopSectionHeader(string $icon, string $title, string $subtitle, st
                            placeholder="12-digit Aadhar number" required value="<?php echo workshopFieldValue($formData, 'aadhar'); ?>">
                     <span class="field-hint">Mandatory (12 digits). Parent/guardian Aadhar is accepted for Class 1–10</span>
                 </div>
+                <?php $aadharCardRequired = courseDocumentIsRequired($requiredDocKeys, 'aadhar_card'); ?>
                 <div class="col-md-6">
-                    <label class="form-label">Upload Aadhar card <span class="required-mark">*</span></label>
+                    <label class="form-label">Upload Aadhar card <?php echo $aadharCardRequired ? '<span class="required-mark">*</span>' : '<span class="text-muted small">(Optional)</span>'; ?></label>
                     <div class="file-upload-zone" id="zone_aadhar_card">
                         <i class="fas fa-cloud-upload-alt upload-icon"></i>
-                        <div class="file-upload-label">Aadhar card (JPG, PNG or PDF) <span class="required-mark">*</span></div>
+                        <div class="file-upload-label">Aadhar card (JPG, PNG or PDF) <?php echo $aadharCardRequired ? '<span class="required-mark">*</span>' : ''; ?></div>
                         <span class="upload-size-badge"><i class="fas fa-weight-hanging me-1"></i>JPG, PNG or PDF max 5MB</span>
-                        <span class="field-hint d-block mb-2">Upload a clear photo or scan of your <strong>Aadhar card</strong> (JPG, PNG, or PDF max 5MB). Mandatory.</span>
+                        <span class="field-hint d-block mb-2">Upload a clear photo or scan of your <strong>Aadhar card</strong> (JPG, PNG, or PDF max 5MB). <?php echo $aadharCardRequired ? 'Mandatory.' : 'Optional.'; ?></span>
                         <input type="file" name="aadhar_card" id="workshop_aadhar_card" class="form-control workshop-file-input"
-                               accept="image/jpeg,image/png,image/jpg,application/pdf" required
+                               accept="image/jpeg,image/png,image/jpg,application/pdf" <?php echo $aadharCardRequired ? 'required' : ''; ?>
                                data-max-image-mb="5" data-max-pdf-mb="5">
                     </div>
                 </div>
@@ -258,62 +263,64 @@ function workshopSectionHeader(string $icon, string $title, string $subtitle, st
             </div>
         </section>
 
+        <?php
+        // Render all required documents selected by admin for this course (excluding aadhar_card which is in Aadhar Details above)
+        $extraRequiredSlots = array_values(array_filter($requiredDocKeys, static function ($k) {
+            return $k !== 'aadhar_card';
+        }));
+        if (!empty($extraRequiredSlots)):
+            $slotIcons = [
+                'passport_photo' => ['fa-camera', 'icon-blue', 'fa-portrait', 'workshop-passport-input'],
+                'signature' => ['fa-signature', 'icon-blue', 'fa-file-signature', ''],
+                'left_thumb_impression' => ['fa-fingerprint', 'icon-blue', 'fa-fingerprint', ''],
+                'graduation_certificate' => ['fa-graduation-cap', 'icon-gold', 'fa-file-alt', ''],
+            ];
+        ?>
         <section class="form-section">
-            <?php workshopSectionHeader('fa-graduation-cap', 'Graduation Certificate', 'Mandatory graduation / degree certificate', 'icon-gold'); ?>
+            <?php workshopSectionHeader('fa-folder-open', 'Required Documents', 'Upload all required documents configured for this program', 'icon-blue'); ?>
             <div class="row g-4">
-                <div class="col-md-8">
-                    <div class="file-upload-zone" id="zone_graduation_certificate">
-                        <i class="fas fa-file-alt upload-icon"></i>
-                        <div class="file-upload-label">Graduation Certificate <span class="required-mark">*</span></div>
-                        <span class="upload-size-badge"><i class="fas fa-weight-hanging me-1"></i>JPG, PNG or PDF · max 5MB</span>
-                        <span class="field-hint d-block mb-2">Upload a clear photo or scan of your <strong>Graduation / Degree Certificate</strong> (JPG, PNG, or PDF max 5MB). Mandatory.</span>
-                        <input type="file" name="graduation_certificate" id="workshop_graduation_certificate" class="form-control workshop-file-input"
-                               accept="image/jpeg,image/png,image/jpg,application/pdf" required data-max-image-mb="5" data-max-pdf-mb="5">
+                <?php foreach ($extraRequiredSlots as $slotKey):
+                    $meta = $docCatalog[$slotKey] ?? null;
+                    if (!$meta) continue;
+                    $iconPair = $slotIcons[$slotKey] ?? ['fa-file-alt', 'icon-gold', 'fa-cloud-upload-alt', ''];
+                    $extraInputClass = $iconPair[3] !== '' ? (' ' . $iconPair[3]) : '';
+                ?>
+                <div class="col-md-6">
+                    <div class="file-upload-zone" id="zone_<?php echo htmlspecialchars($slotKey); ?>">
+                        <i class="fas <?php echo htmlspecialchars($iconPair[2]); ?> upload-icon"></i>
+                        <div class="file-upload-label"><?php echo htmlspecialchars($meta['label']); ?> <span class="required-mark">*</span></div>
+                        <span class="upload-size-badge"><i class="fas fa-weight-hanging me-1"></i><?php echo htmlspecialchars($meta['hint']); ?></span>
+                        <span class="field-hint d-block mb-2">Mandatory for this program.</span>
+                        <input type="file" name="<?php echo htmlspecialchars($slotKey); ?>" id="workshop_<?php echo htmlspecialchars($slotKey); ?>"
+                               class="form-control workshop-file-input<?php echo $extraInputClass; ?>"
+                               accept="<?php echo htmlspecialchars($meta['accept']); ?>" required
+                               data-max-image-mb="5" data-max-pdf-mb="5">
                     </div>
                 </div>
+                <?php endforeach; ?>
             </div>
         </section>
-
-        <section class="form-section">
-            <?php workshopSectionHeader('fa-camera', 'Student photo', 'Passport-size photograph', 'icon-blue'); ?>
-            <div class="row g-4">
-                <div class="col-md-8">
-                    <div class="file-upload-zone" id="zone_passport_photo">
-                        <i class="fas fa-portrait upload-icon"></i>
-                        <div class="file-upload-label">Passport-size photo <span class="required-mark">*</span></div>
-                        <span class="upload-size-badge"><i class="fas fa-weight-hanging me-1"></i>JPG or PNG · max 5MB</span>
-                        <span class="field-hint d-block mb-2">Upload a clear front-facing passport-size photo (JPG or PNG, max 5MB).</span>
-                        <input type="file" name="passport_photo" id="workshop_passport_photo" class="form-control workshop-file-input workshop-passport-input"
-                               accept="image/jpeg,image/png,image/jpg" required data-max-image-mb="5">
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section class="form-section">
-            <?php workshopSectionHeader('fa-signature', 'Student signature', 'Handwritten signature on white paper', 'icon-blue'); ?>
-            <div class="row g-4">
-                <div class="col-md-8">
-                    <div class="file-upload-zone" id="zone_signature">
-                        <i class="fas fa-file-signature upload-icon"></i>
-                        <div class="file-upload-label">Student signature <span class="required-mark">*</span></div>
-                        <span class="upload-size-badge"><i class="fas fa-weight-hanging me-1"></i>JPG or PNG · max 5MB</span>
-                        <span class="field-hint d-block mb-2">Upload a clear photo or scan of your <strong>handwritten signature</strong> on white paper (JPG or PNG, max 5MB). Mandatory.</span>
-                        <input type="file" name="signature" id="workshop_signature" class="form-control workshop-file-input"
-                               accept="image/jpeg,image/png,image/jpg" required data-max-image-mb="5">
-                    </div>
-                </div>
-            </div>
-        </section>
+        <?php endif; ?>
 
         <div class="workshop-info-note mobile-upload-tip" role="note">
             <i class="fas fa-mobile-screen-button"></i>
             <p>On mobile, tap upload fields — choose <strong>Camera</strong> for a new photo or <strong>Gallery / Files</strong> for a saved image.</p>
         </div>
 
+        <?php
+        $reqLabels = [];
+        foreach ($requiredDocKeys as $rk) {
+            if (isset($docCatalog[$rk]['label'])) {
+                $reqLabels[] = $docCatalog[$rk]['label'];
+            }
+        }
+        $reqSummaryText = !empty($reqLabels)
+            ? ('Mandatory documents for this program: <strong>' . htmlspecialchars(implode(', ', $reqLabels)) . '</strong>.')
+            : 'No document uploads are mandatory for this short form.';
+        ?>
         <div class="workshop-info-note">
             <i class="fas fa-circle-info"></i>
-            <p>Payment, marksheets, and thumb impression are <strong>not required</strong> for this short form. Passport photo, signature, Aadhar, and Graduation Certificate are mandatory.</p>
+            <p><?php echo $reqSummaryText; ?></p>
         </div>
 
         <div class="workshop-form-actions">

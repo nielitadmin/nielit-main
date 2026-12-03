@@ -7,6 +7,8 @@ require_once __DIR__ . '/../includes/email_helper.php';
 require_once __DIR__ . '/../includes/workshop_registration_helper.php';
 require_once __DIR__ . '/../includes/state_city_registration.php';
 require_once __DIR__ . '/../includes/payment_gateway_helper.php';
+require_once __DIR__ . '/../includes/course_required_documents_helper.php';
+require_once __DIR__ . '/../includes/student_document_upload_helper.php';
 
 ensureWorkshopRegistrationSchema($conn);
 
@@ -167,10 +169,35 @@ if ($student_id === null || $student_id === '') {
 }
 
 $safe_student_id = str_replace(['/', '\\', ' '], '-', $student_id);
-$passport_photo_path = workshopUploadPassportPhoto($_FILES['passport_photo'] ?? [], $safe_student_id, $redirectBack);
-$signature_path = workshopUploadSignature($_FILES['signature'] ?? [], $safe_student_id, $redirectBack);
-$aadhar_card_path = workshopUploadAadharCard($_FILES['aadhar_card'] ?? [], $safe_student_id, $redirectBack);
-$graduation_certificate_path = workshopUploadGraduationCertificate($_FILES['graduation_certificate'] ?? [], $safe_student_id, $redirectBack);
+$requiredDocKeys = getCourseRequiredDocumentKeys($conn, $courseRow);
+$docCatalog = studentDocumentSlotCatalog();
+
+// Validate all required documents configured on this course (and any optional uploaded files)
+$docErrors = [];
+$docMissing = [];
+foreach ($docCatalog as $slotKey => $slotMeta) {
+    $file = $_FILES[$slotKey] ?? null;
+    $hasFile = is_array($file) && (int)($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE;
+    $isReq = courseDocumentIsRequired($requiredDocKeys, $slotKey);
+    if ($isReq && !$hasFile) {
+        $docErrors[] = $slotMeta['label'] . ' is required.';
+        $docMissing[] = $slotKey;
+    } elseif ($hasFile) {
+        $check = studentDocumentValidateFile($file, $slotKey);
+        if (empty($check['ok'])) {
+            $docErrors[] = ($slotMeta['label'] . ': ' . ($check['error'] ?? 'Invalid file.'));
+            $docMissing[] = $slotKey;
+        }
+    }
+}
+if (!empty($docErrors)) {
+    workshopRedirectWithErrors($redirectBack, $docErrors, $docMissing);
+}
+
+$passport_photo_path = '';
+$signature_path = '';
+$aadhar_card_path = '';
+$graduation_certificate_path = '';
 
 $password = null;
 if ($is_returning_student && !empty($existing_account['password'])) {
@@ -282,6 +309,16 @@ if (!$stmt->execute()) {
 $stmt->close();
 
 $student_record_id = (int)$conn->insert_id;
+
+// Save all uploaded documents (all 13 dynamic slots) onto the newly created student record
+if ($student_record_id > 0 && !empty($_FILES)) {
+    studentDocumentSaveUploads($conn, [
+        'id' => $student_record_id,
+        'student_id' => $student_id,
+        'course_id' => $course_id,
+        'scheme_id' => $scheme_id,
+    ], $_FILES, []);
+}
 
 if ($student_record_id > 0 && file_exists(__DIR__ . '/../includes/nielit_registration_helper.php')) {
     require_once __DIR__ . '/../includes/nielit_registration_helper.php';
