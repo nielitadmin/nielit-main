@@ -3074,19 +3074,69 @@ if (!function_exists('isMultiCourseSystemInstalled')) {
                 }
             }
             $sameCourseAsStudentRow = $courseOk;
-            if (!$courseOk && isMultiCourseSystemInstalled($conn) && $loginIdForCourseCheck !== '' && $batchCourseIn !== '') {
+            $enrTable = $conn->query("SHOW TABLES LIKE 'student_enrollments'");
+            if (!$courseOk && $loginIdForCourseCheck !== '' && $batchCourseIn !== '' && $enrTable && $enrTable->num_rows > 0) {
                 $enrCheck = $conn->prepare(
-                    "SELECT id FROM student_enrollments
-                     WHERE course_id IN ({$batchCourseIn})
-                       AND (student_record_id = ? OR LOWER(TRIM(IFNULL(student_id,''))) = LOWER(?))
-                       AND LOWER(IFNULL(status,'')) NOT IN ('inactive','rejected','cancelled')
+                    "SELECT se.id, COALESCE(NULLIF(se.student_record_id, 0), 0) AS linked_record_id
+                     FROM student_enrollments se
+                     LEFT JOIN students sx ON sx.id = se.student_record_id
+                     WHERE se.course_id IN ({$batchCourseIn})
+                       AND (
+                            se.student_record_id = ?
+                            OR sx.student_id = ?
+                            OR LOWER(TRIM(IFNULL(se.student_id,''))) = LOWER(?)
+                            OR se.student_record_id IN (SELECT id FROM students WHERE student_id = ?)
+                       )
+                       AND LOWER(IFNULL(se.status,'')) NOT IN ('inactive','rejected','cancelled')
+                     ORDER BY se.id DESC
                      LIMIT 1"
                 );
                 if ($enrCheck) {
-                    $enrCheck->bind_param('is', $studentRecordId, $loginIdForCourseCheck);
+                    $enrCheck->bind_param('isss', $studentRecordId, $loginIdForCourseCheck, $loginIdForCourseCheck, $loginIdForCourseCheck);
                     $enrCheck->execute();
-                    $courseOk = $enrCheck->get_result()->num_rows > 0;
+                    $enrRow = $enrCheck->get_result()->fetch_assoc();
                     $enrCheck->close();
+                    if ($enrRow) {
+                        $courseOk = true;
+                        $linkedRecordId = (int) ($enrRow['linked_record_id'] ?? 0);
+                        if ($linkedRecordId > 0 && $linkedRecordId !== $studentRecordId) {
+                            $linkedStmt = $conn->prepare('SELECT id, course_id, scheme_id, batch_id, student_id FROM students WHERE id = ? LIMIT 1');
+                            if ($linkedStmt) {
+                                $linkedStmt->bind_param('i', $linkedRecordId);
+                                $linkedStmt->execute();
+                                $linkedRow = $linkedStmt->get_result()->fetch_assoc();
+                                $linkedStmt->close();
+                                if ($linkedRow && in_array((int) ($linkedRow['course_id'] ?? 0), $batchCourseIds, true)) {
+                                    $studentRecordId = $linkedRecordId;
+                                    $studentRow = $linkedRow;
+                                    $studentCourseId = (int) $linkedRow['course_id'];
+                                    $sameCourseAsStudentRow = true;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            if (!$courseOk && $batchCourseIn !== '') {
+                $bsCheck = $conn->prepare(
+                    "SELECT bs.id
+                     FROM batch_students bs
+                     INNER JOIN batches bb ON bb.id = bs.batch_id
+                     WHERE bb.course_id IN ({$batchCourseIn})
+                       AND (
+                            bs.student_record_id = ?
+                            OR bs.student_record_id IN (SELECT id FROM students WHERE student_id = ?)
+                            OR LOWER(TRIM(CAST(bs.student_id AS CHAR))) = LOWER(?)
+                            OR LOWER(TRIM(CAST(bs.student_id AS CHAR))) = LOWER(?)
+                       )
+                     LIMIT 1"
+                );
+                if ($bsCheck) {
+                    $recordKey = (string) $studentRecordId;
+                    $bsCheck->bind_param('isss', $studentRecordId, $loginIdForCourseCheck, $recordKey, $loginIdForCourseCheck);
+                    $bsCheck->execute();
+                    $courseOk = $bsCheck->get_result()->num_rows > 0;
+                    $bsCheck->close();
                 }
             }
             if (!$courseOk) {

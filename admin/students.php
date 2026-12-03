@@ -2308,14 +2308,21 @@ if ($other_gender_count > 0) {
                                     if (empty($batch_assign_rows) && !empty($has_student_enrollments_table)) {
                                         $se_enr_stmt = $conn->prepare("SELECT COALESCE(NULLIF(se.student_record_id, 0), ?) AS record_id, se.scheme_id, sch.scheme_name
                                             FROM student_enrollments se
+                                            LEFT JOIN students sx ON sx.id = se.student_record_id
                                             LEFT JOIN schemes sch ON sch.id = se.scheme_id
-                                            WHERE (se.student_id = ? OR se.student_record_id = ?)
-                                              AND se.course_id IN ({$equiv_course_ids_sql})
+                                            WHERE se.course_id IN ({$equiv_course_ids_sql})
+                                              AND (
+                                                se.student_id = ?
+                                                OR se.student_record_id = ?
+                                                OR sx.student_id = ?
+                                                OR se.student_record_id IN (SELECT id FROM students WHERE student_id = ?)
+                                              )
                                               AND LOWER(IFNULL(se.status, '')) NOT IN ('rejected', 'inactive')
                                             ORDER BY sch.scheme_name ASC, se.id ASC");
                                         if ($se_enr_stmt) {
                                             $fallback_rid = (int)$row['id'];
-                                            $se_enr_stmt->bind_param('isi', $fallback_rid, $row['student_id'], $fallback_rid);
+                                            $seLogin = (string)$row['student_id'];
+                                            $se_enr_stmt->bind_param('isiss', $fallback_rid, $seLogin, $fallback_rid, $seLogin, $seLogin);
                                             $se_enr_stmt->execute();
                                             $se_enr_res = $se_enr_stmt->get_result();
                                             $course_assigned_batches = getBatchesForStudentCourse($conn, (string)$row['student_id'], $row_course_id);
