@@ -744,15 +744,27 @@ $col_check = $conn->query("SHOW COLUMNS FROM batches LIKE 'created_by'");
 $has_created_by_column = ($col_check && $col_check->num_rows > 0);
 
 // ─── LOAD BATCHES (for assignment modals) ────────────────────────────────────
-function loadBatches($conn, $is_course_coordinator, $admin_id, $has_created_by_column) {
+function loadBatches($conn, $is_course_coordinator, $admin_id, $has_created_by_column, $admin_role = '') {
     if ($is_course_coordinator && $admin_id && $has_created_by_column) {
-        $stmt = $conn->prepare("SELECT b.*, c.course_name, s.scheme_name
-                                FROM batches b
-                                LEFT JOIN courses c ON b.course_id = c.id
-                                LEFT JOIN schemes s ON s.id = b.scheme_id
-                                WHERE LOWER(TRIM(b.status)) = 'active' AND " . batch_assignment_coordinator_sql($conn, 'b') . "
-                                ORDER BY b.batch_name");
-        $stmt->bind_param("ii", $admin_id, $admin_id);
+        if ($admin_role === 'course_coordinator') {
+            $stmt = $conn->prepare("SELECT b.*, c.course_name, s.scheme_name
+                                    FROM batches b
+                                    LEFT JOIN courses c ON b.course_id = c.id
+                                    LEFT JOIN schemes s ON s.id = b.scheme_id
+                                    WHERE LOWER(TRIM(b.status)) = 'active'
+                                      AND (" . batch_assignment_coordinator_sql($conn, 'b') . "
+                                           OR b.course_id IN (SELECT course_id FROM admin_course_assignments WHERE admin_id = ? AND is_active = 1))
+                                    ORDER BY b.batch_name");
+            $stmt->bind_param("iii", $admin_id, $admin_id, $admin_id);
+        } else {
+            $stmt = $conn->prepare("SELECT b.*, c.course_name, s.scheme_name
+                                    FROM batches b
+                                    LEFT JOIN courses c ON b.course_id = c.id
+                                    LEFT JOIN schemes s ON s.id = b.scheme_id
+                                    WHERE LOWER(TRIM(b.status)) = 'active' AND " . batch_assignment_coordinator_sql($conn, 'b') . "
+                                    ORDER BY b.batch_name");
+            $stmt->bind_param("ii", $admin_id, $admin_id);
+        }
         $stmt->execute();
         return $stmt->get_result();
     }
@@ -764,7 +776,7 @@ function loadBatches($conn, $is_course_coordinator, $admin_id, $has_created_by_c
                          ORDER BY b.batch_name");
 }
 $active_batches = [];
-$batches_load   = loadBatches($conn, $is_course_coordinator, $admin_id, $has_created_by_column);
+$batches_load   = loadBatches($conn, $is_course_coordinator, $admin_id, $has_created_by_column, $admin_role);
 if ($batches_load) {
     while ($batch_row = $batches_load->fetch_assoc()) {
         $active_batches[] = $batch_row;
@@ -2594,7 +2606,7 @@ if ($other_gender_count > 0) {
                                                 data-student-record-id="<?php echo $primary_record_id; ?>"
                                                 data-student-name="<?php echo htmlspecialchars($row['name']); ?>"
                                                 data-course="<?php echo $course_display; ?>"
-                                                data-course-id="<?php echo (int)($row['course_id'] ?? 0); ?>"
+                                                data-course-id="<?php echo $row_course_id; ?>"
                                                 data-scheme-id="<?php echo (int)($row['scheme_id'] ?? 0); ?>"
                                                 data-assigned-batch-ids="<?php echo htmlspecialchars(implode(',', $assigned_batch_ids)); ?>"
                                                 data-enrollments="<?php echo htmlspecialchars(json_encode($batch_assign_enrollments), ENT_QUOTES, 'UTF-8'); ?>">
@@ -2822,7 +2834,7 @@ if ($other_gender_count > 0) {
                 <i class="fas fa-info-circle"></i> All selected students will be assigned to the same batch
             </p>
         </div>
-        <form method="POST" action="<?php echo htmlspecialchars(adminStudentsPageUrl()); ?>" id="bulk-assign-form">
+        <form method="POST" action="<?php echo htmlspecialchars(adminStudentsPageUrl()); ?>" id="bulk-batch-assign-form">
             <input type="hidden" name="filter_course" value="<?php echo htmlspecialchars($selected_course); ?>">
             <input type="hidden" name="filter_gender" value="<?php echo htmlspecialchars($selected_gender); ?>">
             <input type="hidden" name="filter_scheme" value="<?php echo htmlspecialchars($selected_scheme); ?>">
