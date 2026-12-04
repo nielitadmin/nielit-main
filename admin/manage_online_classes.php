@@ -349,7 +349,8 @@ unset($_SESSION['message'], $_SESSION['message_type']);
 
                 <div id="webexPanel" class="mt-3" style="display:none;">
                     <div class="alert alert-info" style="font-size:.9rem;">
-                        <strong>Webex 1,000-user plan.</strong>
+                        <strong>Webex site:</strong> <code>nielitbhubaneswar.webex.com</code>.
+                        Meetings are created on this site. Sign in with a host account that belongs to it.
                         Create an Integration at
                         <a href="https://developer.webex.com/my-apps/new/integration" target="_blank" rel="noopener">developer.webex.com</a>
                         (not a Bot). Redirect URI:

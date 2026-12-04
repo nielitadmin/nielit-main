@@ -39,6 +39,13 @@ if (!function_exists('webexEnsureSchema')) {
     }
 }
 
+if (!function_exists('webexSiteHost')) {
+    function webexSiteHost(): string
+    {
+        return 'nielitbhubaneswar.webex.com';
+    }
+}
+
 if (!function_exists('webexRedirectUri')) {
     function webexRedirectUri(): string
     {
@@ -323,6 +330,7 @@ if (!function_exists('webexPrepareMeeting')) {
             'enableConnectAudioBeforeHost' => true,
             'unlockedMeetingJoinSecurity' => 'allowJoin',
             'sendEmail' => false,
+            'siteUrl' => webexSiteHost(),
         ];
         $auth = ['Authorization' => 'Bearer ' . $token['token']];
         $existingMeetingId = trim($existingMeetingId);
@@ -336,7 +344,16 @@ if (!function_exists('webexPrepareMeeting')) {
         if (empty($created['ok'])) {
             return ['success' => false, 'message' => webexErrorMessage($created, 'Webex could not create the meeting.')];
         }
-        return webexMeetingResult($created['json'], 'Webex meeting created.');
+        $result = webexMeetingResult($created['json'], 'Webex meeting created.');
+        if (!empty($result['success'])) {
+            $host = strtolower((string) parse_url((string) $result['join_url'], PHP_URL_HOST));
+            $expected = webexSiteHost();
+            if ($host !== '' && $host !== $expected && !str_ends_with($host, '.' . $expected)) {
+                $result['message'] = 'Webex meeting created, but the join link is on ' . $host
+                    . '. Sign in with a host account on ' . $expected . ' and save the class again.';
+            }
+        }
+        return $result;
     }
 }
 
