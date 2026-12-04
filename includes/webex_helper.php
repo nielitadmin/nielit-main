@@ -201,8 +201,19 @@ if (!function_exists('webexErrorMessage')) {
     {
         $json = $response['json'] ?? [];
         $message = trim((string) ($json['message'] ?? ''));
-        if ($message === '' && isset($json['errors'][0]['description'])) {
-            $message = trim((string) $json['errors'][0]['description']);
+        $details = [];
+        foreach (($json['errors'] ?? []) as $err) {
+            if (is_array($err)) {
+                $detail = trim((string) ($err['description'] ?? ''));
+            } else {
+                $detail = trim((string) $err);
+            }
+            if ($detail !== '' && $detail !== $message) {
+                $details[] = $detail;
+            }
+        }
+        if ($details !== []) {
+            $message = trim($message . ' ' . implode(' ', $details));
         }
         if ($message === '') {
             $message = $fallback;
@@ -322,9 +333,10 @@ if (!function_exists('webexPrepareMeeting')) {
         $end = $start->modify('+' . max(15, $durationMinutes) . ' minutes');
         $body = [
             'title' => $title,
-            'start' => $start->format('c'),
-            'end' => $end->format('c'),
+            'start' => $start->format('Y-m-d H:i:s'),
+            'end' => $end->format('Y-m-d H:i:s'),
             'timezone' => 'Asia/Kolkata',
+            'scheduledType' => 'meeting',
             'enabledJoinBeforeHost' => true,
             'joinBeforeHostMinutes' => 15,
             'enableConnectAudioBeforeHost' => true,
