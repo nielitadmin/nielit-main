@@ -1551,6 +1551,9 @@ if (!function_exists('saveOnlineClass')) {
             if (empty($webexMeeting['success'])) {
                 return ['success' => false, 'message' => (string) ($webexMeeting['message'] ?? 'Could not create the Webex meeting.')];
             }
+            if (!empty($webexMeeting['scheduled_at'])) {
+                $scheduledAt = (string) $webexMeeting['scheduled_at'];
+            }
         }
 
         if ($id !== null && $id > 0) {
@@ -1600,7 +1603,7 @@ if (!function_exists('saveOnlineClass')) {
             return [
                 'success' => true,
                 'message' => is_array($webexMeeting)
-                    ? 'Online class updated. Students join through the portal, then enter Webex.'
+                    ? (string) ($webexMeeting['message'] ?? 'Online class updated. Students join through the portal, then enter Webex.')
                     : 'Online class updated successfully.',
                 'id' => $id,
                 'join_url' => $meetingUrl,
@@ -1646,7 +1649,7 @@ if (!function_exists('saveOnlineClass')) {
         return [
             'success' => true,
             'message' => is_array($webexMeeting)
-                ? 'Online class created on Webex. Students use the portal join link.'
+                ? (string) ($webexMeeting['message'] ?? 'Online class created on Webex. Students use the portal join link.')
                 : 'Online class created. Join link generated on your site.',
             'id' => $newId,
             'join_url' => $meetingUrl,

@@ -330,6 +330,12 @@ if (!function_exists('webexPrepareMeeting')) {
         if (!$start) {
             return ['success' => false, 'message' => 'Invalid class time for Webex.'];
         }
+        $now = new DateTimeImmutable('now', $tz);
+        $movedForward = false;
+        if ($start <= $now->modify('+2 minutes')) {
+            $start = $now->modify('+5 minutes');
+            $movedForward = true;
+        }
         $end = $start->modify('+' . max(15, $durationMinutes) . ' minutes');
         $body = [
             'title' => $title,
@@ -349,14 +355,31 @@ if (!function_exists('webexPrepareMeeting')) {
         if ($existingMeetingId !== '') {
             $updated = webexHttp('PUT', 'https://webexapis.com/v1/meetings/' . rawurlencode($existingMeetingId), $body, $auth);
             if (!empty($updated['ok'])) {
-                return webexMeetingResult($updated['json'], 'Webex meeting updated.');
+                $updatedResult = webexMeetingResult($updated['json'], 'Webex meeting updated.');
+                $updatedResult['scheduled_at'] = $start->format('Y-m-d H:i:s');
+                return $updatedResult;
             }
         }
         $created = webexHttp('POST', 'https://webexapis.com/v1/meetings', $body, $auth);
+        if (empty($created['ok']) && stripos(webexErrorMessage($created, ''), 'before current time') !== false) {
+            $start = (new DateTimeImmutable('now', $tz))->modify('+10 minutes');
+            $end = $start->modify('+' . max(15, $durationMinutes) . ' minutes');
+            $body['start'] = $start->format('Y-m-d H:i:s');
+            $body['end'] = $end->format('Y-m-d H:i:s');
+            $movedForward = true;
+            $created = webexHttp('POST', 'https://webexapis.com/v1/meetings', $body, $auth);
+        }
         if (empty($created['ok'])) {
             return ['success' => false, 'message' => webexErrorMessage($created, 'Webex could not create the meeting.')];
         }
-        $result = webexMeetingResult($created['json'], 'Webex meeting created.');
+        $whenLabel = $start->format('d M Y, h:i A');
+        $createdMessage = $movedForward
+            ? 'Webex meeting created. The chosen time had already passed, so the class starts at ' . $whenLabel . '.'
+            : 'Online class created on Webex. Students use the portal join link.';
+        $result = webexMeetingResult($created['json'], $createdMessage);
+        if (!empty($result['success'])) {
+            $result['scheduled_at'] = $start->format('Y-m-d H:i:s');
+        }
         if (!empty($result['success'])) {
             $host = strtolower((string) parse_url((string) $result['join_url'], PHP_URL_HOST));
             $expected = webexSiteHost();
