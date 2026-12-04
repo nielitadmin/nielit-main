@@ -229,7 +229,7 @@ unset($_SESSION['message'], $_SESSION['message_type']);
                             <?php if ($jitsiStatus['video_enabled'] && $jitsiStatus['base_url'] !== ''): ?>
                                 · <code><?php echo htmlspecialchars($jitsiStatus['base_url']); ?></code>
                             <?php endif; ?>
-                            · Mode: <strong><?php echo htmlspecialchars($jitsiStatus['video_mode']); ?></strong>
+                            · Opens in a <strong>full window</strong>
                             · JWT: <strong><?php echo $jitsiStatus['jwt_enabled'] ? 'On' : 'Off'; ?></strong>
                             <?php if (!empty($jitsiStatus['updated_at'])): ?>
                                 · Updated <?php echo htmlspecialchars(date('d M Y, h:i A', strtotime($jitsiStatus['updated_at']))); ?>
@@ -268,18 +268,7 @@ unset($_SESSION['message'], $_SESSION['message_type']);
                                    placeholder="meet.example.com">
                             <div class="oc-help" id="oc_custom_domain_help">Hostname only, e.g. meet.example.com</div>
                         </div>
-                        <div class="form-group" style="min-width:180px;">
-                            <label for="oc_video_mode">Join style</label>
-                            <select class="form-control" id="oc_video_mode" name="video_mode">
-                                <option value="open" <?php echo ($videoSettings['video_mode'] ?? 'open') === 'open' ? 'selected' : ''; ?>>
-                                    Full-page (open)
-                                </option>
-                                <option value="embed" <?php echo ($videoSettings['video_mode'] ?? '') === 'embed' ? 'selected' : ''; ?>>
-                                    Embedded in portal (students)
-                                </option>
-                            </select>
-                            <div class="oc-help">Embedded: students stay on this site. <strong>Hosts/admins open full-page automatically</strong> (recording does not work inside iframe).</div>
-                        </div>
+                        <input type="hidden" name="video_mode" value="open">
                         <div class="form-group" id="jwtToggleWrap" style="padding-bottom:8px;">
                             <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:0;">
                                 <input type="checkbox" name="jwt_enabled" id="jwt_enabled" value="1"
@@ -676,8 +665,6 @@ function syncVideoSettingsUi() {
     var jwtWrap = document.getElementById('jwtToggleWrap');
     var jwtFieldsWrap = document.getElementById('jwtFieldsWrap');
     var jwtEnabledInput = document.getElementById('jwt_enabled');
-    var modeSelect = document.getElementById('oc_video_mode');
-
     document.querySelectorAll('.oc-provider-option').forEach(function (el) {
         var input = el.querySelector('input[type="radio"]');
         el.classList.toggle('is-selected', input && input.checked);
@@ -708,14 +695,6 @@ function syncVideoSettingsUi() {
     if (jwtFieldsWrap) {
         var jwtOn = jwtEnabledInput && jwtEnabledInput.checked;
         jwtFieldsWrap.style.display = (jwtOn && value !== 'official' && value !== 'disabled' && value !== 'freeconferencecall' && value !== 'webex') ? 'flex' : 'none';
-    }
-    if (modeSelect) {
-        if (value === 'official' || value === 'disabled' || value === 'freeconferencecall' || value === 'webex') {
-            modeSelect.value = 'open';
-            modeSelect.disabled = true;
-        } else {
-            modeSelect.disabled = false;
-        }
     }
 }
 

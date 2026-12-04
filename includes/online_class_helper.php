@@ -444,17 +444,7 @@ if (!function_exists('saveOnlineClassVideoSettings')) {
             $customDomain = $slug;
         }
 
-        $videoMode = strtolower(trim((string) ($data['video_mode'] ?? 'open')));
-        if (!in_array($videoMode, ['open', 'embed'], true)) {
-            $videoMode = 'open';
-        }
-
-        if ($provider === 'official' && $videoMode === 'embed') {
-            return ['success' => false, 'message' => 'Jitsi Official only supports full-page (open) mode.'];
-        }
-        if ($provider === 'freeconferencecall' || $provider === 'webex') {
-            $videoMode = 'open';
-        }
+        $videoMode = 'open';
 
         $jwtEnabled = !empty($data['jwt_enabled']) ? 1 : 0;
         if ($provider === 'official' || $provider === 'disabled' || $provider === 'freeconferencecall' || $provider === 'webex') {
@@ -573,19 +563,7 @@ if (!function_exists('onlineClassVideoMode')) {
      */
     function onlineClassVideoMode(): string
     {
-        $settings = onlineClassGetVideoSettings();
-        $mode = strtolower(trim((string) ($settings['video_mode'] ?? 'open')));
-        if (onlineClassIsFccProvider()) {
-            // FCC blocks iframe embedding (X-Frame-Options) — always open full-page.
-            return 'open';
-        }
-        $domain = strtolower(onlineClassJitsiDomain());
-
-        if ($domain === '' || $domain === 'meet.jit.si' || $domain === '8x8.vc') {
-            return 'open';
-        }
-
-        return $mode === 'embed' ? 'embed' : 'open';
+        return 'open';
     }
 }
 
