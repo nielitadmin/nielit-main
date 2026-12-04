@@ -5,7 +5,7 @@
  * Setup (once, on the Webex host account that owns the 1,000-user plan):
  * 1. https://developer.webex.com → Create an Integration (not a Bot).
  * 2. Redirect URI: the URL shown on Admin → Online Classes.
- * 3. Scopes: meeting:schedules_write, meeting:schedules_read, spark:kms, spark:people_read
+ * 3. Scopes: meeting:schedules_write, meeting:schedules_read, spark:kms
  * 4. Paste Client ID and Client Secret, save, then Connect Webex.
  */
 
@@ -295,7 +295,7 @@ if (!function_exists('webexAuthorizeUrl')) {
             'client_id' => (string) ($settings['client_id'] ?? ''),
             'response_type' => 'code',
             'redirect_uri' => webexRedirectUri(),
-            'scope' => 'meeting:schedules_write meeting:schedules_read spark:kms spark:people_read',
+            'scope' => 'meeting:schedules_write meeting:schedules_read spark:kms',
             'state' => $state,
         ]);
         return 'https://webexapis.com/v1/authorize?' . $query;

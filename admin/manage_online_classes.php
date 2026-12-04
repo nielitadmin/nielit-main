@@ -356,7 +356,7 @@ unset($_SESSION['message'], $_SESSION['message_type']);
                         (not a Bot). Redirect URI:
                         <code><?php echo htmlspecialchars($webexRedirect); ?></code>.
                         Scopes: <code>meeting:schedules_write</code>, <code>meeting:schedules_read</code>,
-                        <code>spark:kms</code>, <code>spark:people_read</code>.
+                        <code>spark:kms</code>.
                         Sign in with the host account that owns the plan. Each scheduled class then gets its own Webex meeting.
                     </div>
                     <form method="post" class="mb-2">
