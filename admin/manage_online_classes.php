@@ -229,7 +229,6 @@ unset($_SESSION['message'], $_SESSION['message_type']);
                             <?php if ($jitsiStatus['video_enabled'] && $jitsiStatus['base_url'] !== ''): ?>
                                 · <code><?php echo htmlspecialchars($jitsiStatus['base_url']); ?></code>
                             <?php endif; ?>
-                            · Opens in a <strong>full window</strong>
                             · JWT: <strong><?php echo $jitsiStatus['jwt_enabled'] ? 'On' : 'Off'; ?></strong>
                             <?php if (!empty($jitsiStatus['updated_at'])): ?>
                                 · Updated <?php echo htmlspecialchars(date('d M Y, h:i A', strtotime($jitsiStatus['updated_at']))); ?>

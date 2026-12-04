@@ -133,11 +133,6 @@ if ($enter && $canEnter && $videoEnabled && !$jwtBlocked && $externalRoomUrl !==
         </div>
         <div class="d-flex gap-2 align-items-center">
             <span class="small"><?php echo htmlspecialchars($displayName); ?> (<?php echo htmlspecialchars($roleLabel); ?>)</span>
-            <?php if ($isModerator && $externalRoomUrl !== ''): ?>
-            <a class="btn btn-sm btn-warning" href="<?php echo htmlspecialchars($externalRoomUrl); ?>" target="_blank" rel="noopener noreferrer" title="Recording and full host controls need the full classroom page">
-                <i class="fas fa-external-link-alt"></i> Full classroom
-            </a>
-            <?php endif; ?>
             <a class="btn btn-sm btn-outline-light" href="<?php echo htmlspecialchars($leaveUrl); ?>">Leave</a>
         </div>
     </div>
