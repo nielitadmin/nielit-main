@@ -1154,8 +1154,9 @@ if (!function_exists('getFingerprintMonthlyRecord')) {
             }
         }
 
+        $keepEmptyRoster = $methodFilter === 'all' || $sqlCourseId > 0 || $enrollBatchId > 0;
         foreach ($byStudent as $row) {
-            if ($methodFilter !== 'all' && empty($row['days'])) {
+            if (!$keepEmptyRoster && empty($row['days'])) {
                 continue;
             }
             $devices = array_keys($row['devices']);

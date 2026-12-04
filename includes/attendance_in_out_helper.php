@@ -767,20 +767,21 @@ if (!function_exists('attendanceListRosterForReport')) {
         if ($hasStatus) {
             $sql .= " AND (st.status IS NULL OR st.status = '' OR LOWER(st.status) IN ('active','approved'))";
         }
-        if ($courseId > 0 && $hasCourseCol) {
-            $sql .= ' AND st.course_id = ?';
-            $types .= 'i';
-            $params[] = $courseId;
-        }
-        if ($centreId > 0) {
-            $sql .= ' AND c.centre_id = ?';
-            $types .= 'i';
-            $params[] = $centreId;
-        }
         if ($batchId > 0 && $hasBatchCol) {
             $sql .= ' AND st.batch_id = ?';
             $types .= 'i';
             $params[] = $batchId;
+        } else {
+            if ($courseId > 0 && $hasCourseCol) {
+                $sql .= ' AND st.course_id = ?';
+                $types .= 'i';
+                $params[] = $courseId;
+            }
+            if ($centreId > 0) {
+                $sql .= ' AND c.centre_id = ?';
+                $types .= 'i';
+                $params[] = $centreId;
+            }
         }
         $hasBs = ($t = $conn->query("SHOW TABLES LIKE 'batch_students'")) && $t->num_rows > 0;
         $hasRecordCol = $hasBs && ($col = $conn->query("SHOW COLUMNS FROM batch_students LIKE 'student_record_id'")) && $col->num_rows > 0;
