@@ -16,6 +16,7 @@ if (!isset($_SESSION['admin'])) {
 require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../includes/theme_loader.php';
 require_once __DIR__ . '/../includes/online_class_helper.php';
+require_once __DIR__ . '/../includes/webex_helper.php';
 require_once __DIR__ . '/../includes/teaching_access.php';
 
 $role = $_SESSION['admin_role'] ?? '';
@@ -102,6 +103,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         header('Location: manage_online_classes.php');
         exit();
     }
+
+    if ($action === 'save_webex') {
+        $result = webexSaveApp(
+            $conn,
+            (string) ($_POST['webex_client_id'] ?? ''),
+            (string) ($_POST['webex_client_secret'] ?? ''),
+            (string) ($_SESSION['admin'] ?? 'admin')
+        );
+        $_SESSION['message'] = $result['message'];
+        $_SESSION['message_type'] = $result['success'] ? 'success' : 'danger';
+        if ($result['success']) {
+            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+        }
+        header('Location: manage_online_classes.php');
+        exit();
+    }
 }
 
 $filterBatch = isset($_GET['batch_id']) ? (int) $_GET['batch_id'] : 0;
@@ -121,6 +138,9 @@ $classes = listOnlineClassesAdmin($conn, $filterBatch > 0 ? $filterBatch : null,
 $jitsiStatus = onlineClassJitsiStatus();
 $videoSettings = onlineClassGetVideoSettings($conn);
 $videoProviderOptions = onlineClassVideoProviderOptions();
+$webexSettings = webexGetSettings($conn);
+$webexConnected = webexIsConnected($conn);
+$webexRedirect = webexRedirectUri();
 
 $message = $_SESSION['message'] ?? '';
 $message_type = $_SESSION['message_type'] ?? 'success';
@@ -216,7 +236,7 @@ unset($_SESSION['message'], $_SESSION['message_type']);
                             <?php endif; ?>
                         </div>
                     </div>
-                    <?php if ($jitsiStatus['video_enabled'] && $jitsiStatus['base_url'] !== ''): ?>
+                    <?php if (($jitsiStatus['provider'] ?? '') !== 'webex' && $jitsiStatus['video_enabled'] && $jitsiStatus['base_url'] !== ''): ?>
                         <a class="btn btn-sm btn-outline-primary" href="<?php echo htmlspecialchars($jitsiStatus['base_url']); ?>" target="_blank" rel="noopener">
                             <i class="fas fa-external-link-alt"></i>
                             <?php echo ($jitsiStatus['provider'] ?? '') === 'freeconferencecall' ? 'Open FreeConferenceCall' : 'Open Jitsi'; ?>
@@ -326,6 +346,59 @@ unset($_SESSION['message'], $_SESSION['message_type']);
                         </div>
                     <?php endif; ?>
                 </form>
+
+                <div id="webexPanel" class="mt-3" style="display:none;">
+                    <div class="alert alert-info" style="font-size:.9rem;">
+                        <strong>Webex 1,000-user plan.</strong>
+                        Create an Integration at
+                        <a href="https://developer.webex.com/my-apps/new/integration" target="_blank" rel="noopener">developer.webex.com</a>
+                        (not a Bot). Redirect URI:
+                        <code><?php echo htmlspecialchars($webexRedirect); ?></code>.
+                        Scopes: <code>meeting:schedules_write</code>, <code>meeting:schedules_read</code>,
+                        <code>spark:kms</code>, <code>spark:people_read</code>.
+                        Sign in with the host account that owns the plan. Each scheduled class then gets its own Webex meeting.
+                    </div>
+                    <form method="post" class="mb-2">
+                        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
+                        <input type="hidden" name="action" value="save_webex">
+                        <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end;">
+                            <div class="form-group" style="flex:1;min-width:240px;">
+                                <label for="webex_client_id">Webex Client ID</label>
+                                <input type="text" class="form-control" id="webex_client_id" name="webex_client_id"
+                                       value="<?php echo htmlspecialchars((string) ($webexSettings['client_id'] ?? '')); ?>"
+                                       autocomplete="off">
+                            </div>
+                            <div class="form-group" style="flex:1;min-width:240px;">
+                                <label for="webex_client_secret">Webex Client Secret</label>
+                                <input type="password" class="form-control" id="webex_client_secret" name="webex_client_secret"
+                                       value=""
+                                       placeholder="<?php echo trim((string) ($webexSettings['client_secret'] ?? '')) !== '' ? 'Saved — leave blank to keep' : 'Paste the integration secret'; ?>"
+                                       autocomplete="new-password">
+                            </div>
+                            <div class="form-group">
+                                <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Webex app</button>
+                            </div>
+                        </div>
+                    </form>
+                    <?php if ($webexConnected): ?>
+                        <div class="alert alert-success mb-2" style="font-size:.9rem;">
+                            <i class="fas fa-check-circle"></i>
+                            Connected as
+                            <strong><?php echo htmlspecialchars((string) ($webexSettings['host_display_name'] ?: $webexSettings['host_email'])); ?></strong>
+                            <?php if (!empty($webexSettings['host_email'])): ?>
+                                (<code><?php echo htmlspecialchars((string) $webexSettings['host_email']); ?></code>)
+                            <?php endif; ?>
+                            . New and edited classes open in Webex.
+                        </div>
+                        <a class="btn btn-sm btn-outline-danger" href="webex_connect.php?action=disconnect&amp;csrf=<?php echo urlencode((string) $_SESSION['csrf_token']); ?>">
+                            Disconnect Webex
+                        </a>
+                    <?php else: ?>
+                        <a class="btn btn-success" href="webex_connect.php?action=start">
+                            <i class="fas fa-link"></i> Connect Webex
+                        </a>
+                    <?php endif; ?>
+                </div>
             </div>
 
             <div class="content-card">
@@ -603,6 +676,10 @@ function syncVideoSettingsUi() {
     if (customWrap) {
         customWrap.style.display = (value === 'custom' || value === 'freeconferencecall') ? 'block' : 'none';
     }
+    var webexPanel = document.getElementById('webexPanel');
+    if (webexPanel) {
+        webexPanel.style.display = value === 'webex' ? 'block' : 'none';
+    }
     if (value === 'freeconferencecall') {
         if (domainLabel) domainLabel.textContent = 'FreeConferenceCall account or join URL';
         if (domainHelp) domainHelp.textContent = 'Example: nielitbbsr or https://join.freeconferencecall.com/nielitbbsr';
@@ -613,14 +690,14 @@ function syncVideoSettingsUi() {
         if (domainInput) domainInput.placeholder = 'meet.example.com';
     }
     if (jwtWrap) {
-        jwtWrap.style.display = (value === 'official' || value === 'disabled' || value === 'freeconferencecall') ? 'none' : 'block';
+        jwtWrap.style.display = (value === 'official' || value === 'disabled' || value === 'freeconferencecall' || value === 'webex') ? 'none' : 'block';
     }
     if (jwtFieldsWrap) {
         var jwtOn = jwtEnabledInput && jwtEnabledInput.checked;
-        jwtFieldsWrap.style.display = (jwtOn && value !== 'official' && value !== 'disabled' && value !== 'freeconferencecall') ? 'flex' : 'none';
+        jwtFieldsWrap.style.display = (jwtOn && value !== 'official' && value !== 'disabled' && value !== 'freeconferencecall' && value !== 'webex') ? 'flex' : 'none';
     }
     if (modeSelect) {
-        if (value === 'official' || value === 'disabled' || value === 'freeconferencecall') {
+        if (value === 'official' || value === 'disabled' || value === 'freeconferencecall' || value === 'webex') {
             modeSelect.value = 'open';
             modeSelect.disabled = true;
         } else {

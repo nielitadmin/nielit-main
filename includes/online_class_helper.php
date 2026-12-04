@@ -50,6 +50,17 @@ if (!function_exists('ensureOnlineClassesTable')) {
             }
         }
 
+        foreach ([
+            'external_join_url' => "ALTER TABLE online_classes ADD COLUMN external_join_url VARCHAR(1000) NULL AFTER meeting_url",
+            'external_meeting_id' => "ALTER TABLE online_classes ADD COLUMN external_meeting_id VARCHAR(128) NULL AFTER external_join_url",
+            'external_host_key' => "ALTER TABLE online_classes ADD COLUMN external_host_key VARCHAR(64) NULL AFTER external_meeting_id",
+        ] as $column => $alter) {
+            $exists = @$conn->query("SHOW COLUMNS FROM online_classes LIKE '" . $column . "'");
+            if (!$exists || $exists->num_rows === 0) {
+                @$conn->query($alter);
+            }
+        }
+
         onlineClassBackfillJoinTokens($conn);
 
         $ready = true;
@@ -116,6 +127,11 @@ if (!function_exists('onlineClassVideoProviderOptions')) {
                 'label' => 'Custom Jitsi server',
                 'description' => 'Any other self-hosted Jitsi domain you control.',
                 'domain' => null,
+            ],
+            'webex' => [
+                'label' => 'Cisco Webex (1,000-user plan)',
+                'description' => 'Creates a Webex meeting for every class. Students join from the portal link. Connect the Webex host account once.',
+                'domain' => 'webex.com',
             ],
             'freeconferencecall' => [
                 'label' => 'FreeConferenceCall.com',
@@ -330,6 +346,13 @@ if (!function_exists('onlineClassIsFccProvider')) {
     }
 }
 
+if (!function_exists('onlineClassIsWebexProvider')) {
+    function onlineClassIsWebexProvider(): bool
+    {
+        return onlineClassGetProvider() === 'webex';
+    }
+}
+
 if (!function_exists('onlineClassFccAccountSlug')) {
     /** Username / room id from a FreeConferenceCall join URL or raw account name. */
     function onlineClassFccAccountSlug(string $value = ''): string
@@ -429,12 +452,12 @@ if (!function_exists('saveOnlineClassVideoSettings')) {
         if ($provider === 'official' && $videoMode === 'embed') {
             return ['success' => false, 'message' => 'Jitsi Official only supports full-page (open) mode.'];
         }
-        if ($provider === 'freeconferencecall') {
+        if ($provider === 'freeconferencecall' || $provider === 'webex') {
             $videoMode = 'open';
         }
 
         $jwtEnabled = !empty($data['jwt_enabled']) ? 1 : 0;
-        if ($provider === 'official' || $provider === 'disabled' || $provider === 'freeconferencecall') {
+        if ($provider === 'official' || $provider === 'disabled' || $provider === 'freeconferencecall' || $provider === 'webex') {
             $jwtEnabled = 0;
         } elseif (in_array($provider, ['nielit_gcp', 'custom'], true)) {
             // Self-hosted: JWT required to block public room access
@@ -506,6 +529,12 @@ if (!function_exists('onlineClassVideoEnabled')) {
         }
         if ($provider === 'freeconferencecall') {
             return onlineClassFccAccountSlug() !== '';
+        }
+        if ($provider === 'webex') {
+            if (!function_exists('webexIsConnected')) {
+                require_once __DIR__ . '/webex_helper.php';
+            }
+            return function_exists('webexIsConnected') && webexIsConnected();
         }
         return onlineClassJitsiDomain() !== '';
     }
@@ -874,6 +903,7 @@ if (!function_exists('onlineClassJitsiStatus')) {
         $jwtRequested = !empty($settings['jwt_enabled']);
         $jwtActive = onlineClassJitsiJwtEnabled();
         $isFcc = $provider === 'freeconferencecall';
+        $isWebex = $provider === 'webex';
 
         $jwtSecretConfigured = onlineClassJitsiJwtSecretConfigured();
         $fccJoin = $isFcc ? onlineClassFccJoinUrl() : '';
@@ -884,8 +914,8 @@ if (!function_exists('onlineClassJitsiStatus')) {
             'provider_description' => $options[$provider]['description'] ?? '',
             'custom_domain' => (string) ($settings['custom_domain'] ?? ''),
             'video_enabled' => onlineClassVideoEnabled(),
-            'domain' => $isFcc ? 'join.freeconferencecall.com' : $domain,
-            'base_url' => $isFcc ? $fccJoin : ($domain !== '' ? 'https://' . $domain : ''),
+            'domain' => $isWebex ? 'webex.com' : ($isFcc ? 'join.freeconferencecall.com' : $domain),
+            'base_url' => $isWebex ? 'https://webex.com' : ($isFcc ? $fccJoin : ($domain !== '' ? 'https://' . $domain : '')),
             'fcc_account' => $isFcc ? onlineClassFccAccountSlug() : '',
             'fcc_wall_url' => $isFcc ? onlineClassFccWallUrl() : '',
             'video_mode' => onlineClassVideoMode(),
@@ -1484,7 +1514,9 @@ if (!function_exists('saveOnlineClass')) {
         if (mb_strlen($title) > 255) {
             return ['success' => false, 'message' => 'Title is too long (max 255 characters).'];
         }
-        if ($platform === '') {
+        if (onlineClassIsWebexProvider()) {
+            $platform = 'Webex';
+        } elseif ($platform === '') {
             $platform = 'NIELIT Classroom';
         }
         if (mb_strlen($platform) > 50) {
@@ -1505,6 +1537,21 @@ if (!function_exists('saveOnlineClass')) {
         $descVal = $description;
         $recVal = $recordingUrl;
         $platVal = $platform;
+        $webexMeeting = null;
+        if (onlineClassIsWebexProvider()) {
+            if (!function_exists('webexPrepareMeeting')) {
+                require_once __DIR__ . '/webex_helper.php';
+            }
+            $existingMeetingId = '';
+            if ($id !== null && $id > 0) {
+                $existingRow = getOnlineClassById($conn, $id);
+                $existingMeetingId = trim((string) ($existingRow['external_meeting_id'] ?? ''));
+            }
+            $webexMeeting = webexPrepareMeeting($conn, $title, $scheduledAt, $duration, $existingMeetingId);
+            if (empty($webexMeeting['success'])) {
+                return ['success' => false, 'message' => (string) ($webexMeeting['message'] ?? 'Could not create the Webex meeting.')];
+            }
+        }
 
         if ($id !== null && $id > 0) {
             $existing = getOnlineClassById($conn, $id);
@@ -1547,9 +1594,14 @@ if (!function_exists('saveOnlineClass')) {
                 return ['success' => false, 'message' => 'Failed to update class: ' . $err];
             }
             $stmt->close();
+            if (is_array($webexMeeting)) {
+                webexStoreClassMeeting($conn, $id, $webexMeeting);
+            }
             return [
                 'success' => true,
-                'message' => 'Online class updated successfully.',
+                'message' => is_array($webexMeeting)
+                    ? 'Online class updated. Students join through the portal, then enter Webex.'
+                    : 'Online class updated successfully.',
                 'id' => $id,
                 'join_url' => $meetingUrl,
             ];
@@ -1588,9 +1640,14 @@ if (!function_exists('saveOnlineClass')) {
         }
         $newId = (int) $stmt->insert_id;
         $stmt->close();
+        if (is_array($webexMeeting)) {
+            webexStoreClassMeeting($conn, $newId, $webexMeeting);
+        }
         return [
             'success' => true,
-            'message' => 'Online class created. Join link generated on your site.',
+            'message' => is_array($webexMeeting)
+                ? 'Online class created on Webex. Students use the portal join link.'
+                : 'Online class created. Join link generated on your site.',
             'id' => $newId,
             'join_url' => $meetingUrl,
         ];

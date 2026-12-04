@@ -61,21 +61,28 @@ $videoEnabled = onlineClassVideoEnabled();
 $videoMode = onlineClassVideoMode();
 $jitsiDomain = onlineClassJitsiDomain();
 $isFcc = onlineClassIsFccProvider();
+$isWebex = onlineClassIsWebexProvider() || strcasecmp((string) ($class['platform'] ?? ''), 'Webex') === 0;
+$webexJoin = trim((string) ($class['external_join_url'] ?? ''));
+if ($isWebex && $webexJoin !== '') {
+    $videoEnabled = true;
+}
 $isModerator = $isAdmin;
 $jitsiUserId = $isAdmin
     ? 'admin:' . (string) ($_SESSION['admin_id'] ?? $_SESSION['admin'] ?? 'host')
     : 'student:' . (string) ($_SESSION['student_id'] ?? 'unknown');
 $jwtRequired = onlineClassRequiresJitsiJwt();
 $jwtReady = onlineClassJitsiJwtEnabled();
-$externalRoomUrl = onlineClassExternalRoomUrl($roomName, $displayName, $isModerator, $jitsiUserId);
+$externalRoomUrl = ($isWebex && $webexJoin !== '')
+    ? $webexJoin
+    : onlineClassExternalRoomUrl($roomName, $displayName, $isModerator, $jitsiUserId);
 $jitsiEmbedOptions = onlineClassJitsiEmbedOptions($roomName, $displayName, $isModerator, $jitsiUserId);
 $leaveUrl = $isAdmin ? app_url('admin/manage_online_classes') : 'online_classes.php';
-$jwtBlocked = !$isFcc && $videoEnabled && $jwtRequired && !$jwtReady;
+$jwtBlocked = !$isFcc && !$isWebex && $videoEnabled && $jwtRequired && !$jwtReady;
 
 // Hosts always join full-page: recording & moderator tools do not work inside iframe embed (Jitsi limitation).
 // FreeConferenceCall also cannot be iframed (browser: "refused to connect").
 if ($enter && $canEnter && $videoEnabled && !$jwtBlocked && $externalRoomUrl !== ''
-    && ($isFcc || $isModerator || $videoMode === 'open')) {
+    && ($isFcc || $isWebex || $isModerator || $videoMode === 'open')) {
     header('Location: ' . $externalRoomUrl);
     exit;
 }
@@ -140,7 +147,10 @@ if ($enter && $canEnter && $videoEnabled && !$jwtBlocked && $externalRoomUrl !==
             <div class="oc-lobby-card">
                 <h2>NIELIT Classroom</h2>
                 <p class="mb-3 text-secondary">
-                    <?php if ($isFcc): ?>
+                    <?php if ($isWebex): ?>
+                        Your secure join link is on this website. When you enter, the live class opens
+                        in Cisco Webex. You do not need a separate Webex licence to join.
+                    <?php elseif ($isFcc): ?>
                         Your secure join link is on this website. When you enter, the live class opens
                         in FreeConferenceCall.com (computer or phone).
                     <?php else: ?>
@@ -176,7 +186,24 @@ if ($enter && $canEnter && $videoEnabled && !$jwtBlocked && $externalRoomUrl !==
                         <?php endif; ?>
                     </div>
                     <a class="back-link" href="<?php echo htmlspecialchars($leaveUrl); ?>">← Back to Online Classes</a>
+                <?php elseif ($isWebex && $webexJoin === ''): ?>
+                    <div class="alert alert-warning mb-3">
+                        <i class="fas fa-video-slash"></i>
+                        This class does not have a Webex meeting yet.
+                        <?php if ($isAdmin): ?>
+                            Edit and save it again from Admin → Online Classes after Webex is connected.
+                        <?php else: ?>
+                            Please contact your coordinator.
+                        <?php endif; ?>
+                    </div>
+                    <a class="back-link" href="<?php echo htmlspecialchars($leaveUrl); ?>">← Back to Online Classes</a>
                 <?php else: ?>
+                    <?php if ($isWebex && $isAdmin): ?>
+                        <div class="alert alert-info mb-3">
+                            <i class="fas fa-chalkboard-teacher"></i>
+                            Host: sign in to the connected Webex account in this browser, then enter. Students join as guests from the same portal link.
+                        </div>
+                    <?php endif; ?>
                     <?php if ($isFcc && $isAdmin): ?>
                         <div class="alert alert-info mb-3">
                             <i class="fas fa-chalkboard-teacher"></i>
@@ -198,7 +225,7 @@ if ($enter && $canEnter && $videoEnabled && !$jwtBlocked && $externalRoomUrl !==
                 <?php endif; ?>
             </div>
         </div>
-    <?php elseif ($videoEnabled && !$jwtBlocked && $videoMode === 'embed' && !$isFcc): ?>
+    <?php elseif ($videoEnabled && !$jwtBlocked && $videoMode === 'embed' && !$isFcc && !$isWebex): ?>
         <div class="oc-classroom">
             <div id="jitsi-container"></div>
         </div>
