@@ -213,10 +213,13 @@ if ($enter && $canEnter && $videoEnabled && !$jwtBlocked && $externalRoomUrl !==
                         <button type="button" class="btn btn-outline-light btn-lg" id="enterWindowed">
                             <i class="fas fa-window-restore"></i> Windowed
                         </button>
-                        <button type="button" class="btn btn-outline-light btn-sm" onclick="navigator.clipboard.writeText(<?php echo json_encode($joinUrl); ?>).then(()=>alert('Join link copied'))">
+                        <button type="button" class="btn btn-outline-light btn-sm" id="copyJoinLink">
                             <i class="fas fa-copy"></i> Copy site join link
                         </button>
                     </div>
+                    <p class="small text-warning mt-2 mb-0" id="windowedBlocked" style="display:none;">
+                        The browser blocked the smaller window. Allow popups for this site, then click Windowed again.
+                    </p>
                     <script>
                     document.getElementById('enterWindowed').addEventListener('click', function () {
                         var url = <?php echo json_encode('?t=' . rawurlencode($token) . '&enter=1'); ?>;
@@ -225,9 +228,18 @@ if ($enter && $canEnter && $videoEnabled && !$jwtBlocked && $externalRoomUrl !==
                         var left = Math.max(0, Math.round((screen.availWidth - w) / 2));
                         var top = Math.max(0, Math.round((screen.availHeight - h) / 2));
                         var popup = window.open(url, 'nielitClassWindow', 'popup=yes,width=' + w + ',height=' + h + ',left=' + left + ',top=' + top + ',resizable=yes,scrollbars=yes');
+                        var blocked = document.getElementById('windowedBlocked');
                         if (!popup) {
-                            window.location.href = url;
+                            if (blocked) blocked.style.display = 'block';
+                            return;
                         }
+                        if (blocked) blocked.style.display = 'none';
+                        popup.focus();
+                    });
+                    document.getElementById('copyJoinLink').addEventListener('click', function () {
+                        navigator.clipboard.writeText(<?php echo json_encode($joinUrl); ?>).then(function () {
+                            alert('Join link copied');
+                        });
                     });
                     </script>
                     <p class="small text-secondary mt-3 mb-0">
