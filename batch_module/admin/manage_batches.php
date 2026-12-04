@@ -32,6 +32,7 @@ admin_redirect_faculty_from_restricted_page();
 $admin_role = $_SESSION['admin_role'] ?? '';
 $is_placement_coordinator = ($admin_role === 'placement_coordinator');
 $can_see_all_batches = in_array($admin_role, ['master_admin', 'placement_coordinator'], true);
+$can_lock_batches = in_array($admin_role, ['master_admin', 'course_coordinator', 'assistant_course_coordinator'], true);
 
 $message = '';
 $message_type = 'success';
@@ -158,11 +159,10 @@ if (isset($_GET['delete']) && is_numeric($_GET['delete'])) {
     }
 }
 
-// Handle lock/unlock actions (Master Admin only)
+// Handle lock/unlock. Master admin can lock any batch. Course coordinators can lock batches they created or were assigned.
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['lock_action'])) {
-    $is_master_admin = ($_SESSION['admin_role'] === 'master_admin');
     $current_admin_id = $_SESSION['admin_id'] ?? null;
-    
+
     if (!$current_admin_id && isset($_SESSION['admin'])) {
         $admin_username = $_SESSION['admin'];
         $admin_query = "SELECT id FROM admin WHERE username = ?";
@@ -175,23 +175,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['lock_action'])) {
             $_SESSION['admin_id'] = $current_admin_id;
         }
     }
-    
-    if ($is_master_admin && $current_admin_id) {
-        $batch_id = $_POST['batch_id'];
-        $action = $_POST['lock_action'];
-        
+
+    $batch_id = (int) ($_POST['batch_id'] ?? 0);
+    $action = (string) ($_POST['lock_action'] ?? '');
+    $ownsBatch = $admin_role === 'master_admin';
+    if (!$ownsBatch && $can_lock_batches && $current_admin_id && $batch_id > 0) {
+        $ownSql = 'SELECT b.id FROM batches b WHERE b.id = ? AND ' . batch_assignment_coordinator_sql($conn, 'b') . ' LIMIT 1';
+        $ownStmt = $conn->prepare($ownSql);
+        if ($ownStmt) {
+            $ownStmt->bind_param('iii', $batch_id, $current_admin_id, $current_admin_id);
+            $ownStmt->execute();
+            $ownsBatch = (bool) $ownStmt->get_result()->fetch_row();
+            $ownStmt->close();
+        }
+    }
+
+    if ($can_lock_batches && $current_admin_id && $ownsBatch && $batch_id > 0) {
         if ($action === 'lock') {
             $result = lockBatch($batch_id, $current_admin_id, $conn);
         } elseif ($action === 'unlock') {
             $result = unlockBatch($batch_id, $current_admin_id, $conn);
         }
-        
+
         if (isset($result)) {
             $message = $result['message'];
             $message_type = $result['success'] ? 'success' : 'danger';
         }
     } else {
-        $message = "Access denied. Only Master Admins can lock/unlock batches.";
+        $message = 'Access denied. You can lock or unlock only the batches assigned to you.';
         $message_type = 'danger';
     }
 }
@@ -594,8 +605,8 @@ $create_form_defaults = [
             <?php elseif (!$is_master_admin): ?>
                 <div class="alert alert-info">
                     <i class="fas fa-info-circle"></i>
-                    <strong>Course Coordinator View:</strong> You can only see and manage batches that you created. 
-                    The course dropdown shows only your assigned courses. Master Admins can see and manage all batches.
+                    <strong>Course Coordinator View:</strong> You can see and manage batches you created or that were assigned to you,
+                    including lock and unlock. The course dropdown shows only your assigned courses.
                 </div>
             <?php endif; ?>
 
@@ -759,9 +770,7 @@ $create_form_defaults = [
                                             </a>
                                             
                                             <?php if ($batch['is_locked']): ?>
-                                                <!-- Locked batch actions -->
-                                                <?php if ($is_master_admin): ?>
-                                                    <!-- Master Admin can unlock -->
+                                                <?php if ($can_lock_batches): ?>
                                                     <form method="POST" style="display: inline;">
                                                         <input type="hidden" name="batch_id" value="<?php echo $batch['id']; ?>">
                                                         <input type="hidden" name="lock_action" value="unlock">
@@ -769,28 +778,19 @@ $create_form_defaults = [
                                                             <i class="fas fa-unlock"></i>
                                                         </button>
                                                     </form>
-                                                    <button class="btn btn-secondary btn-sm" disabled title="Cannot edit locked batch">
-                                                        <i class="fas fa-edit"></i>
-                                                    </button>
-                                                    <button class="btn btn-secondary btn-sm" disabled title="Cannot delete locked batch">
-                                                        <i class="fas fa-trash"></i>
-                                                    </button>
                                                 <?php else: ?>
-                                                    <!-- Course Coordinator cannot unlock -->
-                                                    <button class="btn btn-secondary btn-sm" disabled title="Batch is locked - only Master Admin can unlock">
+                                                    <button class="btn btn-secondary btn-sm" disabled title="Batch is locked">
                                                         <i class="fas fa-lock"></i>
                                                     </button>
-                                                    <button class="btn btn-secondary btn-sm" disabled title="Cannot edit locked batch">
-                                                        <i class="fas fa-edit"></i>
-                                                    </button>
-                                                    <button class="btn btn-secondary btn-sm" disabled title="Cannot delete locked batch">
-                                                        <i class="fas fa-trash"></i>
-                                                    </button>
                                                 <?php endif; ?>
+                                                <button class="btn btn-secondary btn-sm" disabled title="Cannot edit locked batch">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <button class="btn btn-secondary btn-sm" disabled title="Cannot delete locked batch">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
                                             <?php else: ?>
-                                                <!-- Unlocked batch actions -->
-                                                <?php if ($is_master_admin): ?>
-                                                    <!-- Master Admin can lock -->
+                                                <?php if ($can_lock_batches): ?>
                                                     <form method="POST" style="display: inline;">
                                                         <input type="hidden" name="batch_id" value="<?php echo $batch['id']; ?>">
                                                         <input type="hidden" name="lock_action" value="lock">
