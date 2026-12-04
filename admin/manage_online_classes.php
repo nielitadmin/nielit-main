@@ -216,7 +216,7 @@ unset($_SESSION['message'], $_SESSION['message_type']);
             <?php if ($message !== ''): ?>
                 <div class="alert alert-<?php echo htmlspecialchars($message_type); ?> alert-dismissible fade show" role="alert">
                     <?php echo htmlspecialchars($message); ?>
-                    <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
             <?php endif; ?>
 
@@ -560,7 +560,7 @@ unset($_SESSION['message'], $_SESSION['message_type']);
 
                 <div class="modal-header">
                     <h5 class="modal-title" id="classModalTitle">Schedule Online Class</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" onclick="closeClassModal()"></button>
                 </div>
                 <div class="modal-body" style="max-height:70vh;overflow-y:auto;">
                     <div class="form-row" style="display:flex;gap:16px;flex-wrap:wrap;">
@@ -648,7 +648,7 @@ unset($_SESSION['message'], $_SESSION['message_type']);
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" onclick="closeClassModal()">Cancel</button>
                     <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Class</button>
                 </div>
             </form>
@@ -656,7 +656,22 @@ unset($_SESSION['message'], $_SESSION['message_type']);
     </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
+function closeClassModal() {
+    var el = document.getElementById('classModal');
+    if (!el) return;
+    if (window.bootstrap && bootstrap.Modal) {
+        bootstrap.Modal.getOrCreateInstance(el).hide();
+        return;
+    }
+    el.classList.remove('show');
+    el.style.display = 'none';
+    el.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('modal-open');
+    document.querySelectorAll('.modal-backdrop').forEach(function (node) { node.remove(); });
+}
+
 function syncVideoSettingsUi() {
     var provider = document.querySelector('input[name="video_provider"]:checked');
     var value = provider ? provider.value : 'official';
@@ -754,12 +769,13 @@ function openClassModal(row) {
         }
     }
 
-    if (typeof jQuery !== 'undefined' && jQuery.fn.modal) {
-        jQuery('#classModal').modal('show');
+    var el = document.getElementById('classModal');
+    if (window.bootstrap && bootstrap.Modal) {
+        bootstrap.Modal.getOrCreateInstance(el).show();
     } else {
-        var el = document.getElementById('classModal');
         el.style.display = 'block';
         el.classList.add('show');
+        el.setAttribute('aria-hidden', 'false');
     }
 }
 </script>
