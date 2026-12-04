@@ -229,6 +229,7 @@ unset($_SESSION['message'], $_SESSION['message_type']);
                             <?php if ($jitsiStatus['video_enabled'] && $jitsiStatus['base_url'] !== ''): ?>
                                 · <code><?php echo htmlspecialchars($jitsiStatus['base_url']); ?></code>
                             <?php endif; ?>
+                            · Window: <strong><?php echo onlineClassVideoMode() === 'window' ? 'Windowed' : 'Full window'; ?></strong>
                             · JWT: <strong><?php echo $jitsiStatus['jwt_enabled'] ? 'On' : 'Off'; ?></strong>
                             <?php if (!empty($jitsiStatus['updated_at'])): ?>
                                 · Updated <?php echo htmlspecialchars(date('d M Y, h:i A', strtotime($jitsiStatus['updated_at']))); ?>
@@ -267,7 +268,14 @@ unset($_SESSION['message'], $_SESSION['message_type']);
                                    placeholder="meet.example.com">
                             <div class="oc-help" id="oc_custom_domain_help">Hostname only, e.g. meet.example.com</div>
                         </div>
-                        <input type="hidden" name="video_mode" value="open">
+                        <div class="form-group" style="min-width:220px;">
+                            <label for="oc_video_mode">How the class opens</label>
+                            <select class="form-control" id="oc_video_mode" name="video_mode">
+                                <option value="open" <?php echo onlineClassVideoMode() !== 'window' ? 'selected' : ''; ?>>Full window</option>
+                                <option value="window" <?php echo onlineClassVideoMode() === 'window' ? 'selected' : ''; ?>>Windowed</option>
+                            </select>
+                            <div class="oc-help">Full window fills the browser. Windowed opens the class in a smaller window.</div>
+                        </div>
                         <div class="form-group" id="jwtToggleWrap" style="padding-bottom:8px;">
                             <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:0;">
                                 <input type="checkbox" name="jwt_enabled" id="jwt_enabled" value="1"

@@ -208,12 +208,28 @@ if ($enter && $canEnter && $videoEnabled && !$jwtBlocked && $externalRoomUrl !==
                     <?php endif; ?>
                     <div class="d-flex flex-wrap gap-2 align-items-center">
                         <a class="btn btn-enter btn-lg" href="?t=<?php echo rawurlencode($token); ?>&enter=1">
-                            <i class="fas fa-door-open"></i> Enter Classroom
+                            <i class="fas fa-expand"></i> Full window
                         </a>
+                        <button type="button" class="btn btn-outline-light btn-lg" id="enterWindowed">
+                            <i class="fas fa-window-restore"></i> Windowed
+                        </button>
                         <button type="button" class="btn btn-outline-light btn-sm" onclick="navigator.clipboard.writeText(<?php echo json_encode($joinUrl); ?>).then(()=>alert('Join link copied'))">
                             <i class="fas fa-copy"></i> Copy site join link
                         </button>
                     </div>
+                    <script>
+                    document.getElementById('enterWindowed').addEventListener('click', function () {
+                        var url = <?php echo json_encode('?t=' . rawurlencode($token) . '&enter=1'); ?>;
+                        var w = 1100;
+                        var h = 720;
+                        var left = Math.max(0, Math.round((screen.availWidth - w) / 2));
+                        var top = Math.max(0, Math.round((screen.availHeight - h) / 2));
+                        var popup = window.open(url, 'nielitClassWindow', 'popup=yes,width=' + w + ',height=' + h + ',left=' + left + ',top=' + top + ',resizable=yes,scrollbars=yes');
+                        if (!popup) {
+                            window.location.href = url;
+                        }
+                    });
+                    </script>
                     <p class="small text-secondary mt-3 mb-0">
                         Site join link: <code style="color:#fde68a;word-break:break-all;"><?php echo htmlspecialchars($joinUrl); ?></code>
                     </p>

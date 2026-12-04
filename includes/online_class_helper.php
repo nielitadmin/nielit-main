@@ -252,7 +252,7 @@ if (!function_exists('onlineClassInferDefaultVideoSettings')) {
         return [
             'provider' => $provider,
             'custom_domain' => $customDomain,
-            'video_mode' => in_array($videoMode, ['open', 'embed'], true) ? $videoMode : 'open',
+            'video_mode' => in_array($videoMode, ['open', 'window', 'embed'], true) ? $videoMode : 'open',
             'jwt_enabled' => $jwtEnabled,
         ];
     }
@@ -290,7 +290,7 @@ if (!function_exists('onlineClassGetVideoSettings')) {
                 }
                 $settings['custom_domain'] = trim((string) ($row['custom_domain'] ?? ''));
                 $mode = strtolower(trim((string) ($row['video_mode'] ?? 'open')));
-                $settings['video_mode'] = in_array($mode, ['open', 'embed'], true) ? $mode : 'open';
+                $settings['video_mode'] = in_array($mode, ['open', 'window', 'embed'], true) ? $mode : 'open';
                 $settings['jwt_enabled'] = (int) ($row['jwt_enabled'] ?? 0);
                 $settings['jwt_app_id'] = trim((string) ($row['jwt_app_id'] ?? ''));
                 $settings['jwt_app_secret'] = trim((string) ($row['jwt_app_secret'] ?? ''));
@@ -444,7 +444,8 @@ if (!function_exists('saveOnlineClassVideoSettings')) {
             $customDomain = $slug;
         }
 
-        $videoMode = 'open';
+        $videoMode = strtolower(trim((string) ($data['video_mode'] ?? 'open')));
+        $videoMode = in_array($videoMode, ['window', 'embed'], true) ? 'window' : 'open';
 
         $jwtEnabled = !empty($data['jwt_enabled']) ? 1 : 0;
         if ($provider === 'official' || $provider === 'disabled' || $provider === 'freeconferencecall' || $provider === 'webex') {
@@ -563,7 +564,9 @@ if (!function_exists('onlineClassVideoMode')) {
      */
     function onlineClassVideoMode(): string
     {
-        return 'open';
+        $settings = onlineClassGetVideoSettings();
+        $mode = strtolower(trim((string) ($settings['video_mode'] ?? 'open')));
+        return in_array($mode, ['window', 'embed'], true) ? 'window' : 'open';
     }
 }
 
