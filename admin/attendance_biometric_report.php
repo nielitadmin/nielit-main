@@ -78,6 +78,42 @@ foreach ($courses as $course) {
         break;
     }
 }
+$seenReportIds = [];
+foreach ($report['rows'] as $reportRow) {
+    $seenReportIds[strtolower(trim((string) ($reportRow['student_id'] ?? '')))] = true;
+}
+foreach ($sessionStudents as $sessionStudent) {
+    $sessionStudentId = trim((string) ($sessionStudent['student_id'] ?? ''));
+    $sessionKey = strtolower($sessionStudentId);
+    if ($sessionStudentId === '' || isset($seenReportIds[$sessionKey])) {
+        continue;
+    }
+    $seenReportIds[$sessionKey] = true;
+    $report['rows'][] = [
+        'student_id' => $sessionStudentId,
+        'name' => (string) ($sessionStudent['student_name'] ?? $sessionStudentId),
+        'centre' => $centreLabel !== '' ? $centreLabel : '—',
+        'batch' => $batchLabel !== '' ? $batchLabel : '—',
+        'course' => $courseLabel,
+        'department' => $courseLabel,
+        'device_id' => '—',
+        'days' => [],
+        'present_days' => 0,
+        'partial_days' => 0,
+    ];
+}
+usort($report['rows'], static function (array $a, array $b): int {
+    return strcasecmp((string) ($a['name'] ?? ''), (string) ($b['name'] ?? ''));
+});
+if ($classes_held > 0 && function_exists('attendanceApplyClassesHeld')) {
+    $report['rows'] = attendanceApplyClassesHeld($report['rows'], $classes_held);
+}
+$batchAttendedCount = 0;
+foreach ($report['rows'] as $reportRow) {
+    if ((int) ($reportRow['present_days'] ?? 0) + (int) ($reportRow['partial_days'] ?? 0) > 0) {
+        $batchAttendedCount++;
+    }
+}
 $printedAt = $istNow->format('d/m/Y g:i:s A') . ' IST';
 $logoUrl = app_url('assets/images/bhubaneswar_logo.png');
 $latestPunch = fingerprintLatestPunchMonth($conn);
@@ -614,8 +650,10 @@ $filterQs = static function (array $extra = []) use ($year, $month, $courseId, $
                     For sessions with a section, IN / OUT / Unique count only students enrolled in that section.
                     Choose a <strong>Session</strong> above, or click <strong>View students</strong>, to see that session’s student records.
                     <?php if ($sessionId > 0 && $selectedSession): ?>
-                        Showing students for <strong><?php echo htmlspecialchars((string) ($selectedSession['session_name'] ?? 'session')); ?></strong>
-                        (enrolled in this session’s section only — other O Level batches who punched here are hidden)
+                        Showing <strong><?php echo htmlspecialchars((string) ($selectedSession['session_name'] ?? 'session')); ?></strong>.
+                        The record below is the full section list.
+                        <?php echo (int) $batchAttendedCount; ?> of <?php echo (int) $studentRowCount; ?> students have a fingerprint in <?php echo htmlspecialchars($monthLabel); ?>.
+                        Students with a blank month punched on another date, or have not punched yet.
                         · <a href="attendance_biometric_report.php?<?php echo htmlspecialchars($filterQs(['session_id' => 0])); ?>">Clear session</a>
                     <?php endif; ?>
                 </p>
@@ -701,7 +739,7 @@ $filterQs = static function (array $extra = []) use ($year, $month, $courseId, $
                 </div>
                 <?php if ($sessionId > 0): ?>
                     <h3 class="att-title">Students in this session</h3>
-                    <p class="sess-hint">Every student who punched fingerprint for this session (any date). The monthly grid below is still <?php echo htmlspecialchars($monthLabel); ?>.</p>
+                    <p class="sess-hint">Everyone who punched this session, including dates outside <?php echo htmlspecialchars($monthLabel); ?>. The grid below is the full section list for <?php echo htmlspecialchars($monthLabel); ?>.</p>
                     <div class="att-wrap mb-3">
                         <table class="sess-table">
                             <thead>
@@ -735,7 +773,7 @@ $filterQs = static function (array $extra = []) use ($year, $month, $courseId, $
                         </table>
                     </div>
                 <?php endif; ?>
-                <h3 class="att-title">Attendance Record <span class="text-muted fw-normal fs-6">(<?php echo (int) $studentRowCount; ?> students)</span></h3>
+                <h3 class="att-title">Attendance Record <span class="text-muted fw-normal fs-6">(<?php echo (int) $studentRowCount; ?> students<?php if ($batchId > 0 || $sessionId > 0): ?>, <?php echo (int) $batchAttendedCount; ?> attended in <?php echo htmlspecialchars($monthLabel); ?><?php endif; ?>)</span></h3>
                 <div class="att-wrap">
                     <table class="att-matrix">
                         <thead>

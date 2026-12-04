@@ -1120,7 +1120,7 @@ if (!function_exists('getFingerprintMonthlyRecord')) {
         }
         unset($stu);
 
-        if ($methodFilter === 'all' && function_exists('attendanceListRosterForReport')) {
+        if (($methodFilter === 'all' || $sqlCourseId > 0 || $enrollBatchId > 0) && function_exists('attendanceListRosterForReport')) {
             $rosterCourseId = $courseId > 0 ? $courseId : ($sessionId > 0 ? $sessionCourseId : 0);
             $rosterBatchId = $batchId > 0 ? $batchId : ($sessionId > 0 ? $sessionBatchId : 0);
             $roster = attendanceListRosterForReport($conn, $rosterCourseId, $centreId, $rosterBatchId);

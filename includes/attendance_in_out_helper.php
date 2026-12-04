@@ -517,8 +517,8 @@ if (!function_exists('attendanceListSessionHeadcounts')) {
         $presentSql = '0';
         $partialSql = '0';
         if ($hasSummary) {
-            $presentSql = "(SELECT COUNT(*) FROM attendance_summary a WHERE a.session_id = s.id AND a.date >= '{$start}' AND a.date <= '{$end}' AND a.status = 'present')";
-            $partialSql = "(SELECT COUNT(*) FROM attendance_summary a WHERE a.session_id = s.id AND a.date >= '{$start}' AND a.date <= '{$end}' AND a.status = 'partial')";
+            $presentSql = "(SELECT COUNT(DISTINCT a.student_id) FROM attendance_summary a WHERE a.session_id = s.id AND a.date >= '{$start}' AND a.date <= '{$end}' AND a.status = 'present')";
+            $partialSql = "(SELECT COUNT(DISTINCT a.student_id) FROM attendance_summary a WHERE a.session_id = s.id AND a.date >= '{$start}' AND a.date <= '{$end}' AND a.status = 'partial')";
         }
         $enrolledSql = '0';
         $bs = $conn->query("SHOW TABLES LIKE 'batch_students'");
@@ -783,7 +783,9 @@ if (!function_exists('attendanceListRosterForReport')) {
             $params[] = $batchId;
         }
         $hasBs = ($t = $conn->query("SHOW TABLES LIKE 'batch_students'")) && $t->num_rows > 0;
+        $hasRecordCol = $hasBs && ($col = $conn->query("SHOW COLUMNS FROM batch_students LIKE 'student_record_id'")) && $col->num_rows > 0;
         if ($batchId > 0 && $hasBs) {
+            $recordMatch = $hasRecordCol ? 'st.id = bs.student_record_id OR ' : '';
             $sql .= " UNION
                 SELECT st.student_id, st.name AS student_name,
                        IFNULL(c.course_name, '') AS course_name,
@@ -791,7 +793,7 @@ if (!function_exists('attendanceListRosterForReport')) {
                        IFNULL(b.batch_name, '') AS batch_name
                 FROM batch_students bs
                 INNER JOIN students st ON (
-                    st.id = bs.student_id
+                    {$recordMatch}st.id = bs.student_id
                     OR LOWER(TRIM(CAST(st.student_id AS CHAR))) = LOWER(TRIM(CAST(bs.student_id AS CHAR)))
                 )
                 LEFT JOIN batches b ON b.id = bs.batch_id
