@@ -39,6 +39,21 @@ if (!function_exists('webexEnsureSchema')) {
     }
 }
 
+if (!function_exists('webexBrowserJoinUrl')) {
+    /** Keep the meeting in the browser instead of launching the full desktop app. */
+    function webexBrowserJoinUrl(string $url): string
+    {
+        $url = trim($url);
+        if ($url === '') {
+            return '';
+        }
+        if (preg_match('/(?:^|[?&])launchApp=/i', $url)) {
+            return (string) preg_replace('/launchApp=[^&]*/i', 'launchApp=false', $url);
+        }
+        return $url . (str_contains($url, '?') ? '&' : '?') . 'launchApp=false';
+    }
+}
+
 if (!function_exists('webexSiteHost')) {
     function webexSiteHost(): string
     {

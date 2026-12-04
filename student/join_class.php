@@ -75,6 +75,13 @@ $jwtReady = onlineClassJitsiJwtEnabled();
 $externalRoomUrl = ($isWebex && $webexJoin !== '')
     ? $webexJoin
     : onlineClassExternalRoomUrl($roomName, $displayName, $isModerator, $jitsiUserId);
+$windowedRoomUrl = $externalRoomUrl;
+if ($isWebex && $webexJoin !== '') {
+    if (!function_exists('webexBrowserJoinUrl')) {
+        require_once __DIR__ . '/../includes/webex_helper.php';
+    }
+    $windowedRoomUrl = webexBrowserJoinUrl($webexJoin);
+}
 $jitsiEmbedOptions = onlineClassJitsiEmbedOptions($roomName, $displayName, $isModerator, $jitsiUserId);
 $leaveUrl = $isAdmin ? app_url('admin/manage_online_classes') : 'online_classes.php';
 $jwtBlocked = !$isFcc && !$isWebex && $videoEnabled && $jwtRequired && !$jwtReady;
@@ -222,17 +229,23 @@ if ($enter && $canEnter && $videoEnabled && !$jwtBlocked && $externalRoomUrl !==
                     </p>
                     <script>
                     document.getElementById('enterWindowed').addEventListener('click', function () {
-                        var url = <?php echo json_encode('?t=' . rawurlencode($token) . '&enter=1'); ?>;
-                        var w = 1100;
-                        var h = 720;
+                        var url = <?php echo json_encode($windowedRoomUrl); ?>;
+                        var w = 1024;
+                        var h = 640;
                         var left = Math.max(0, Math.round((screen.availWidth - w) / 2));
                         var top = Math.max(0, Math.round((screen.availHeight - h) / 2));
-                        var popup = window.open(url, 'nielitClassWindow', 'popup=yes,width=' + w + ',height=' + h + ',left=' + left + ',top=' + top + ',resizable=yes,scrollbars=yes');
+                        var features = 'popup=yes,width=' + w + ',height=' + h + ',left=' + left + ',top=' + top + ',resizable=yes,scrollbars=yes,menubar=no,toolbar=no,location=yes,status=no';
+                        var popup = window.open('about:blank', 'nielitClassWindow' + Date.now(), features);
                         var blocked = document.getElementById('windowedBlocked');
                         if (!popup) {
                             if (blocked) blocked.style.display = 'block';
                             return;
                         }
+                        try {
+                            popup.resizeTo(w, h);
+                            popup.moveTo(left, top);
+                        } catch (e) {}
+                        popup.location.href = url;
                         if (blocked) blocked.style.display = 'none';
                         popup.focus();
                     });
