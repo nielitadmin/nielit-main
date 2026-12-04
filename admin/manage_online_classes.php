@@ -348,7 +348,8 @@ unset($_SESSION['message'], $_SESSION['message_type']);
                 </form>
 
                 <div id="webexPanel" class="mt-3" style="display:none;">
-                    <div class="alert alert-info" style="font-size:.9rem;">
+                    <div class="alert alert-info" style="font-size:.9rem;display:block;">
+                        <div>
                         <strong>Webex site:</strong> <code>nielitbhubaneswar.webex.com</code>.
                         Meetings are created on this site. Sign in with a host account that belongs to it.
                         Create an Integration at
@@ -358,6 +359,7 @@ unset($_SESSION['message'], $_SESSION['message_type']);
                         Scopes: <code>meeting:schedules_write</code>, <code>meeting:schedules_read</code>,
                         <code>spark:kms</code>.
                         Sign in with the host account that owns the plan. Each scheduled class then gets its own Webex meeting.
+                        </div>
                     </div>
                     <form method="post" class="mb-2">
                         <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
@@ -382,14 +384,24 @@ unset($_SESSION['message'], $_SESSION['message_type']);
                         </div>
                     </form>
                     <?php if ($webexConnected): ?>
+                        <?php
+                        $webexHostLabel = trim((string) ($webexSettings['host_display_name'] ?: $webexSettings['host_email']));
+                        ?>
                         <div class="alert alert-success mb-2" style="font-size:.9rem;">
                             <i class="fas fa-check-circle"></i>
-                            Connected as
-                            <strong><?php echo htmlspecialchars((string) ($webexSettings['host_display_name'] ?: $webexSettings['host_email'])); ?></strong>
-                            <?php if (!empty($webexSettings['host_email'])): ?>
-                                (<code><?php echo htmlspecialchars((string) $webexSettings['host_email']); ?></code>)
+                            <div>
+                            <?php if ($webexHostLabel !== ''): ?>
+                                Connected as
+                                <strong><?php echo htmlspecialchars($webexHostLabel); ?></strong>
+                                <?php if (!empty($webexSettings['host_email']) && $webexHostLabel !== (string) $webexSettings['host_email']): ?>
+                                    (<code><?php echo htmlspecialchars((string) $webexSettings['host_email']); ?></code>)
+                                <?php endif; ?>
+                                .
+                            <?php else: ?>
+                                Webex host account is connected.
                             <?php endif; ?>
-                            . New and edited classes open in Webex.
+                            New and edited classes open in Webex.
+                            </div>
                         </div>
                         <a class="btn btn-sm btn-outline-danger" href="webex_connect.php?action=disconnect&amp;csrf=<?php echo urlencode((string) $_SESSION['csrf_token']); ?>">
                             Disconnect Webex
