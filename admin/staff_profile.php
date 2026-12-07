@@ -365,7 +365,7 @@ function staffFieldValue(array $staff, string $key, string $col): string
                             <label class="form-label" for="display_order">Display order</label>
                             <input type="number" class="form-control" id="display_order" name="display_order" min="0"
                                    value="<?php echo (int) ($staff['display_order'] ?? 0); ?>">
-                            <div class="form-text">Lower numbers appear first.</div>
+                            <div class="form-text">1 = first, 2 = second... (0 = auto / after ordered staff).</div>
                         </div>
                         <div class="col-12">
                             <label class="form-label" for="public_bio">Short public bio</label>

@@ -285,7 +285,7 @@ if (!empty($where_conditions)) {
 
 $orderBy = 'ORDER BY is_active DESC, staff_category ASC, name ASC';
 if (facultyTableHasColumn($conn, 'display_order')) {
-    $orderBy = 'ORDER BY is_active DESC, display_order ASC, staff_category ASC, name ASC';
+    $orderBy = 'ORDER BY is_active DESC, CASE WHEN display_order > 0 THEN 0 ELSE 1 END ASC, display_order ASC, staff_category ASC, name ASC';
 }
 $base_query .= ' ' . $orderBy;
 
@@ -704,7 +704,7 @@ if ($count_result) {
                     <div class="mb-3">
                         <label for="display_order" class="form-label">Display order</label>
                         <input type="number" class="form-control" id="display_order" name="display_order" value="0" min="0">
-                        <div class="form-text">Lower numbers appear first on the website.</div>
+                        <div class="form-text">1 = first, 2 = second... (0 = auto / after ordered staff).</div>
                     </div>
                     
                     <p class="text-muted small mb-0">
@@ -799,6 +799,7 @@ if ($count_result) {
                     <div class="mb-3">
                         <label for="edit_display_order" class="form-label">Display order</label>
                         <input type="number" class="form-control" id="edit_display_order" name="display_order" value="0" min="0">
+                        <div class="form-text">1 = first, 2 = second... (0 = auto / after ordered staff).</div>
                     </div>
                     
                     <div class="mb-3">

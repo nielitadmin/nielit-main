@@ -855,7 +855,9 @@ if (!function_exists('listPublicTeamStaff')) {
             return [];
         }
 
-        $orderCol = facultyTableHasColumn($conn, 'display_order') ? 'display_order ASC,' : '';
+        $orderCol = facultyTableHasColumn($conn, 'display_order')
+            ? 'CASE WHEN display_order > 0 THEN 0 ELSE 1 END ASC, display_order ASC,'
+            : '';
         $sql = "SELECT * FROM faculty
                 WHERE is_active = 1 AND show_on_website = 1
                 ORDER BY {$orderCol} staff_category ASC, name ASC
@@ -888,7 +890,9 @@ if (!function_exists('listPublicContactStaff')) {
             return [];
         }
 
-        $orderCol = facultyTableHasColumn($conn, 'display_order') ? 'display_order ASC,' : '';
+        $orderCol = facultyTableHasColumn($conn, 'display_order')
+            ? 'CASE WHEN display_order > 0 THEN 0 ELSE 1 END ASC, display_order ASC,'
+            : '';
         $sql = "SELECT * FROM faculty
                 WHERE is_active = 1 AND show_on_contact = 1
                 ORDER BY {$orderCol} name ASC
