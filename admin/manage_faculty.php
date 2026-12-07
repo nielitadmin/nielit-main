@@ -396,6 +396,9 @@ if ($count_result) {
                                 <option value="Scientific and Technical Staff" <?php echo $filter_category === 'Scientific and Technical Staff' ? 'selected' : ''; ?>>
                                     Scientific & Technical Staff <?php echo isset($category_counts['Scientific and Technical Staff']) ? '(' . $category_counts['Scientific and Technical Staff'] . ')' : ''; ?>
                                 </option>
+                                <option value="Technical Staff" <?php echo $filter_category === 'Technical Staff' ? 'selected' : ''; ?>>
+                                    Technical Staff <?php echo isset($category_counts['Technical Staff']) ? '(' . $category_counts['Technical Staff'] . ')' : ''; ?>
+                                </option>
                             </select>
                         </div>
                         <div class="col-md-4">
@@ -497,7 +500,8 @@ if ($count_result) {
                                             'Faculty Staff' => 'bg-primary',
                                             'Scientists' => 'bg-success', 
                                             'Non S&T' => 'bg-warning',
-                                            'Scientific and Technical Staff' => 'bg-info'
+                                            'Scientific and Technical Staff' => 'bg-info',
+                                            'Technical Staff' => 'bg-dark',
                                         ];
                                         $badge_color = $category_colors[$faculty['staff_category']] ?? 'bg-secondary';
                                         ?>
@@ -657,6 +661,7 @@ if ($count_result) {
                             <option value="Scientists">Scientists</option>
                             <option value="Non S&T">Non S&T</option>
                             <option value="Scientific and Technical Staff">Scientific and Technical Staff</option>
+                            <option value="Technical Staff">Technical Staff</option>
                         </select>
                     </div>
                     
@@ -748,6 +753,7 @@ if ($count_result) {
                             <option value="Scientists">Scientists</option>
                             <option value="Non S&T">Non S&T</option>
                             <option value="Scientific and Technical Staff">Scientific and Technical Staff</option>
+                            <option value="Technical Staff">Technical Staff</option>
                         </select>
                     </div>
                     

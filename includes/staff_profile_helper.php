@@ -556,7 +556,7 @@ if (!function_exists('staffProfileFieldGroups')) {
                     'email'             => ['label' => 'Official Email', 'type' => 'email', 'required' => false, 'col' => 'email'],
                     'phone'             => ['label' => 'Mobile Number', 'type' => 'tel', 'required' => false, 'col' => 'phone'],
                     'staff_category'    => ['label' => 'Staff Category', 'type' => 'select', 'required' => true, 'col' => 'staff_category', 'options' => [
-                        'Faculty Staff', 'Scientists', 'Non S&T', 'Scientific and Technical Staff',
+                        'Faculty Staff', 'Scientists', 'Non S&T', 'Scientific and Technical Staff', 'Technical Staff',
                     ]],
                 ],
             ],
@@ -831,9 +831,10 @@ if (!function_exists('staffPublicDirectoryCategories')) {
     function staffPublicDirectoryCategories(): array
     {
         return [
-            'Faculty Staff',
             'Scientists',
+            'Faculty Staff',
             'Scientific and Technical Staff',
+            'Technical Staff',
             'Non S&T',
         ];
     }
