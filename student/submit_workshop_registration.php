@@ -184,8 +184,8 @@ foreach ($docCatalog as $slotKey => $slotMeta) {
         $docMissing[] = $slotKey;
     } elseif ($hasFile) {
         $check = studentDocumentValidateFile($file, $slotKey);
-        if (empty($check['ok'])) {
-            $docErrors[] = ($slotMeta['label'] . ': ' . ($check['error'] ?? 'Invalid file.'));
+        if (empty($check['valid'])) {
+            $docErrors[] = ($slotMeta['label'] . ': ' . ($check['message'] ?? 'Invalid file.'));
             $docMissing[] = $slotKey;
         }
     }
