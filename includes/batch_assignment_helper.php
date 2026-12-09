@@ -448,8 +448,11 @@ if (!function_exists('batch_assignment_ensure_schema')) {
             $sql2 = "UPDATE student_enrollments se
                      INNER JOIN batch_students bs ON bs.student_record_id = se.student_record_id
                      INNER JOIN batches b ON b.id = bs.batch_id
+                     INNER JOIN courses cb ON cb.id = b.course_id
+                     INNER JOIN courses cs ON cs.id = se.course_id
                      SET se.course_id = b.course_id
-                     WHERE se.course_id != b.course_id";
+                     WHERE se.course_id != b.course_id
+                       AND TRIM(cs.course_name) COLLATE {$collate} = TRIM(cb.course_name) COLLATE {$collate}";
             if ($conn->query($sql2)) {
                 $n += (int) $conn->affected_rows;
             }

@@ -235,7 +235,7 @@ if (!function_exists('fetchStudentEnrollmentByRecordId')) {
                     INNER JOIN student_enrollments se ON se.student_record_id = s.id
                     INNER JOIN courses c ON c.id = se.course_id
                     SET s.course_id = se.course_id, s.course = c.course_name
-                    WHERE (s.course_id IS NULL OR s.course_id = 0 OR s.course_id != se.course_id)
+                    WHERE (s.course_id IS NULL OR s.course_id = 0)
                       AND {$statusFilter}{$studentFilter}";
             if ($studentFilter !== '') {
                 $stmt = $conn->prepare($sql);
@@ -259,7 +259,7 @@ if (!function_exists('fetchStudentEnrollmentByRecordId')) {
                     INNER JOIN batches b ON b.id = bs.batch_id
                     INNER JOIN courses c ON c.id = b.course_id
                     SET s.course_id = b.course_id, s.course = c.course_name
-                    WHERE (s.course_id IS NULL OR s.course_id = 0 OR s.course_id != b.course_id)
+                    WHERE (s.course_id IS NULL OR s.course_id = 0)
                       AND {$statusFilter}{$studentFilter}";
             if ($studentFilter !== '') {
                 $stmt = $conn->prepare($sql);

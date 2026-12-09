@@ -720,18 +720,19 @@ if (!function_exists('isMultiCourseSystemInstalled')) {
         $schemeId = normalizeEnrollmentSchemeId($row['scheme_id'] ?? null);
         $status = (string)($row['status'] ?? 'pending');
 
-        $check = $conn->prepare('SELECT id FROM student_enrollments WHERE student_record_id = ? LIMIT 1');
+        $check = $conn->prepare('SELECT id FROM student_enrollments WHERE student_record_id = ? AND course_id = ? LIMIT 1');
         if ($check) {
-            $check->bind_param('i', $studentRecordId);
+            $check->bind_param('ii', $studentRecordId, $courseId);
             $check->execute();
             $exists = $check->get_result()->fetch_assoc();
             $check->close();
             if ($exists) {
+                $enrId = (int) $exists['id'];
                 if (hasSchemeEnrollmentColumns($conn)) {
                     $schemeBind = $schemeId;
-                    $upd = $conn->prepare('UPDATE student_enrollments SET scheme_id = ?, status = ?, account_id = ?, course_id = ? WHERE student_record_id = ?');
+                    $upd = $conn->prepare('UPDATE student_enrollments SET scheme_id = ?, status = ?, account_id = ?, course_id = ? WHERE id = ?');
                     if ($upd) {
-                        $upd->bind_param('isiii', $schemeBind, $status, $accountId, $courseId, $studentRecordId);
+                        $upd->bind_param('isiii', $schemeBind, $status, $accountId, $courseId, $enrId);
                         $upd->execute();
                         $upd->close();
                     }
@@ -3892,6 +3893,15 @@ if (!function_exists('isMultiCourseSystemInstalled')) {
         if ($enrollmentId === null && isMultiCourseSystemInstalled($conn)) {
             $conn->query('DELETE FROM students WHERE id = ' . (int)$studentRecordId);
             return ['success' => false, 'message' => 'Failed to link scheme enrollment. Please contact admin to run scheme enrollment migration, then try again.'];
+        }
+
+        if (function_exists('ensureStudentCourseRemovalArchive') && ensureStudentCourseRemovalArchive($conn)) {
+            $clrRem = $conn->prepare('UPDATE student_course_removals SET restored_at = NOW(), restored_by = ? WHERE student_id = ? AND course_id = ? AND restored_at IS NULL');
+            if ($clrRem) {
+                $clrRem->bind_param('ssi', $adminName, $account['student_id'], $courseId);
+                $clrRem->execute();
+                $clrRem->close();
+            }
         }
 
         if ($batchId) {
