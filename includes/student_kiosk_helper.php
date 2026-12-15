@@ -714,37 +714,32 @@ if (!function_exists('studentKioskSendOtp')) {
         $_SESSION['kiosk_otp_time'] = time();
         unset($_SESSION['kiosk_verified_student'], $_SESSION['kiosk_verified_at']);
 
-        if (!function_exists('sendPhpMailerWithSmtpFallback')) {
+        if (!function_exists('sendOtpPhpMail')) {
+            require_once __DIR__ . '/otp_mail_helper.php';
+        }
+        if (!function_exists('sendOtpPhpMail')) {
             return ['success' => false, 'message' => 'Could not send OTP email. Mailer is not available.'];
         }
 
-        $fromEmail = function_exists('nielitSmtpMailbox')
-            ? nielitSmtpMailbox()
-            : (defined('SMTP_FROM_EMAIL') ? SMTP_FROM_EMAIL : 'noreply@nielitbhubaneswar.in');
-        $fromName = defined('SMTP_FROM_NAME') ? SMTP_FROM_NAME : 'NIELIT Bhubaneswar';
         $okEmails = [];
         $errors = [];
+        $subject = 'Your OTP for Student Login - NIELIT Bhubaneswar';
+        $plainBody = "NIELIT Bhubaneswar — Student Fingerprint Verification\n\n"
+            . "Your One-Time Password (OTP) is: {$otp}\n\n"
+            . "Valid for 10 minutes. Do not share this code with anyone.";
+        $htmlBody = '<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:20px;background:#f8fafc;border-radius:10px;">'
+            . '<div style="background:linear-gradient(135deg,#0a1628,#112240);padding:26px;text-align:center;border-radius:10px 10px 0 0;">'
+            . '<h2 style="color:#fff;margin:0;">NIELIT Bhubaneswar</h2>'
+            . '<p style="color:rgba(255,255,255,.9);margin:8px 0 0;">Student Fingerprint Verification</p></div>'
+            . '<div style="background:#fff;padding:28px;border-radius:0 0 10px 10px;">'
+            . '<p style="font-size:16px;color:#1e293b;">Dear Student,</p>'
+            . '<p style="font-size:14px;color:#64748b;">Your One-Time Password (OTP) is:</p>'
+            . '<div style="background:#f1f5f9;padding:18px;text-align:center;border-radius:8px;margin:16px 0;">'
+            . '<h1 style="color:#0a1628;margin:0;font-size:34px;letter-spacing:8px;">' . htmlspecialchars($otp) . '</h1></div>'
+            . '<p style="font-size:13px;color:#64748b;">Valid for 10 minutes. Do not share this code with anyone.</p></div></div>';
 
         foreach ($emails as $email) {
-            // Same authenticated Hostinger path as admin login OTP (that Gmail already receives).
-            $sent = sendPhpMailerWithSmtpFallback(static function ($mail) use ($email, $otp, $fromEmail, $fromName) {
-                $mail->setFrom($fromEmail, $fromName);
-                $mail->addReplyTo($fromEmail, $fromName);
-                $mail->addAddress($email);
-                $mail->isHTML(true);
-                $mail->Subject = 'Your OTP for Student Login - NIELIT Bhubaneswar';
-                $mail->Body = '<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:20px;background:#f8fafc;border-radius:10px;">'
-                    . '<div style="background:linear-gradient(135deg,#0a1628,#112240);padding:26px;text-align:center;border-radius:10px 10px 0 0;">'
-                    . '<h2 style="color:#fff;margin:0;">NIELIT Bhubaneswar</h2>'
-                    . '<p style="color:rgba(255,255,255,.9);margin:8px 0 0;">Student Fingerprint Verification</p></div>'
-                    . '<div style="background:#fff;padding:28px;border-radius:0 0 10px 10px;">'
-                    . '<p style="font-size:16px;color:#1e293b;">Dear Student,</p>'
-                    . '<p style="font-size:14px;color:#64748b;">Your One-Time Password (OTP) is:</p>'
-                    . '<div style="background:#f1f5f9;padding:18px;text-align:center;border-radius:8px;margin:16px 0;">'
-                    . '<h1 style="color:#0a1628;margin:0;font-size:34px;letter-spacing:8px;">' . htmlspecialchars($otp) . '</h1></div>'
-                    . '<p style="font-size:13px;color:#64748b;">Valid for 10 minutes. Do not share this code with anyone.</p></div></div>';
-                $mail->AltBody = 'Your OTP for NIELIT Bhubaneswar fingerprint registration is: ' . $otp . ' (valid 10 minutes).';
-            }, ['timeout' => 25, 'authenticated_only' => true]);
+            $sent = sendOtpPhpMail($email, $subject, $htmlBody, $plainBody);
 
             $ok = !empty($sent['ok']);
             if ($ok) {
@@ -764,9 +759,12 @@ if (!function_exists('studentKioskSendOtp')) {
         if ($okEmails !== []) {
             $_SESSION['kiosk_otp_email'] = $okEmails[0];
             $masks = array_map('studentKioskMaskEmail', $okEmails);
+            $hint = function_exists('otpMailDeliveryHintForRecipient')
+                ? otpMailDeliveryHintForRecipient($okEmails[0])
+                : ' Check your inbox and spam/junk folders.';
             return [
                 'success' => true,
-                'message' => 'OTP sent.',
+                'message' => $hint,
                 'masked' => implode(' and ', $masks),
             ];
         }

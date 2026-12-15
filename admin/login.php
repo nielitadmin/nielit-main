@@ -16,6 +16,7 @@ require_once __DIR__ . '/../includes/hero_banner_helper.php';
 require_once __DIR__ . '/../includes/google_auth.php';
 
 require_once __DIR__ . '/../includes/phpmailer_smtp.php';
+require_once __DIR__ . '/../includes/otp_mail_helper.php';
 require_once __DIR__ . '/../includes/teaching_access.php';
 
 $loginFormAction = htmlspecialchars(app_url('admin/login'), ENT_QUOTES, 'UTF-8');
@@ -61,13 +62,13 @@ function sendOTP($toEmail, $otp, $username = null) {
         ];
     }
 
-    $result = sendPhpMailerWithSmtpFallback(static function ($mail) use ($toEmail, $otp) {
-        $mail->setFrom(SMTP_FROM_EMAIL, SMTP_FROM_NAME);
-        $mail->addReplyTo(SMTP_FROM_EMAIL, SMTP_FROM_NAME);
-        $mail->addAddress($toEmail);
-        $mail->isHTML(true);
-        $mail->Subject = 'Your OTP for Admin Login - NIELIT Bhubaneswar';
-        $mail->Body = '
+    $subject = 'Your OTP for Admin Login - NIELIT Bhubaneswar';
+    $plainBody = "NIELIT Bhubaneswar — Admin Login Verification\n\n"
+        . "Your One-Time Password (OTP) is: {$otp}\n\n"
+        . "This OTP is valid for 10 minutes. Do not share this code with anyone.\n\n"
+        . "National Institute of Electronics and Information Technology\n"
+        . "Bhubaneswar Center — MeitY, Govt. of India";
+    $htmlBody = '
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background: #f8fafc; border-radius: 10px;">
             <div style="background: linear-gradient(135deg, #0a1628 0%, #112240 100%); padding: 30px; text-align: center; border-radius: 10px 10px 0 0;">
                 <h2 style="color: white; margin: 0;">NIELIT Bhubaneswar</h2>
@@ -88,8 +89,7 @@ function sendOTP($toEmail, $otp, $username = null) {
                 </p>
             </div>
         </div>';
-        $mail->AltBody = 'Your OTP for Admin Login is: ' . $otp . ' (valid 10 minutes).';
-    }, ['timeout' => 25]);
+    $result = sendOtpPhpMail($toEmail, $subject, $htmlBody, $plainBody);
 
     if (!empty($result['ok'])) {
         logOTP($toEmail, $otp, 'Admin Login', $username, 'sent');
@@ -127,7 +127,8 @@ function startAdminLoginOtpFlow(array $admin): bool
     }
 
     if ($ok) {
-        $success_message = 'OTP sent successfully to ' . maskEmailAddress($_SESSION['temp_admin_email']) . '. Check inbox and spam.';
+        $success_message = 'OTP sent successfully to ' . maskEmailAddress($_SESSION['temp_admin_email']) . '.'
+            . otpMailDeliveryHintForRecipient((string) $_SESSION['temp_admin_email']);
         $show_otp_form = true;
         return true;
     }
@@ -263,7 +264,8 @@ if (isset($_POST['resend_otp'])) {
         $ok = is_array($sent) ? !empty($sent['ok']) : (bool) $sent;
         $detail = is_array($sent) ? trim((string) ($sent['error'] ?? '')) : '';
         if ($ok) {
-            $success_message = 'OTP resent successfully to ' . maskEmailAddress($_SESSION['temp_admin_email']) . '. Check inbox and spam.';
+            $success_message = 'OTP resent successfully to ' . maskEmailAddress($_SESSION['temp_admin_email']) . '.'
+                . otpMailDeliveryHintForRecipient((string) $_SESSION['temp_admin_email']);
             $show_otp_form = true;
         } else {
             $error_message = 'Failed to resend OTP. Please contact support.';
