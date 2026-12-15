@@ -35,21 +35,88 @@ require __DIR__ . '/../libraries/PHPMailer/src/Exception.php';
 require __DIR__ . '/../libraries/PHPMailer/src/PHPMailer.php';
 require __DIR__ . '/../libraries/PHPMailer/src/SMTP.php';
 require_once __DIR__ . '/../includes/phpmailer_smtp.php';
+require_once __DIR__ . '/../includes/otp_mail_helper.php';
+require_once __DIR__ . '/../includes/otp_logger.php';
 
 $success_message = "";
 $error_message = "";
 $show_otp_form = false;
 $show_password_form = false;
+$reset_otp_delivery_hint = '';
 
-// Function to send OTP
-function sendResetOTP($toEmail, $otp, $username) {
-    $result = sendPhpMailerWithSmtpFallback(static function ($mail) use ($toEmail, $otp, $username) {
-        $mail->setFrom(SMTP_FROM_EMAIL, SMTP_FROM_NAME);
-        $mail->addReplyTo(SMTP_FROM_EMAIL, SMTP_FROM_NAME);
-        $mail->addAddress($toEmail);
-        $mail->isHTML(true);
-        $mail->Subject = 'Password Reset OTP - NIELIT Bhubaneswar Admin';
-        $mail->Body = '
+function manageAdminsPageUrl(array $query = []): string
+{
+    $base = function_exists('app_url') ? app_url('admin/manage_admins') : 'manage_admins.php';
+    if ($query === []) {
+        return $base;
+    }
+    return $base . '?' . http_build_query($query);
+}
+
+function clearAdminPasswordResetSession(): void
+{
+    unset(
+        $_SESSION['reset_otp'],
+        $_SESSION['reset_otp_time'],
+        $_SESSION['reset_admin_id'],
+        $_SESSION['reset_admin_username'],
+        $_SESSION['reset_admin_email'],
+        $_SESSION['reset_flash_success'],
+        $_SESSION['reset_flash_error']
+    );
+}
+
+function adminPasswordResetSessionExpired(): bool
+{
+    if (empty($_SESSION['reset_otp_time'])) {
+        return true;
+    }
+    return (time() - (int) $_SESSION['reset_otp_time']) > 600;
+}
+
+function manageAdminsMaskEmail(string $email): string
+{
+    $email = trim($email);
+    if ($email === '' || strpos($email, '@') === false) {
+        return 'the registered email';
+    }
+    [$local, $domain] = explode('@', $email, 2);
+    $head = substr($local, 0, min(2, strlen($local)));
+    $tail = strlen($local) > 4 ? substr($local, -2) : '';
+    return $head . str_repeat('*', max(3, strlen($local) - strlen($head) - strlen($tail))) . $tail . '@' . $domain;
+}
+
+// Drop expired reset flows so Manage Admins does not reopen the OTP modal on every visit.
+if (!empty($_SESSION['reset_otp']) && adminPasswordResetSessionExpired()) {
+    clearAdminPasswordResetSession();
+}
+
+// Cancel password reset (GET link from modal X or POST button).
+if (isset($_GET['cancel_reset']) || isset($_POST['cancel_reset'])) {
+    clearAdminPasswordResetSession();
+    $_SESSION['message'] = 'Password reset cancelled.';
+    $_SESSION['message_type'] = 'info';
+    header('Location: ' . manageAdminsPageUrl());
+    exit();
+}
+
+/**
+ * @return array{ok:bool,error:string}
+ */
+function sendResetOTP(string $toEmail, string $otp, string $username): array
+{
+    $toEmail = trim($toEmail);
+    if ($toEmail === '' || !filter_var($toEmail, FILTER_VALIDATE_EMAIL)) {
+        return ['ok' => false, 'error' => 'This admin account has no valid email address. Update the email first.'];
+    }
+
+    $subject = 'Password Reset OTP - NIELIT Bhubaneswar Admin';
+    $plainBody = "NIELIT Bhubaneswar — Admin Password Reset\n\n"
+        . "Dear {$username},\n\n"
+        . "Your One-Time Password (OTP) is: {$otp}\n\n"
+        . "This OTP is valid for 10 minutes. Do not share this code with anyone.\n\n"
+        . "NIELIT Bhubaneswar Center";
+    $htmlBody = '
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background: #f8fafc; border-radius: 10px;">
             <div style="background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%); padding: 30px; text-align: center; border-radius: 10px 10px 0 0;">
                 <h2 style="color: white; margin: 0;">NIELIT Bhubaneswar</h2>
@@ -62,22 +129,22 @@ function sendResetOTP($toEmail, $otp, $username) {
                     <h1 style="color: #2563eb; margin: 0; font-size: 36px; letter-spacing: 8px;">' . htmlspecialchars($otp) . '</h1>
                 </div>
                 <p style="font-size: 13px; color: #64748b;">This OTP is valid for 10 minutes. Do not share this code with anyone.</p>
-                <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 20px 0;">
-                <p style="font-size: 12px; color: #94a3b8; margin: 0;">
-                    National Institute of Electronics and Information Technology<br>
-                    Bhubaneswar Center
-                </p>
             </div>
         </div>';
-        $mail->AltBody = 'Your admin password reset OTP is: ' . $otp . ' (valid 10 minutes).';
-    }, ['timeout' => 25]);
 
+    $result = sendOtpPhpMail($toEmail, $subject, $htmlBody, $plainBody);
     if (!empty($result['ok'])) {
-        return true;
+        if (function_exists('logOTP')) {
+            logOTP($toEmail, $otp, 'Admin Password Reset', $username, 'sent');
+        }
+        return ['ok' => true, 'error' => ''];
     }
 
     error_log('Password reset OTP email failed: ' . ($result['error'] ?? 'unknown'));
-    return false;
+    if (function_exists('logOTP')) {
+        logOTP($toEmail, $otp, 'Admin Password Reset', $username, 'failed');
+    }
+    return ['ok' => false, 'error' => $result['error'] ?? 'SMTP send failed.'];
 }
 
 // Step 1: Send OTP
@@ -102,16 +169,21 @@ if (isset($_POST['send_reset_otp'])) {
             // Store in session
             $_SESSION['reset_admin_id'] = $admin_id;
             $_SESSION['reset_admin_username'] = $admin['username'];
+            $_SESSION['reset_admin_email'] = trim((string) ($admin['email'] ?? ''));
             $_SESSION['reset_otp'] = $otp;
             $_SESSION['reset_otp_time'] = time();
-            
-            // Send OTP
-            if (sendResetOTP($admin['email'], $otp, $admin['username'])) {
-                $success_message = "OTP sent to " . htmlspecialchars($admin['email']);
-                $show_otp_form = true;
-            } else {
-                $error_message = "Failed to send OTP. Please try again.";
+
+            $sent = sendResetOTP($_SESSION['reset_admin_email'], (string) $otp, $admin['username']);
+            if (!empty($sent['ok'])) {
+                $hint = function_exists('otpMailDeliveryHintForRecipient')
+                    ? otpMailDeliveryHintForRecipient($_SESSION['reset_admin_email'])
+                    : '';
+                $_SESSION['reset_flash_success'] = 'OTP sent to ' . manageAdminsMaskEmail($_SESSION['reset_admin_email']) . '.' . $hint;
+                header('Location: ' . manageAdminsPageUrl(['password_reset' => 'otp']));
+                exit();
             }
+            clearAdminPasswordResetSession();
+            $error_message = 'Failed to send OTP. ' . trim((string) ($sent['error'] ?? 'Please try again.'));
         } else {
             $error_message = "Admin not found.";
         }
@@ -125,17 +197,26 @@ if (isset($_POST['verify_reset_otp'])) {
     $input_otp = trim($_POST['otp'] ?? '');
     
     if (!isset($_SESSION['reset_otp']) || !isset($_SESSION['reset_otp_time'])) {
-        $error_message = "Session expired. Please start again.";
-    } elseif ((time() - $_SESSION['reset_otp_time']) > 600) {
-        $error_message = "OTP expired. Please request a new one.";
-        unset($_SESSION['reset_otp'], $_SESSION['reset_otp_time'], $_SESSION['reset_admin_id'], $_SESSION['reset_admin_username']);
-    } elseif ($input_otp == $_SESSION['reset_otp']) {
-        // OTP verified - show password form
-        $show_password_form = true;
-        $success_message = "OTP verified! Now enter the new password.";
+        clearAdminPasswordResetSession();
+        $_SESSION['message'] = 'Password reset session expired. Click Reset Password to start again.';
+        $_SESSION['message_type'] = 'warning';
+        header('Location: ' . manageAdminsPageUrl());
+        exit();
+    } elseif (adminPasswordResetSessionExpired()) {
+        clearAdminPasswordResetSession();
+        $_SESSION['message'] = 'OTP expired. Click Reset Password again to send a new code.';
+        $_SESSION['message_type'] = 'warning';
+        header('Location: ' . manageAdminsPageUrl());
+        exit();
+    } elseif (hash_equals((string) $_SESSION['reset_otp'], $input_otp)) {
+        unset($_SESSION['reset_otp'], $_SESSION['reset_otp_time']);
+        $_SESSION['reset_flash_success'] = 'OTP verified. Enter the new password below.';
+        header('Location: ' . manageAdminsPageUrl(['password_reset' => 'password']));
+        exit();
     } else {
-        $error_message = "Invalid OTP. Please try again.";
-        $show_otp_form = true;
+        $_SESSION['reset_flash_error'] = 'Invalid OTP. Please try again.';
+        header('Location: ' . manageAdminsPageUrl(['password_reset' => 'otp']));
+        exit();
     }
 }
 
@@ -164,9 +245,11 @@ if (isset($_POST['set_new_password'])) {
         $stmt->bind_param("si", $hashed_password, $admin_id);
         
         if ($stmt->execute()) {
-            $success_message = "Password reset successfully for admin: " . htmlspecialchars($username);
-            // Clear session
-            unset($_SESSION['reset_otp'], $_SESSION['reset_otp_time'], $_SESSION['reset_admin_id'], $_SESSION['reset_admin_username']);
+            clearAdminPasswordResetSession();
+            $_SESSION['message'] = 'Password reset successfully for admin: ' . $username;
+            $_SESSION['message_type'] = 'success';
+            header('Location: ' . manageAdminsPageUrl());
+            exit();
         } else {
             $error_message = "Failed to update password: " . $conn->error;
             $show_password_form = true;
@@ -195,30 +278,65 @@ if (isset($_POST['resend_reset_otp'])) {
             $_SESSION['reset_otp'] = $otp;
             $_SESSION['reset_otp_time'] = time();
             
-            if (sendResetOTP($admin['email'], $otp, $admin['username'])) {
-                $success_message = "OTP resent successfully.";
-                $show_otp_form = true;
-            } else {
-                $error_message = "Failed to resend OTP.";
+            $_SESSION['reset_admin_email'] = trim((string) ($admin['email'] ?? ''));
+            $sent = sendResetOTP($_SESSION['reset_admin_email'], (string) $otp, $admin['username']);
+            if (!empty($sent['ok'])) {
+                $hint = function_exists('otpMailDeliveryHintForRecipient')
+                    ? otpMailDeliveryHintForRecipient($_SESSION['reset_admin_email'])
+                    : '';
+                $_SESSION['reset_flash_success'] = 'OTP resent to ' . manageAdminsMaskEmail($_SESSION['reset_admin_email']) . '.' . $hint;
+                header('Location: ' . manageAdminsPageUrl(['password_reset' => 'otp']));
+                exit();
             }
+            $_SESSION['reset_flash_error'] = 'Failed to resend OTP. ' . trim((string) ($sent['error'] ?? ''));
+            header('Location: ' . manageAdminsPageUrl(['password_reset' => 'otp']));
+            exit();
         }
         
         $stmt->close();
     }
 }
 
-// Cancel password reset
-if (isset($_POST['cancel_reset'])) {
-    unset($_SESSION['reset_otp'], $_SESSION['reset_otp_time'], $_SESSION['reset_admin_id'], $_SESSION['reset_admin_username']);
-    header("Location: manage_admins.php");
-    exit();
+// Resume OTP / password step after PRG redirect (GET only).
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['password_reset'])) {
+    $step = (string) $_GET['password_reset'];
+    if ($step === 'otp' && !empty($_SESSION['reset_otp']) && !adminPasswordResetSessionExpired()) {
+        $show_otp_form = true;
+        if ($success_message === '' && !empty($_SESSION['reset_flash_success'])) {
+            $success_message = (string) $_SESSION['reset_flash_success'];
+        }
+        if ($error_message === '' && !empty($_SESSION['reset_flash_error'])) {
+            $error_message = (string) $_SESSION['reset_flash_error'];
+        }
+        unset($_SESSION['reset_flash_success'], $_SESSION['reset_flash_error']);
+        $reset_otp_delivery_hint = function_exists('otpMailDeliveryHintForRecipient')
+            ? otpMailDeliveryHintForRecipient((string) ($_SESSION['reset_admin_email'] ?? ''))
+            : '';
+    } elseif ($step === 'password' && !empty($_SESSION['reset_admin_id']) && empty($_SESSION['reset_otp'])) {
+        $show_password_form = true;
+        if ($success_message === '' && !empty($_SESSION['reset_flash_success'])) {
+            $success_message = (string) $_SESSION['reset_flash_success'];
+        }
+        unset($_SESSION['reset_flash_success']);
+    } elseif ($step === 'otp' && !empty($_SESSION['reset_flash_error'])) {
+        $show_otp_form = !empty($_SESSION['reset_otp']) && !adminPasswordResetSessionExpired();
+        $error_message = (string) $_SESSION['reset_flash_error'];
+        unset($_SESSION['reset_flash_error']);
+    } else {
+        header('Location: ' . manageAdminsPageUrl());
+        exit();
+    }
 }
 
-// Check if we should show forms from session
-if (isset($_SESSION['reset_otp']) && !$show_otp_form && !$show_password_form && empty($success_message) && empty($error_message)) {
-    $show_otp_form = true;
+if (!empty($_SESSION['message'])) {
+    $flashType = (string) ($_SESSION['message_type'] ?? 'info');
+    if ($flashType === 'danger' || $flashType === 'error') {
+        $error_message = (string) $_SESSION['message'];
+    } else {
+        $success_message = (string) $_SESSION['message'];
+    }
+    unset($_SESSION['message'], $_SESSION['message_type']);
 }
-
 
 // Handle role update
 if (isset($_POST['update_role'])) {
@@ -632,9 +750,9 @@ $active_theme = loadActiveTheme($conn);
                                         </button>
                                     </form>
                                     
-                                    <form method="POST" style="display: inline-block; margin: 0;">
+                                    <form method="POST" class="js-admin-reset-password-form" style="display: inline-block; margin: 0;">
                                         <input type="hidden" name="admin_id" value="<?php echo $admin['id']; ?>">
-                                        <button type="submit" name="send_reset_otp" class="btn btn-info btn-sm">
+                                        <button type="submit" name="send_reset_otp" class="btn btn-info btn-sm" data-admin-name="<?php echo htmlspecialchars($admin['username'], ENT_QUOTES, 'UTF-8'); ?>">
                                             <i class="fas fa-key"></i> Reset Password
                                         </button>
                                     </form>
@@ -725,23 +843,31 @@ $active_theme = loadActiveTheme($conn);
 
 <!-- OTP Verification Modal -->
 <?php if ($show_otp_form): ?>
-<div class="modal" style="display: flex !important;" id="otpModal">
+<div class="modal show" id="otpModal" role="dialog" aria-modal="true" aria-labelledby="otpModalTitle">
     <div class="modal-dialog" style="max-width: 500px;">
         <div class="modal-header" style="background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);">
-            <h5 class="modal-title" style="color: white;"><i class="fas fa-shield-alt"></i> Verify OTP</h5>
+            <h5 class="modal-title" id="otpModalTitle" style="color: white;"><i class="fas fa-shield-alt"></i> Verify OTP</h5>
+            <a href="<?php echo htmlspecialchars(manageAdminsPageUrl(['cancel_reset' => 1]), ENT_QUOTES, 'UTF-8'); ?>" class="modal-close" title="Close and cancel reset" style="color:#fff;text-decoration:none;font-size:28px;line-height:1;">&times;</a>
         </div>
-        <form method="POST">
+        <form method="POST" action="<?php echo htmlspecialchars(manageAdminsPageUrl(['password_reset' => 'otp']), ENT_QUOTES, 'UTF-8'); ?>">
             <div class="modal-body">
                 <?php if (!empty($success_message)): ?>
                 <div class="alert alert-success">
                     <i class="fas fa-check-circle"></i>
-                    <?php echo $success_message; ?>
+                    <?php echo htmlspecialchars($success_message); ?>
+                </div>
+                <?php endif; ?>
+                <?php if (!empty($error_message)): ?>
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <?php echo htmlspecialchars($error_message); ?>
                 </div>
                 <?php endif; ?>
                 
                 <div class="info-box" style="background: #e3f2fd; border-left: 4px solid #2563eb; padding: 16px; border-radius: 8px; margin-bottom: 20px;">
                     <i class="fas fa-envelope" style="color: #2563eb;"></i>
-                    <strong>OTP Sent!</strong> Check the email of admin: <strong><?php echo htmlspecialchars($_SESSION['reset_admin_username'] ?? ''); ?></strong>
+                    <strong>OTP for admin <?php echo htmlspecialchars($_SESSION['reset_admin_username'] ?? ''); ?></strong><br>
+                    <span class="text-muted" style="font-size:13px;">Sent to <?php echo htmlspecialchars(manageAdminsMaskEmail((string) ($_SESSION['reset_admin_email'] ?? ''))); ?><?php echo htmlspecialchars($reset_otp_delivery_hint); ?></span>
                 </div>
                 
                 <div class="form-group">
@@ -774,12 +900,13 @@ $active_theme = loadActiveTheme($conn);
 
 <!-- Set New Password Modal -->
 <?php if ($show_password_form): ?>
-<div class="modal" style="display: flex !important;" id="passwordModal">
+<div class="modal show" id="passwordModal" role="dialog" aria-modal="true">
     <div class="modal-dialog" style="max-width: 500px;">
         <div class="modal-header" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
             <h5 class="modal-title" style="color: white;"><i class="fas fa-lock"></i> Set New Password</h5>
+            <a href="<?php echo htmlspecialchars(manageAdminsPageUrl(['cancel_reset' => 1]), ENT_QUOTES, 'UTF-8'); ?>" class="modal-close" title="Close and cancel reset" style="color:#fff;text-decoration:none;font-size:28px;line-height:1;">&times;</a>
         </div>
-        <form method="POST">
+        <form method="POST" action="<?php echo htmlspecialchars(manageAdminsPageUrl(['password_reset' => 'password']), ENT_QUOTES, 'UTF-8'); ?>">
             <div class="modal-body">
                 <?php if (!empty($success_message)): ?>
                 <div class="alert alert-success">
@@ -856,13 +983,33 @@ function togglePasswordVisibility(inputId, iconId) {
 }
 
 // Show toast notifications
-<?php if (!empty($success_message)): ?>
+<?php if (!empty($success_message) && !$show_otp_form && !$show_password_form): ?>
 toast.success('<?php echo addslashes(strip_tags($success_message)); ?>');
 <?php endif; ?>
 
-<?php if (!empty($error_message)): ?>
+<?php if (!empty($error_message) && !$show_otp_form && !$show_password_form): ?>
 toast.error('<?php echo addslashes($error_message); ?>');
 <?php endif; ?>
+
+document.querySelectorAll('.js-admin-reset-password-form').forEach(function (form) {
+    form.addEventListener('submit', async function (e) {
+        const btn = form.querySelector('button[name="send_reset_otp"]');
+        const name = btn && btn.getAttribute('data-admin-name') ? btn.getAttribute('data-admin-name') : 'this admin';
+        if (typeof showConfirm !== 'function') {
+            return;
+        }
+        e.preventDefault();
+        const confirmed = await showConfirm({
+            title: 'Reset admin password?',
+            message: 'Send a password-reset OTP to the email on file for <strong>' + name + '</strong>? You can close the OTP screen with Cancel or × if you clicked by mistake.',
+            confirmText: 'Send OTP',
+            type: 'warning'
+        });
+        if (confirmed) {
+            form.submit();
+        }
+    });
+});
 </script>
 
 <!-- Delete Confirmation Modal -->
