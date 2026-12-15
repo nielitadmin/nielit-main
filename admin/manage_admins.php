@@ -46,11 +46,29 @@ $reset_otp_delivery_hint = '';
 
 function manageAdminsPageUrl(array $query = []): string
 {
-    $base = function_exists('app_url') ? app_url('admin/manage_admins') : 'manage_admins.php';
+    $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+    $host = trim((string) ($_SERVER['HTTP_HOST'] ?? ''));
+    $script = str_replace('\\', '/', (string) ($_SERVER['SCRIPT_NAME'] ?? '/admin/manage_admins.php'));
+    if ($host !== '') {
+        $base = $scheme . '://' . $host . $script;
+    } elseif (function_exists('app_url')) {
+        $base = app_url('admin/manage_admins');
+    } else {
+        $base = 'manage_admins.php';
+    }
     if ($query === []) {
         return $base;
     }
     return $base . '?' . http_build_query($query);
+}
+
+/** Same-page form POST target (keeps ?password_reset= query on the current host). */
+function manageAdminsFormAction(array $query = []): string
+{
+    if ($query === []) {
+        return '';
+    }
+    return '?' . http_build_query($query);
 }
 
 function clearAdminPasswordResetSession(): void
@@ -207,6 +225,12 @@ if (isset($_POST['verify_reset_otp'])) {
         $_SESSION['message'] = 'OTP expired. Click Reset Password again to send a new code.';
         $_SESSION['message_type'] = 'warning';
         header('Location: ' . manageAdminsPageUrl());
+        exit();
+    }
+    $input_otp = preg_replace('/\D/', '', $input_otp);
+    if (strlen($input_otp) < 4) {
+        $_SESSION['reset_flash_error'] = 'Enter the 6-digit OTP from the email.';
+        header('Location: ' . manageAdminsPageUrl(['password_reset' => 'otp']));
         exit();
     } elseif (hash_equals((string) $_SESSION['reset_otp'], $input_otp)) {
         unset($_SESSION['reset_otp'], $_SESSION['reset_otp_time']);
@@ -505,9 +529,15 @@ $active_theme = loadActiveTheme($conn);
             width: 100%;
             height: 100%;
             background: rgba(0, 0, 0, 0.5);
-            z-index: 9999;
+            z-index: 10050;
             align-items: center;
             justify-content: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .modal.show {
+            display: flex !important;
         }
         
         .modal-dialog {
@@ -516,6 +546,11 @@ $active_theme = loadActiveTheme($conn);
             box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
             overflow: hidden;
             animation: slideUp 0.3s ease-out;
+            position: relative;
+            z-index: 1;
+            pointer-events: auto;
+            width: 100%;
+            max-width: 500px;
         }
         
         @keyframes slideUp {
@@ -849,7 +884,7 @@ $active_theme = loadActiveTheme($conn);
             <h5 class="modal-title" id="otpModalTitle" style="color: white;"><i class="fas fa-shield-alt"></i> Verify OTP</h5>
             <a href="<?php echo htmlspecialchars(manageAdminsPageUrl(['cancel_reset' => 1]), ENT_QUOTES, 'UTF-8'); ?>" class="modal-close" title="Close and cancel reset" style="color:#fff;text-decoration:none;font-size:28px;line-height:1;">&times;</a>
         </div>
-        <form method="POST" action="<?php echo htmlspecialchars(manageAdminsPageUrl(['password_reset' => 'otp']), ENT_QUOTES, 'UTF-8'); ?>">
+        <form method="POST" action="<?php echo htmlspecialchars(manageAdminsFormAction(['password_reset' => 'otp']), ENT_QUOTES, 'UTF-8'); ?>">
             <div class="modal-body">
                 <?php if (!empty($success_message)): ?>
                 <div class="alert alert-success">
@@ -875,7 +910,8 @@ $active_theme = loadActiveTheme($conn);
                         <i class="fas fa-key"></i> Enter 6-Digit OTP *
                     </label>
                     <input type="text" class="form-control" name="otp" required autofocus 
-                           pattern="[0-9]{6}" maxlength="6" placeholder="000000"
+                           inputmode="numeric" autocomplete="one-time-code"
+                           pattern="[0-9]{4,6}" maxlength="6" minlength="4" placeholder="000000"
                            style="font-size: 24px; letter-spacing: 10px; text-align: center; font-weight: 700;">
                     <small style="color: #64748b; font-size: 12px; display: block; margin-top: 8px;">
                         <i class="fas fa-clock"></i> OTP valid for 10 minutes
@@ -889,9 +925,9 @@ $active_theme = loadActiveTheme($conn);
                 <button type="submit" name="resend_reset_otp" class="btn btn-warning" formnovalidate>
                     <i class="fas fa-redo"></i> Resend OTP
                 </button>
-                <button type="submit" name="cancel_reset" class="btn btn-secondary" formnovalidate>
+                <a href="<?php echo htmlspecialchars(manageAdminsPageUrl(['cancel_reset' => 1]), ENT_QUOTES, 'UTF-8'); ?>" class="btn btn-secondary">
                     <i class="fas fa-times"></i> Cancel
-                </button>
+                </a>
             </div>
         </form>
     </div>
@@ -906,7 +942,7 @@ $active_theme = loadActiveTheme($conn);
             <h5 class="modal-title" style="color: white;"><i class="fas fa-lock"></i> Set New Password</h5>
             <a href="<?php echo htmlspecialchars(manageAdminsPageUrl(['cancel_reset' => 1]), ENT_QUOTES, 'UTF-8'); ?>" class="modal-close" title="Close and cancel reset" style="color:#fff;text-decoration:none;font-size:28px;line-height:1;">&times;</a>
         </div>
-        <form method="POST" action="<?php echo htmlspecialchars(manageAdminsPageUrl(['password_reset' => 'password']), ENT_QUOTES, 'UTF-8'); ?>">
+        <form method="POST" action="<?php echo htmlspecialchars(manageAdminsFormAction(['password_reset' => 'password']), ENT_QUOTES, 'UTF-8'); ?>">
             <div class="modal-body">
                 <?php if (!empty($success_message)): ?>
                 <div class="alert alert-success">
@@ -955,9 +991,9 @@ $active_theme = loadActiveTheme($conn);
                 <button type="submit" name="set_new_password" class="btn btn-success">
                     <i class="fas fa-check-circle"></i> Set Password
                 </button>
-                <button type="submit" name="cancel_reset" class="btn btn-secondary" formnovalidate>
+                <a href="<?php echo htmlspecialchars(manageAdminsPageUrl(['cancel_reset' => 1]), ENT_QUOTES, 'UTF-8'); ?>" class="btn btn-secondary">
                     <i class="fas fa-times"></i> Cancel
-                </button>
+                </a>
             </div>
         </form>
     </div>
@@ -990,6 +1026,10 @@ toast.success('<?php echo addslashes(strip_tags($success_message)); ?>');
 <?php if (!empty($error_message) && !$show_otp_form && !$show_password_form): ?>
 toast.error('<?php echo addslashes($error_message); ?>');
 <?php endif; ?>
+
+document.querySelectorAll('.confirm-modal').forEach(function (el) {
+    el.remove();
+});
 
 document.querySelectorAll('.js-admin-reset-password-form').forEach(function (form) {
     form.addEventListener('submit', async function (e) {
