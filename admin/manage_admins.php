@@ -785,9 +785,10 @@ $active_theme = loadActiveTheme($conn);
                                         </button>
                                     </form>
                                     
-                                    <form method="POST" class="js-admin-reset-password-form" style="display: inline-block; margin: 0;">
+                                    <form method="POST" action="" class="js-admin-reset-password-form" style="display: inline-block; margin: 0;">
                                         <input type="hidden" name="admin_id" value="<?php echo $admin['id']; ?>">
-                                        <button type="submit" name="send_reset_otp" class="btn btn-info btn-sm" data-admin-name="<?php echo htmlspecialchars($admin['username'], ENT_QUOTES, 'UTF-8'); ?>">
+                                        <input type="hidden" name="send_reset_otp" value="1">
+                                        <button type="button" class="btn btn-info btn-sm js-admin-reset-password-btn" data-admin-name="<?php echo htmlspecialchars($admin['username'], ENT_QUOTES, 'UTF-8'); ?>">
                                             <i class="fas fa-key"></i> Reset Password
                                         </button>
                                     </form>
@@ -1032,13 +1033,16 @@ document.querySelectorAll('.confirm-modal').forEach(function (el) {
 });
 
 document.querySelectorAll('.js-admin-reset-password-form').forEach(function (form) {
-    form.addEventListener('submit', async function (e) {
-        const btn = form.querySelector('button[name="send_reset_otp"]');
-        const name = btn && btn.getAttribute('data-admin-name') ? btn.getAttribute('data-admin-name') : 'this admin';
+    const btn = form.querySelector('.js-admin-reset-password-btn');
+    if (!btn) {
+        return;
+    }
+    btn.addEventListener('click', async function () {
+        const name = btn.getAttribute('data-admin-name') || 'this admin';
         if (typeof showConfirm !== 'function') {
+            form.submit();
             return;
         }
-        e.preventDefault();
         const confirmed = await showConfirm({
             title: 'Reset admin password?',
             message: 'Send a password-reset OTP to the email on file for <strong>' + name + '</strong>? You can close the OTP screen with Cancel or × if you clicked by mistake.',
@@ -1046,6 +1050,7 @@ document.querySelectorAll('.js-admin-reset-password-form').forEach(function (for
             type: 'warning'
         });
         if (confirmed) {
+            // Hidden send_reset_otp must be in POST; programmatic submit() omits clicked buttons.
             form.submit();
         }
     });
