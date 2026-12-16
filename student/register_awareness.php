@@ -33,7 +33,7 @@ if (!$course_details) {
 
 $registration_token = normalizeRegistrationToken((string) ($course_details['registration_token'] ?? $registration_token));
 
-$useDynamicForm = registrationFormIsPublishedForCourse($conn, $course_details);
+$useDynamicForm = registrationFormTargetsShortPage($conn, $course_details);
 $dynamicLayout = null;
 $dynamicFields = [];
 if ($useDynamicForm) {

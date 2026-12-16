@@ -68,6 +68,18 @@ if (!function_exists('registrationFormMapChoices')) {
             'location' => 'State, city, and pincode',
             'father_name' => 'Father name',
             'mother_name' => 'Mother name',
+            'marital_status' => 'Marital status',
+            'nationality' => 'Nationality',
+            'religion' => 'Religion',
+            'pwd_status' => 'Persons with disabilities',
+            'distinguishing_marks' => 'Distinguishing marks',
+            'apaar_id' => 'APAAR ID',
+            'position' => 'Position / occupation',
+            'state' => 'State',
+            'city' => 'City / district',
+            'pincode' => 'Pincode',
+            'college_name' => 'College / institution',
+            'education' => 'Academic qualifications table',
             'custom' => 'Extra question (saved with the application)',
         ];
     }
@@ -109,32 +121,44 @@ if (!function_exists('registrationFormDefaultFieldRows')) {
     }
 }
 
-if (!function_exists('registrationFormSeedDefaults')) {
-    function registrationFormSeedDefaults(mysqli $conn, string $subCategory): void
+if (!function_exists('registrationFormLongFieldRows')) {
+    function registrationFormLongFieldRows(): array
     {
-        registrationFormEnsureSchema($conn);
-        $subCategory = trim($subCategory);
-        if ($subCategory === '') {
-            return;
-        }
-        $check = $conn->prepare('SELECT COUNT(*) AS c FROM registration_form_fields WHERE sub_category_name = ?');
-        if (!$check) {
-            return;
-        }
-        $check->bind_param('s', $subCategory);
-        $check->execute();
-        $count = (int) ($check->get_result()->fetch_assoc()['c'] ?? 0);
-        $check->close();
-        if ($count > 0) {
-            return;
-        }
+        return [
+            ['name', 'Full name', 'text', 'name', '', 'Enter your full name', '', 1, 10, 'full'],
+            ['father_name', "Father's name", 'text', 'father_name', '', "Enter father's name", '', 1, 20, 'half'],
+            ['mother_name', "Mother's name", 'text', 'mother_name', '', "Enter mother's name", '', 1, 30, 'half'],
+            ['dob', 'Date of birth', 'date', 'dob', '', '', '', 1, 40, 'half'],
+            ['gender', 'Gender', 'select', 'gender', "Male\nFemale\nOther", '', '', 1, 50, 'half'],
+            ['marital_status', 'Marital status', 'select', 'marital_status', "Single\nMarried", '', '', 1, 60, 'half'],
+            ['mobile', 'Mobile number', 'tel', 'mobile', '', '10-digit mobile number', '', 1, 70, 'half'],
+            ['email', 'Email address', 'email', 'email', '', 'your.email@example.com', '', 1, 80, 'half'],
+            ['aadhar', 'Aadhaar number', 'text', 'aadhar', '', '12-digit Aadhaar number', '', 1, 90, 'half'],
+            ['nationality', 'Nationality', 'select', 'nationality', "Indian\nForeign", '', '', 1, 100, 'half'],
+            ['religion', 'Religion', 'select', 'religion', "Hindu\nMuslim\nChristian\nSikh\nOther", '', '', 1, 110, 'half'],
+            ['category', 'Category', 'select', 'category', "General\nOBC\nSC\nST\nEWS", '', '', 1, 120, 'half'],
+            ['pwd_status', 'Persons with disabilities', 'select', 'pwd_status', "No\nYes", '', 'Optional disclosure', 0, 130, 'half'],
+            ['distinguishing_marks', 'Distinguishing marks', 'text', 'distinguishing_marks', '', 'e.g. Birthmark on left arm', 'Optional', 0, 140, 'half'],
+            ['apaar_id', 'APAAR ID', 'text', 'apaar_id', '', 'Enter APAAR ID (optional)', '', 0, 150, 'half'],
+            ['position', 'Position / occupation', 'select', 'position', "Student\nResearcher\nFaculty\nIndustrial\nServices Holder", '', '', 1, 160, 'half'],
+            ['address', 'Address', 'textarea', 'address', '', 'Enter your complete address', '', 1, 170, 'full'],
+            ['state', 'State', 'select', 'state', '', '', '', 1, 180, 'half'],
+            ['city', 'City / district', 'select', 'city', '', '', '', 1, 190, 'half'],
+            ['pincode', 'Pincode', 'text', 'pincode', '', '6-digit pincode', '', 1, 200, 'half'],
+            ['college_name', 'College / institution name', 'text', 'college_name', '', 'Enter your college/institution name', '', 0, 210, 'full'],
+            ['education', 'Academic qualifications', 'text', 'education', '', '', 'The exam, year, and marks table on step 3', 1, 220, 'full'],
+        ];
+    }
+}
+
+if (!function_exists('registrationFormInsertDefaultRows')) {
+    function registrationFormInsertDefaultRows(mysqli $conn, string $subCategory, array $rows, string $title, string $intro): void
+    {
         $layout = $conn->prepare(
             'INSERT IGNORE INTO registration_form_layouts (sub_category_name, form_title, intro_text, is_published)
              VALUES (?, ?, ?, 0)'
         );
         if ($layout) {
-            $title = 'Registration';
-            $intro = 'Fill in the details for this programme. Fields marked with * are required.';
             $layout->bind_param('sss', $subCategory, $title, $intro);
             $layout->execute();
             $layout->close();
@@ -147,7 +171,7 @@ if (!function_exists('registrationFormSeedDefaults')) {
         if (!$ins) {
             return;
         }
-        foreach (registrationFormDefaultFieldRows() as $row) {
+        foreach ($rows as $row) {
             $ins->bind_param(
                 'ssssssssiis',
                 $subCategory,
@@ -165,6 +189,64 @@ if (!function_exists('registrationFormSeedDefaults')) {
             $ins->execute();
         }
         $ins->close();
+    }
+}
+
+if (!function_exists('registrationFormSeedDefaults')) {
+    function registrationFormSeedDefaults(mysqli $conn, string $subCategory, string $profile = 'short'): void
+    {
+        registrationFormEnsureSchema($conn);
+        $subCategory = trim($subCategory);
+        $profile = $profile === 'long' ? 'long' : 'short';
+        if ($subCategory === '') {
+            return;
+        }
+        $check = $conn->prepare('SELECT field_key FROM registration_form_fields WHERE sub_category_name = ?');
+        if (!$check) {
+            return;
+        }
+        $check->bind_param('s', $subCategory);
+        $check->execute();
+        $keys = [];
+        $result = $check->get_result();
+        while ($result && ($found = $result->fetch_assoc())) {
+            $keys[] = (string) $found['field_key'];
+        }
+        $check->close();
+        $layout = registrationFormLayout($conn, $subCategory);
+        $published = $layout && (int) ($layout['is_published'] ?? 0) === 1;
+        $shortSeedOnLongForm = $profile === 'long'
+            && !$published
+            && in_array('class_standard', $keys, true)
+            && !in_array('father_name', $keys, true);
+        if ($keys !== [] && !$shortSeedOnLongForm) {
+            return;
+        }
+        if ($shortSeedOnLongForm) {
+            $del = $conn->prepare('DELETE FROM registration_form_fields WHERE sub_category_name = ?');
+            if ($del) {
+                $del->bind_param('s', $subCategory);
+                $del->execute();
+                $del->close();
+            }
+        }
+        if ($profile === 'long') {
+            registrationFormInsertDefaultRows(
+                $conn,
+                $subCategory,
+                registrationFormLongFieldRows(),
+                'Registration',
+                'Complete each step. Fields marked with * are required.'
+            );
+            return;
+        }
+        registrationFormInsertDefaultRows(
+            $conn,
+            $subCategory,
+            registrationFormDefaultFieldRows(),
+            'Registration',
+            'Fill in the details for this programme. Fields marked with * are required.'
+        );
     }
 }
 
@@ -221,6 +303,80 @@ if (!function_exists('registrationFormIsPublishedForCourse')) {
         }
         $layout = registrationFormLayout($conn, $sub);
         return $layout && (int) ($layout['is_published'] ?? 0) === 1 && registrationFormFields($conn, $sub, true) !== [];
+    }
+}
+
+if (!function_exists('registrationFormTargetsShortPage')) {
+    function registrationFormTargetsShortPage(mysqli $conn, array $course): bool
+    {
+        if (!registrationFormIsPublishedForCourse($conn, $course)) {
+            return false;
+        }
+        $sub = registrationFormCourseSubCategory($course);
+        if ($sub !== '' && function_exists('registration_form_for_sub_category') && registration_form_for_sub_category($sub) === 'workshop') {
+            return true;
+        }
+        return function_exists('workshopCourseUsesShortForm') && workshopCourseUsesShortForm($course);
+    }
+}
+
+if (!function_exists('registrationFormLongConfig')) {
+    /**
+     * Published field list for the 3-step register.php form.
+     * Short-form courses keep using the one-page form instead.
+     *
+     * @return array{fields:array<int,array<string,mixed>>,custom:array<int,array<string,mixed>>}|null
+     */
+    function registrationFormLongConfig(mysqli $conn, array $course): ?array
+    {
+        if (!registrationFormIsPublishedForCourse($conn, $course) || registrationFormTargetsShortPage($conn, $course)) {
+            return null;
+        }
+        $sub = registrationFormCourseSubCategory($course);
+        $fields = [];
+        $custom = [];
+        foreach (registrationFormFields($conn, $sub, false) as $field) {
+            $payload = [
+                'key' => (string) $field['field_key'],
+                'label' => (string) $field['label'],
+                'type' => (string) $field['field_type'],
+                'required' => !empty($field['is_required']),
+                'active' => !empty($field['is_active']),
+                'placeholder' => (string) ($field['placeholder'] ?? ''),
+                'help' => (string) ($field['help_text'] ?? ''),
+                'options' => registrationFormOptionLines((string) ($field['options_text'] ?? '')),
+            ];
+            if (($field['maps_to'] ?? '') === 'custom') {
+                if (!empty($field['is_active'])) {
+                    $custom[] = $payload;
+                }
+                continue;
+            }
+            $fields[] = $payload;
+        }
+        return ['fields' => $fields, 'custom' => $custom];
+    }
+}
+
+if (!function_exists('registrationFormLongDefaultsForHidden')) {
+    function registrationFormLongDefaultsForHidden(): array
+    {
+        return [
+            'father_name' => '-',
+            'mother_name' => '-',
+            'dob' => '1900-01-01',
+            'gender' => 'Male',
+            'marital_status' => 'Single',
+            'nationality' => 'Indian',
+            'religion' => 'Other',
+            'category' => 'General',
+            'position' => 'Student',
+            'address' => '-',
+            'state' => 'Odisha',
+            'city' => 'Bhubaneswar',
+            'pincode' => '751001',
+            'pwd_status' => 'No',
+        ];
     }
 }
 

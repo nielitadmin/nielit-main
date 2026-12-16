@@ -56,7 +56,7 @@ if ($course_id > 0) {
     }
 }
 $isCandidateForm = true;
-$useDynamicForm = is_array($courseRow) && registrationFormIsPublishedForCourse($conn, $courseRow);
+$useDynamicForm = is_array($courseRow) && registrationFormTargetsShortPage($conn, $courseRow);
 $dynamicCustom = [];
 $dobCollected = true;
 $allowedDesignations = array_keys(workshopCandidateDesignationOptions());

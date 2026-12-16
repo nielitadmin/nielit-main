@@ -9,6 +9,7 @@ require_once __DIR__ . '/../includes/course_public_display.php';
 require_once __DIR__ . '/../includes/multi_course_helper.php';
 require_once __DIR__ . '/../includes/email_helper.php';
 require_once __DIR__ . '/../includes/course_required_documents_helper.php';
+require_once __DIR__ . '/../includes/registration_form_builder.php';
 require_once __DIR__ . '/../includes/payment_gateway_helper.php';
 ensureCourseRequiredDocumentsColumn($conn);
 
@@ -567,6 +568,97 @@ $validationErrors = [];
 $missingFields = [];
 $labels = registrationFieldLabels();
 
+$longHidden = [];
+$longOptional = [];
+$longCustom = [];
+$subForForm = '';
+$subForFormStmt = $conn->prepare('SELECT course_sub_category FROM courses WHERE id = ? LIMIT 1');
+if ($subForFormStmt) {
+    $subForFormStmt->bind_param('i', $course_id);
+    $subForFormStmt->execute();
+    $subForForm = (string) ($subForFormStmt->get_result()->fetch_assoc()['course_sub_category'] ?? '');
+    $subForFormStmt->close();
+}
+$longConfig = registrationFormLongConfig($conn, ['course_sub_category' => $subForForm]);
+if ($longConfig) {
+    foreach ($longConfig['fields'] as $item) {
+        $key = (string) ($item['key'] ?? '');
+        if ($key === '') {
+            continue;
+        }
+        if (empty($item['active'])) {
+            $longHidden[$key] = true;
+        } elseif (empty($item['required'])) {
+            $longOptional[$key] = true;
+        }
+    }
+    $hiddenDefaults = registrationFormLongDefaultsForHidden();
+    if (!empty($longHidden['father_name'])) {
+        $father_name = $hiddenDefaults['father_name'];
+    }
+    if (!empty($longHidden['mother_name'])) {
+        $mother_name = $hiddenDefaults['mother_name'];
+    }
+    if (!empty($longHidden['dob'])) {
+        $dob = $hiddenDefaults['dob'];
+        $age = 0;
+    }
+    if (!empty($longHidden['gender'])) {
+        $gender = $hiddenDefaults['gender'];
+    }
+    if (!empty($longHidden['marital_status'])) {
+        $marital_status = $hiddenDefaults['marital_status'];
+    }
+    if (!empty($longHidden['nationality'])) {
+        $nationality = $hiddenDefaults['nationality'];
+    }
+    if (!empty($longHidden['religion'])) {
+        $religion = $hiddenDefaults['religion'];
+    }
+    if (!empty($longHidden['category'])) {
+        $student_category = $hiddenDefaults['category'];
+    }
+    if (!empty($longHidden['position'])) {
+        $position = $hiddenDefaults['position'];
+    }
+    if (!empty($longHidden['address'])) {
+        $address = $hiddenDefaults['address'];
+    }
+    if (!empty($longHidden['state'])) {
+        $state = $hiddenDefaults['state'];
+    }
+    if (!empty($longHidden['city'])) {
+        $city = $hiddenDefaults['city'];
+    }
+    if (!empty($longHidden['pincode'])) {
+        $pincode = $hiddenDefaults['pincode'];
+    }
+    if (!empty($longHidden['pwd_status'])) {
+        $pwd_status = $hiddenDefaults['pwd_status'];
+    }
+    if (!empty($longHidden['aadhar'])) {
+        $aadhar = '';
+    }
+    if (!empty($longHidden['college_name'])) {
+        $college_name = '';
+    }
+    if (!empty($longHidden['education'])) {
+        $exam_passed = [];
+    }
+    foreach ($longConfig['custom'] as $item) {
+        $customKey = (string) ($item['key'] ?? '');
+        $customValue = trim((string) ($_POST[$customKey] ?? ''));
+        if (!empty($item['required']) && $customValue === '') {
+            $missingFields[] = $customKey;
+            $validationErrors[] = ((string) ($item['label'] ?? 'This question')) . ' is required.';
+            continue;
+        }
+        if ($customValue !== '') {
+            $longCustom[$customKey] = substr($customValue, 0, 500);
+        }
+    }
+}
+
 $requiredMap = [
     'name' => $name,
     'father_name' => $father_name,
@@ -587,6 +679,9 @@ $requiredMap = [
 ];
 
 foreach ($requiredMap as $field => $val) {
+    if (!empty($longHidden[$field]) || (!empty($longOptional[$field]) && !in_array($field, ['name', 'mobile', 'email'], true))) {
+        continue;
+    }
     if ($val === '' || $val === null) {
         $missingFields[] = $field;
         $validationErrors[] = ($labels[$field] ?? ucwords(str_replace('_', ' ', $field))) . ' is required.';
@@ -604,9 +699,11 @@ if ($dob !== '') {
 }
 
 $aadhar = normalizeAadhar($aadhar);
-if ($aadhar === '' || strlen($aadhar) !== 12) {
-    $missingFields[] = 'aadhar';
-    $validationErrors[] = 'Aadhar number must be exactly 12 digits.';
+if (empty($longHidden['aadhar']) && ($aadhar !== '' || empty($longOptional['aadhar']))) {
+    if ($aadhar === '' || strlen($aadhar) !== 12) {
+        $missingFields[] = 'aadhar';
+        $validationErrors[] = 'Aadhar number must be exactly 12 digits.';
+    }
 }
 
 $course_schemes = getSchemesForCourse($conn, $course_id);
@@ -679,6 +776,51 @@ if ($isDgeProject) {
 
 if (!empty($validationErrors)) {
     registrationRedirectWithErrors($redirectBack, $validationErrors, $missingFields);
+}
+if ($longConfig) {
+    if ($father_name === '') {
+        $father_name = '-';
+    }
+    if ($mother_name === '') {
+        $mother_name = '-';
+    }
+    if ($dob === '') {
+        $dob = '1900-01-01';
+        $age = 0;
+    }
+    if ($gender === '') {
+        $gender = 'Male';
+    }
+    if ($marital_status === '') {
+        $marital_status = 'Single';
+    }
+    if ($nationality === '') {
+        $nationality = 'Indian';
+    }
+    if ($religion === '') {
+        $religion = 'Other';
+    }
+    if ($student_category === '') {
+        $student_category = 'General';
+    }
+    if ($position === '') {
+        $position = 'Student';
+    }
+    if ($address === '') {
+        $address = '-';
+    }
+    if ($state === '') {
+        $state = 'Odisha';
+    }
+    if ($city === '') {
+        $city = 'Bhubaneswar';
+    }
+    if ($pincode === '') {
+        $pincode = '751001';
+    }
+    if ($pwd_status === '') {
+        $pwd_status = 'No';
+    }
 }
 
 $docCats = [
@@ -901,7 +1043,8 @@ $education_data  = json_encode([
     'year_of_passing' => $year_of_passing,
     'institute_name'  => $institute_name,
     'stream'          => $stream,
-    'percentage'      => $percentage
+    'percentage'      => $percentage,
+    'custom_fields'   => $longCustom,
 ]);
 
 // ----------------------------------------------------------

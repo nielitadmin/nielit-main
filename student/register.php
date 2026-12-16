@@ -38,7 +38,7 @@ if (!$course_details) {
 $registration_token = normalizeRegistrationToken((string) ($course_details['registration_token'] ?? $registration_token));
 ensureWorkshopRegistrationSchema($conn);
 
-if (registrationFormIsPublishedForCourse($conn, $course_details)) {
+if (registrationFormTargetsShortPage($conn, $course_details)) {
     header('Location: ' . APP_URL . '/student/register_awareness.php?token=' . rawurlencode($registration_token));
     exit();
 }
@@ -1849,6 +1849,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     </div>
                 </div>
             </div>
+            <div id="longFormExtraQuestions"></div>
         </div>
 
         <!-- LEVEL 3: ACADEMIC & DOCUMENTS -->
@@ -2557,6 +2558,10 @@ function showStep(step) {
         currentSection.style.visibility = 'visible';
         currentSection.style.opacity = '1';
         currentSection.querySelectorAll('.form-section').forEach(function (section) {
+            if (section.getAttribute('data-reg-hidden') === '1') {
+                section.style.display = 'none';
+                return;
+            }
             section.style.display = 'block';
             section.style.visibility = 'visible';
             section.style.opacity = '1';
@@ -2705,6 +2710,133 @@ if (prevBtn) {
     });
 }
 
+window.applyLongRegistrationForm = function () {
+    var config = <?php echo json_encode(registrationFormLongConfig($conn, $course_details), JSON_UNESCAPED_UNICODE); ?> || null;
+    var form = document.getElementById('registrationForm');
+    if (!config || !form) {
+        return;
+    }
+    var skipOptions = { state: true, city: true };
+
+    function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, function (ch) {
+            return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
+        });
+    }
+
+    function disableField(field) {
+        field.removeAttribute('required');
+        field.disabled = true;
+    }
+
+    (config.fields || []).forEach(function (item) {
+        if (item.key === 'education' || item.key === 'college_name') {
+            var anchor = item.key === 'education'
+                ? document.getElementById('educationTable')
+                : form.querySelector('[name="college_name"]');
+            var section = anchor ? anchor.closest('.form-section') : null;
+            if (item.key === 'college_name' && anchor) {
+                var collegeWrap = anchor.closest('.mb-3') || anchor.closest('.col-md-12') || anchor.parentElement;
+                if (!item.active && collegeWrap) {
+                    collegeWrap.style.display = 'none';
+                    disableField(anchor);
+                }
+            }
+            if (item.key === 'education' && section && !item.active) {
+                section.setAttribute('data-reg-hidden', '1');
+                section.style.display = 'none';
+                section.querySelectorAll('input, select, textarea').forEach(disableField);
+            } else if (item.key === 'education' && section && item.active && !item.required) {
+                section.querySelectorAll('[required]').forEach(function (field) {
+                    field.removeAttribute('required');
+                });
+            }
+            return;
+        }
+        var field = form.querySelector('[name="' + item.key + '"]');
+        if (!field) {
+            return;
+        }
+        var wrap = field.closest('.mb-3') || field.parentElement;
+        if (!item.active) {
+            if (wrap) {
+                wrap.style.display = 'none';
+            }
+            disableField(field);
+            return;
+        }
+        if (item.required) {
+            field.setAttribute('required', 'required');
+        } else {
+            field.removeAttribute('required');
+        }
+        if (item.placeholder) {
+            field.setAttribute('placeholder', item.placeholder);
+        }
+        if (wrap) {
+            var label = wrap.querySelector('.form-label');
+            if (label && item.label) {
+                label.innerHTML = escapeHtml(item.label) + (item.required ? ' <span class="required-mark">*</span>' : '');
+            }
+            if (item.help) {
+                var hint = wrap.querySelector('.reg-custom-help');
+                if (!hint) {
+                    hint = document.createElement('small');
+                    hint.className = 'text-muted reg-custom-help d-block';
+                    wrap.appendChild(hint);
+                }
+                hint.textContent = item.help;
+            }
+        }
+        if (field.tagName === 'SELECT' && item.options && item.options.length && !skipOptions[item.key]) {
+            var current = field.value;
+            var blank = field.querySelector('option[value=""]');
+            field.innerHTML = '';
+            var empty = document.createElement('option');
+            empty.value = '';
+            empty.textContent = blank ? blank.textContent : 'Select';
+            field.appendChild(empty);
+            item.options.forEach(function (option) {
+                var node = document.createElement('option');
+                node.value = option;
+                node.textContent = option;
+                if (option === current) {
+                    node.selected = true;
+                }
+                field.appendChild(node);
+            });
+        }
+    });
+
+    var extra = document.getElementById('longFormExtraQuestions');
+    if (extra && config.custom && config.custom.length) {
+        var html = '<div class="form-section"><div class="section-header"><div class="section-icon"><i class="fas fa-plus"></i></div><div><h3 class="section-title">Additional questions</h3><p class="section-subtitle">Added for this programme</p></div></div><div class="row">';
+        config.custom.forEach(function (item) {
+            var required = item.required ? ' required' : '';
+            var mark = item.required ? ' <span class="required-mark">*</span>' : '';
+            html += '<div class="col-md-6 mb-3"><label class="form-label">' + escapeHtml(item.label) + mark + '</label>';
+            if (item.type === 'textarea') {
+                html += '<textarea class="form-control" name="' + escapeHtml(item.key) + '" rows="2"' + required + '></textarea>';
+            } else if (item.type === 'select') {
+                html += '<select class="form-select" name="' + escapeHtml(item.key) + '"' + required + '><option value="">Select</option>';
+                (item.options || []).forEach(function (option) {
+                    html += '<option value="' + escapeHtml(option) + '">' + escapeHtml(option) + '</option>';
+                });
+                html += '</select>';
+            } else {
+                var inputType = ['email', 'tel', 'date', 'number'].indexOf(item.type) >= 0 ? item.type : 'text';
+                html += '<input class="form-control" type="' + inputType + '" name="' + escapeHtml(item.key) + '" placeholder="' + escapeHtml(item.placeholder || '') + '"' + required + '>';
+            }
+            if (item.help) {
+                html += '<small class="text-muted d-block">' + escapeHtml(item.help) + '</small>';
+            }
+            html += '</div>';
+        });
+        html += '</div></div>';
+        extra.innerHTML = html;
+    }
+};
+window.applyLongRegistrationForm();
 showStep(1);
 
 const REGISTRATION_DGE_SCHEME_IDS = <?php echo json_encode(array_values($dge_scheme_ids), JSON_UNESCAPED_UNICODE); ?>;

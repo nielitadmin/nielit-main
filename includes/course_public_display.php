@@ -108,7 +108,7 @@ if (!function_exists('course_registration_apply_url')) {
             if (!function_exists('registrationFormIsPublishedForCourse')) {
                 require_once __DIR__ . '/registration_form_builder.php';
             }
-            if (registrationFormIsPublishedForCourse($conn, $course)) {
+            if (registrationFormTargetsShortPage($conn, $course)) {
                 return app_url('student/register_awareness') . '?token=' . rawurlencode($token);
             }
         }
@@ -151,7 +151,7 @@ if (!function_exists('registration_url_for_qr')) {
             if (!function_exists('registrationFormIsPublishedForCourse')) {
                 require_once __DIR__ . '/registration_form_builder.php';
             }
-            if (registrationFormIsPublishedForCourse($conn, $course)) {
+            if (registrationFormTargetsShortPage($conn, $course)) {
                 return $base . '/student/register_awareness.php?token=' . rawurlencode($token);
             }
         }

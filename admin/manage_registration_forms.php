@@ -91,8 +91,8 @@ if ($selected !== '' && $_SERVER['REQUEST_METHOD'] === 'POST') {
             $pub->execute();
             $pub->close();
         }
-        registrationFormSeedDefaults($conn, $selected);
-        registrationFormRedirect($selected, 'Form reset to the standard awareness fields. It is not published yet.', true);
+        registrationFormSeedDefaults($conn, $selected, (($known[$selected]['registration_form'] ?? 'full') === 'workshop') ? 'short' : 'long');
+        registrationFormRedirect($selected, 'Form reset to the standard fields for this sub-category. It is not published yet.', true);
     }
 
     if ($action === 'add_field') {
@@ -267,8 +267,9 @@ if ($selected !== '' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
+$formProfile = (($known[$selected]['registration_form'] ?? 'full') === 'workshop') ? 'short' : 'long';
 if ($selected !== '') {
-    registrationFormSeedDefaults($conn, $selected);
+    registrationFormSeedDefaults($conn, $selected, $formProfile);
 }
 
 if (isset($_GET['ok'])) {
@@ -306,7 +307,7 @@ $mapChoices = registrationFormMapChoices();
             </div>
 
             <div class="alert alert-info">
-                Name, mobile, and email stay on every form so a registration can be saved and confirmed. You can rename them. Other questions can be edited, hidden, reordered, or removed. The school workshop form stays as it is until you publish a form for the Workshop sub-category.
+                A <strong>long form</strong> sub-category changes the 3-step application (personal details, contact, academic table). A <strong>short form</strong> sub-category changes the one-page form. Name, mobile, and email stay on every form. Nothing changes for applicants until you publish.
             </div>
 
             <?php if ($success !== ''): ?>
