@@ -17,8 +17,10 @@ if (!function_exists('outputWorkshopBlankRegistrationPdf')) {
         ?string $courseDescription = null,
         ?string $startDate = null,
         ?string $endDate = null,
-        ?string $eligibilityFallback = null
+        ?string $eligibilityFallback = null,
+        string $audience = 'school'
     ): string {
+        $isCandidate = $audience === 'candidate';
         $trainingCentre = trim((string) $trainingCentre);
         if ($trainingCentre === '') {
             $trainingCentre = 'NIELIT Bhubaneswar';
@@ -143,13 +145,17 @@ if (!function_exists('outputWorkshopBlankRegistrationPdf')) {
 
         $pdf->SetY($blockBottom + $gap);
 
-        workshopPdfSection($pdf, '1. Student details', $sectionH);
-        workshopPdfLabeledLine($pdf, 'Student full name *', '', $fullW, $rowH);
-        workshopPdfTwoCol($pdf, 'Class / Level *', 'DOB * (DD/MM/YYYY)', $fullW, $rowH);
+        workshopPdfSection($pdf, $isCandidate ? '1. Candidate details' : '1. Student details', $sectionH);
+        workshopPdfLabeledLine($pdf, $isCandidate ? 'Candidate full name *' : 'Student full name *', '', $fullW, $rowH);
+        workshopPdfTwoCol($pdf, $isCandidate ? 'Designation *' : 'Class / Level *', 'DOB * (DD/MM/YYYY)', $fullW, $rowH);
         workshopPdfTwoCol($pdf, 'Age', 'Gender *  Male / Female / Other', $fullW, $rowH);
         workshopPdfLabeledLine($pdf, 'Category  Gen / OBC / SC / ST / EWS', '', $fullW, $rowH);
         $pdf->Ln($gap);
 
+        if ($isCandidate) {
+            workshopPdfSection($pdf, '2. Contact', $sectionH);
+            workshopPdfTwoCol($pdf, 'Candidate mobile *', 'Email *', $fullW, $rowH);
+        } else {
         workshopPdfSection($pdf, '2. Parent / guardian & contact', $sectionH);
         workshopPdfTwoCol($pdf, "Father's name", "Mother's name", $fullW, $rowH);
         $pdf->SetFont('helvetica', 'I', 8);
@@ -157,14 +163,15 @@ if (!function_exists('outputWorkshopBlankRegistrationPdf')) {
         $pdf->Cell(0, 4, 'At least one parent / guardian name is required.', 0, 1, 'L');
         $pdf->SetTextColor(0, 0, 0);
         workshopPdfTwoCol($pdf, 'Mobile (parent) *', 'Email *', $fullW, $rowH);
+        }
         $pdf->Ln($gap);
 
-        workshopPdfSection($pdf, '3. Aadhar details (optional)', $sectionH);
+        workshopPdfSection($pdf, $isCandidate ? '3. Candidate Aadhaar' : '3. Aadhar details (optional)', $sectionH);
         $pdf->SetFont('helvetica', '', 9);
         $pdf->SetDrawColor(180, 200, 230);
         $aadharLabelW = 55;
         $boxH = 9.5;
-        $pdf->Cell($aadharLabelW, $boxH, ' Aadhar number (optional)', 1, 0);
+        $pdf->Cell($aadharLabelW, $boxH, $isCandidate ? ' Candidate Aadhaar number *' : ' Aadhar number (optional)', 1, 0);
         $digitAreaW = $fullW - $aadharLabelW;
         $digitBoxW = $digitAreaW / 12;
         $startX = $pdf->GetX();
@@ -179,8 +186,8 @@ if (!function_exists('outputWorkshopBlankRegistrationPdf')) {
         $pdf->Cell($fullW - 55, $rowH, '  [ ] Attached (photocopy)     [ ] Not available', 1, 1);
         $pdf->Ln($gap);
 
-        workshopPdfSection($pdf, '4. School & address', $sectionH);
-        workshopPdfLabeledLine($pdf, 'School / College name', '', $fullW, $rowH);
+        workshopPdfSection($pdf, $isCandidate ? '4. Organisation & address' : '4. School & address', $sectionH);
+        workshopPdfLabeledLine($pdf, $isCandidate ? 'Organisation / institute / company *' : 'School / College name', '', $fullW, $rowH);
         workshopPdfLabeledLine($pdf, 'Address', '', $fullW, 8);
         workshopPdfTwoCol($pdf, 'State', 'City / District', $fullW, $rowH);
         workshopPdfLabeledLine($pdf, 'Pincode', '', 100, $rowH);
@@ -217,7 +224,7 @@ if (!function_exists('outputWorkshopBlankRegistrationPdf')) {
         $pdf->SetFont('helvetica', 'B', 8.5);
         $pdf->SetTextColor(0, 0, 0);
         $pdf->SetXY($x, $y0 + 1.2);
-        $pdf->Cell($sigHalf, 4.5, '  6. Signature of Student (if applicable)', 0, 0, 'L');
+        $pdf->Cell($sigHalf, 4.5, $isCandidate ? '  6. Signature of Candidate' : '  6. Signature of Student (if applicable)', 0, 0, 'L');
 
         // Right block: 7. HoD / Principal / Coordinator
         $pdf->SetFillColor(232, 240, 254);

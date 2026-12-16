@@ -55,7 +55,8 @@ function workshopFieldValue(array $formData, string $key, string $default = ''):
 }
 
 $programLabel = workshopProgramLabelFromCourse($course_details);
-$shortFormTitle = getWorkshopShortFormTitle();
+$isCandidateForm = workshopShortFormIsCandidate($course_details);
+$shortFormTitle = $isCandidateForm ? 'Awareness and Professional Program' : getWorkshopShortFormTitle();
 $registration_page_title = $shortFormTitle . ' — Short Form';
 $requiredDocKeys = getCourseRequiredDocumentKeys($conn, $course_details);
 $docCatalog = studentDocumentSlotCatalog();
@@ -93,10 +94,12 @@ function workshopSectionHeader(string $icon, string $title, string $subtitle, st
     <header class="workshop-hero">
         <div class="workshop-hero-content">
             <div class="workshop-hero-badge">
-                <i class="fas fa-bolt"></i> Workshop &amp; Awareness · Quick registration
+                <i class="fas fa-bolt"></i> <?php echo $isCandidateForm ? 'Awareness · Faculty &amp; industry' : 'School workshop · Quick registration'; ?>
             </div>
             <h1><?php echo htmlspecialchars($shortFormTitle); ?> — Short Form</h1>
-            <p class="workshop-hero-lead">One-page registration for school students (Class 1–10) and higher levels — workshops and awareness programs.</p>
+            <p class="workshop-hero-lead"><?php echo $isCandidateForm
+                ? 'One-page registration for faculty, industry professionals, and similar candidates. This is not a school-student form.'
+                : 'One-page registration for school students (Class 1–10) and higher levels.'; ?></p>
             <div class="workshop-course-chip">
                 <i class="fas fa-chalkboard-teacher"></i>
                 <span><?php echo htmlspecialchars($course_details['course_name']); ?></span>
@@ -113,7 +116,7 @@ function workshopSectionHeader(string $icon, string $title, string $subtitle, st
                 </div>
                 <div class="workshop-quick-item">
                     <i class="fas fa-signature"></i>
-                    <span>Photo, Sign, Aadhar & Graduation Certificate mandatory</span>
+                    <span><?php echo $isCandidateForm ? 'Candidate photo, signature, and Aadhaar' : 'Photo, Sign, Aadhar & Graduation Certificate mandatory'; ?></span>
                 </div>
                 <div class="workshop-quick-item">
                     <i class="fas fa-file-pdf"></i>
@@ -143,13 +146,29 @@ function workshopSectionHeader(string $icon, string $title, string $subtitle, st
         <input type="hidden" name="training_center" value="<?php echo htmlspecialchars($course_details['training_center'] ?? 'NIELIT BHUBANESWAR'); ?>">
 
         <section class="form-section">
-            <?php workshopSectionHeader('fa-user-graduate', 'Student details', 'Basic information about the participant'); ?>
+            <?php workshopSectionHeader(
+                $isCandidateForm ? 'fa-user-tie' : 'fa-user-graduate',
+                $isCandidateForm ? 'Candidate details' : 'Student details',
+                $isCandidateForm ? 'Details of the faculty member or professional' : 'Basic information about the participant'
+            ); ?>
             <div class="row g-4">
                 <div class="col-md-8">
-                    <label class="form-label">Student full name <span class="required-mark">*</span></label>
-                    <input type="text" name="name" class="form-control" required placeholder="Enter full name" value="<?php echo workshopFieldValue($formData, 'name'); ?>">
+                    <label class="form-label"><?php echo $isCandidateForm ? 'Candidate full name' : 'Student full name'; ?> <span class="required-mark">*</span></label>
+                    <input type="text" name="name" class="form-control" required placeholder="<?php echo $isCandidateForm ? 'Enter candidate full name' : 'Enter full name'; ?>" value="<?php echo workshopFieldValue($formData, 'name'); ?>">
                 </div>
                 <div class="col-md-4">
+                    <?php if ($isCandidateForm): ?>
+                    <label class="form-label">Designation <span class="required-mark">*</span></label>
+                    <select name="class_standard" class="form-select" required>
+                        <option value="">Select designation</option>
+                        <?php foreach (workshopCandidateDesignationOptions() as $value => $label): ?>
+                        <option value="<?php echo htmlspecialchars($value); ?>" <?php echo ($formData['class_standard'] ?? '') === $value ? 'selected' : ''; ?>>
+                            <?php echo htmlspecialchars($label); ?>
+                        </option>
+                        <?php endforeach; ?>
+                    </select>
+                    <span class="field-hint">Faculty, industry, or similar role</span>
+                    <?php else: ?>
                     <label class="form-label">Class / Level <span class="required-mark">*</span></label>
                     <select name="class_standard" class="form-select" required>
                         <option value="">Select class or level</option>
@@ -164,6 +183,7 @@ function workshopSectionHeader(string $icon, string $title, string $subtitle, st
                         <?php endforeach; ?>
                     </select>
                     <span class="field-hint">Any age allowed for workshops</span>
+                    <?php endif; ?>
                 </div>
                 <div class="col-md-3">
                     <label class="form-label">Date of birth <span class="required-mark">*</span></label>
@@ -199,8 +219,14 @@ function workshopSectionHeader(string $icon, string $title, string $subtitle, st
         </section>
 
         <section class="form-section">
-            <?php workshopSectionHeader('fa-users', 'Parent / guardian & contact', 'At least one parent name and contact details', 'icon-blue'); ?>
+            <?php workshopSectionHeader(
+                'fa-users',
+                $isCandidateForm ? 'Contact' : 'Parent / guardian & contact',
+                $isCandidateForm ? 'Candidate mobile and email' : 'At least one parent name and contact details',
+                'icon-blue'
+            ); ?>
             <div class="row g-4">
+                <?php if (!$isCandidateForm): ?>
                 <div class="col-md-6">
                     <label class="form-label">Father's name</label>
                     <input type="text" name="father_name" class="form-control" placeholder="Father's full name" value="<?php echo workshopFieldValue($formData, 'father_name'); ?>">
@@ -210,8 +236,9 @@ function workshopSectionHeader(string $icon, string $title, string $subtitle, st
                     <input type="text" name="mother_name" class="form-control" placeholder="Mother's full name" value="<?php echo workshopFieldValue($formData, 'mother_name'); ?>">
                 </div>
                 <div class="col-12"><span class="field-hint"><i class="fas fa-info-circle me-1"></i>At least one parent or guardian name is required.</span></div>
+                <?php endif; ?>
                 <div class="col-md-6">
-                    <label class="form-label">Mobile (parent) <span class="required-mark">*</span></label>
+                    <label class="form-label"><?php echo $isCandidateForm ? 'Candidate mobile' : 'Mobile (parent)'; ?> <span class="required-mark">*</span></label>
                     <input type="tel" name="mobile" class="form-control" pattern="[0-9]{10}" maxlength="10" required
                            placeholder="10-digit mobile" value="<?php echo workshopFieldValue($formData, 'mobile'); ?>">
                 </div>
@@ -224,13 +251,13 @@ function workshopSectionHeader(string $icon, string $title, string $subtitle, st
         </section>
 
         <section class="form-section">
-            <?php workshopSectionHeader('fa-id-card', 'Aadhar details', 'Mandatory — 12-digit Aadhar number & card upload are required', 'icon-gold'); ?>
+            <?php workshopSectionHeader('fa-id-card', 'Aadhaar details', $isCandidateForm ? 'Candidate Aadhaar number is required' : 'Mandatory — 12-digit Aadhar number & card upload are required', 'icon-gold'); ?>
             <div class="row g-4">
                 <div class="col-md-6">
-                    <label class="form-label">Aadhar number (student or parent) <span class="required-mark">*</span></label>
+                    <label class="form-label"><?php echo $isCandidateForm ? 'Candidate Aadhaar number' : 'Aadhar number (student or parent)'; ?> <span class="required-mark">*</span></label>
                     <input type="text" name="aadhar" class="form-control" maxlength="12" pattern="[0-9]{12}"
-                           placeholder="12-digit Aadhar number" required value="<?php echo workshopFieldValue($formData, 'aadhar'); ?>">
-                    <span class="field-hint">Mandatory (12 digits). Parent/guardian Aadhar is accepted for Class 1–10</span>
+                           placeholder="12-digit Aadhaar number" required value="<?php echo workshopFieldValue($formData, 'aadhar'); ?>">
+                    <span class="field-hint"><?php echo $isCandidateForm ? 'Mandatory (12 digits). Use the candidate’s own Aadhaar.' : 'Mandatory (12 digits). Parent/guardian Aadhar is accepted for Class 1–10'; ?></span>
                 </div>
                 <?php $aadharCardRequired = courseDocumentIsRequired($requiredDocKeys, 'aadhar_card'); ?>
                 <div class="col-md-6">
@@ -249,11 +276,16 @@ function workshopSectionHeader(string $icon, string $title, string $subtitle, st
         </section>
 
         <section class="form-section">
-            <?php workshopSectionHeader('fa-map-marker-alt', 'School & address', 'Institution and location details', 'icon-green'); ?>
+            <?php workshopSectionHeader(
+                'fa-map-marker-alt',
+                $isCandidateForm ? 'Organisation & address' : 'School & address',
+                $isCandidateForm ? 'Workplace or institute, and location' : 'Institution and location details',
+                'icon-green'
+            ); ?>
             <div class="row g-4">
                 <div class="col-12">
-                    <label class="form-label">School / College name <span class="required-mark">*</span></label>
-                    <input type="text" name="school_name" class="form-control" required placeholder="School or institution name" value="<?php echo workshopFieldValue($formData, 'school_name'); ?>">
+                    <label class="form-label"><?php echo $isCandidateForm ? 'Organisation / institute / company' : 'School / College name'; ?> <span class="required-mark">*</span></label>
+                    <input type="text" name="school_name" class="form-control" required placeholder="<?php echo $isCandidateForm ? 'Department, college, company, or industry name' : 'School or institution name'; ?>" value="<?php echo workshopFieldValue($formData, 'school_name'); ?>">
                 </div>
                 <div class="col-12">
                     <label class="form-label">Address <span class="required-mark">*</span></label>

@@ -81,6 +81,46 @@ if (!function_exists('workshopCourseUsesShortForm')) {
     }
 }
 
+if (!function_exists('workshopShortFormIsCandidate')) {
+    /**
+     * School workshops keep the student/class form.
+     * Awareness, FDP, and other short forms are for faculty, industry, and similar candidates.
+     */
+    function workshopShortFormIsCandidate(array $course): bool
+    {
+        if (!workshopCourseUsesShortForm($course)) {
+            return false;
+        }
+        foreach (['course_sub_category', 'nsqf_type', 'category', 'course_type'] as $field) {
+            $value = trim((string) ($course[$field] ?? ''));
+            if ($value === '') {
+                continue;
+            }
+            if (function_exists('sub_category_matches') && sub_category_matches($value, 'Workshop')) {
+                return false;
+            }
+            if (strcasecmp($value, 'Workshop') === 0) {
+                return false;
+            }
+        }
+        return true;
+    }
+}
+
+if (!function_exists('workshopCandidateDesignationOptions')) {
+    function workshopCandidateDesignationOptions(): array
+    {
+        return [
+            'Faculty' => 'Faculty',
+            'Industry professional' => 'Industry professional',
+            'Government official' => 'Government official',
+            'Researcher' => 'Researcher',
+            'Trainer' => 'Trainer',
+            'Other' => 'Other',
+        ];
+    }
+}
+
 if (!function_exists('workshopLoadCourseByToken')) {
     function workshopLoadCourseByToken(mysqli $conn, string $token): ?array
     {

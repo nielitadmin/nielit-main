@@ -89,7 +89,7 @@ if (!function_exists('get_course_main_categories')) {
             ['name' => 'Non-NSQF Course', 'registration_form' => 'full', 'is_nsqf' => 0, 'is_special' => 0, 'use_on_templates' => 1, 'sort_order' => 20, 'coordinator_note' => 'Standard course. Students use the long registration form.'],
             ['name' => 'Internship Program', 'registration_form' => 'full', 'is_nsqf' => 0, 'is_special' => 1, 'use_on_templates' => 0, 'sort_order' => 30, 'coordinator_note' => 'Internship. Students use the long registration form.'],
             ['name' => 'Boot Camps', 'registration_form' => 'full', 'is_nsqf' => 0, 'is_special' => 1, 'use_on_templates' => 0, 'sort_order' => 40, 'coordinator_note' => 'Boot camp. Students use the long registration form.'],
-            ['name' => 'Awareness Program', 'registration_form' => 'workshop', 'is_nsqf' => 0, 'is_special' => 1, 'use_on_templates' => 0, 'sort_order' => 50, 'coordinator_note' => 'Soft (short) registration form: class, Aadhaar upload, and photo.'],
+            ['name' => 'Awareness Program', 'registration_form' => 'workshop', 'is_nsqf' => 0, 'is_special' => 1, 'use_on_templates' => 0, 'sort_order' => 50, 'coordinator_note' => 'Soft (short) form for faculty, industry, and similar programmes. Asks for candidate name, designation, and organisation — not a school class.'],
             ['name' => 'FDP Program', 'registration_form' => 'full', 'is_nsqf' => 0, 'is_special' => 1, 'use_on_templates' => 0, 'sort_order' => 60, 'coordinator_note' => 'Faculty development programme. Students use the long registration form.'],
             ['name' => 'Workshop', 'registration_form' => 'workshop', 'is_nsqf' => 0, 'is_special' => 1, 'use_on_templates' => 0, 'sort_order' => 70, 'coordinator_note' => 'Soft (short) registration form: class, Aadhaar upload, and photo.'],
             ['name' => 'Govt/Corporate Training', 'registration_form' => 'full', 'is_nsqf' => 0, 'is_special' => 1, 'use_on_templates' => 0, 'sort_order' => 80, 'coordinator_note' => 'Government or corporate training. Students use the long registration form.'],
@@ -123,6 +123,16 @@ if (!function_exists('get_course_main_categories')) {
         $count = 0;
         if ($countRes && ($row = $countRes->fetch_assoc())) {
             $count = (int) ($row['c'] ?? 0);
+        }
+        $oldAwarenessNote = 'Soft (short) registration form: class, Aadhaar upload, and photo.';
+        $newAwarenessNote = 'Soft (short) form for faculty, industry, and similar programmes. Asks for candidate name, designation, and organisation — not a school class.';
+        $noteUpd = $conn->prepare(
+            "UPDATE course_sub_category_settings SET coordinator_note = ? WHERE name = 'Awareness Program' AND coordinator_note = ?"
+        );
+        if ($noteUpd) {
+            $noteUpd->bind_param('ss', $newAwarenessNote, $oldAwarenessNote);
+            $noteUpd->execute();
+            $noteUpd->close();
         }
         if ($count > 0) {
             return;
