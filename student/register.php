@@ -38,7 +38,10 @@ $registration_token = normalizeRegistrationToken((string) ($course_details['regi
 ensureWorkshopRegistrationSchema($conn);
 
 if (workshopCourseUsesShortForm($course_details)) {
-    header('Location: ' . APP_URL . '/student/register_workshop.php?token=' . rawurlencode($registration_token));
+    $shortScript = workshopShortFormIsCandidate($course_details)
+        ? 'register_awareness.php'
+        : 'register_workshop.php';
+    header('Location: ' . APP_URL . '/student/' . $shortScript . '?token=' . rawurlencode($registration_token));
     exit();
 }
 

@@ -43,37 +43,19 @@ $training_center = trim($_POST['training_center'] ?? 'NIELIT BHUBANESWAR');
 $errors = [];
 $missing = [];
 
-$courseRow = null;
-if ($course_id > 0) {
-    $courseStmt = $conn->prepare('SELECT * FROM courses WHERE id = ? LIMIT 1');
-    if ($courseStmt) {
-        $courseStmt->bind_param('i', $course_id);
-        $courseStmt->execute();
-        $courseRow = $courseStmt->get_result()->fetch_assoc() ?: null;
-        $courseStmt->close();
-    }
-}
-$isCandidateForm = is_array($courseRow) && workshopShortFormIsCandidate($courseRow);
-$allowedDesignations = array_keys(workshopCandidateDesignationOptions());
-
-if ($course_id <= 0 || !$courseRow) {
+if ($course_id <= 0) {
     $errors[] = 'Course information is missing.';
     $missing[] = 'course_id';
 }
 if ($name === '') {
-    $errors[] = $isCandidateForm ? 'Candidate name is required.' : 'Student name is required.';
+    $errors[] = 'Student name is required.';
     $missing[] = 'name';
 }
-if ($isCandidateForm) {
-    if (!in_array($class_standard, $allowedDesignations, true)) {
-        $errors[] = 'Please select a designation (faculty, industry, or similar).';
-        $missing[] = 'class_standard';
-    }
-} elseif (!in_array($class_standard, workshopGetAllowedClassStandards(), true)) {
+if (!in_array($class_standard, workshopGetAllowedClassStandards(), true)) {
     $errors[] = 'Please select a valid class or education level.';
     $missing[] = 'class_standard';
 }
-if (!$isCandidateForm && $father_name === '' && $mother_name === '') {
+if ($father_name === '' && $mother_name === '') {
     $errors[] = 'Enter at least father or mother / guardian name.';
     $missing[] = 'father_name';
 }
@@ -97,7 +79,7 @@ if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
     $missing[] = 'email';
 }
 if ($school_name === '') {
-    $errors[] = $isCandidateForm ? 'Organisation or institute name is required.' : 'School name is required.';
+    $errors[] = 'School name is required.';
     $missing[] = 'school_name';
 }
 if ($address === '') {
@@ -123,7 +105,7 @@ if ($category === '') {
     $category = 'General';
 }
 if ($aadhar === '') {
-    $errors[] = $isCandidateForm ? 'Candidate Aadhaar number is required.' : '12-digit Aadhar number is required.';
+    $errors[] = '12-digit Aadhar number is required.';
     $missing[] = 'aadhar';
 } elseif (strlen($aadhar) !== 12 || !ctype_digit($aadhar)) {
     $errors[] = 'Aadhar number must be exactly 12 digits.';
@@ -135,6 +117,12 @@ $age = $dob !== '' ? (int)(new DateTime($dob))->diff(new DateTime())->y : 0;
 if (!empty($errors)) {
     workshopRedirectWithErrors($redirectBack, $errors, $missing);
 }
+
+$courseStmt = $conn->prepare('SELECT * FROM courses WHERE id = ? LIMIT 1');
+$courseStmt->bind_param('i', $course_id);
+$courseStmt->execute();
+$courseRow = $courseStmt->get_result()->fetch_assoc();
+$courseStmt->close();
 
 if (!$courseRow || !workshopCourseUsesShortForm($courseRow)) {
     workshopRedirectWithErrors($redirectBack, ['This course does not use workshop registration.'], []);
@@ -222,10 +210,7 @@ if ($is_returning_student && !empty($existing_account['password'])) {
 $aadhar = $aadhar;
 $education_data = json_encode([
     'workshop' => true,
-    'audience' => $isCandidateForm ? 'candidate' : 'student',
     'class_standard' => $class_standard,
-    'designation' => $isCandidateForm ? $class_standard : '',
-    'organisation' => $isCandidateForm ? $school_name : '',
     'school_name' => $school_name,
 ]);
 

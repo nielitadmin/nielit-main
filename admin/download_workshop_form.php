@@ -28,8 +28,7 @@ if ($courseId <= 0) {
 }
 
 $stmt = $conn->prepare(
-    'SELECT course_name, course_code, training_center, course_description, eligibility, start_date, end_date,
-            category, course_type, course_sub_category, registration_form
+    'SELECT course_name, course_code, training_center, course_description, eligibility, start_date, end_date
      FROM courses WHERE id = ? LIMIT 1'
 );
 if (!$stmt) {
@@ -68,7 +67,6 @@ $eligibility = (string) ($course['eligibility'] ?? '');
 $startDate = (string) ($course['start_date'] ?? '');
 $endDate = (string) ($course['end_date'] ?? '');
 
-$audience = workshopShortFormIsCandidate($course) ? 'candidate' : 'school';
 outputWorkshopBlankRegistrationPdf(
     $courseName,
     $courseCode,
@@ -77,7 +75,6 @@ outputWorkshopBlankRegistrationPdf(
     $courseDescription,
     $startDate,
     $endDate,
-    $eligibility,
-    $audience
+    $eligibility
 );
 exit;

@@ -924,12 +924,12 @@ $active_theme = loadActiveTheme($conn);
                                 Full form (regular 3-step registration)
                             </option>
                             <option value="workshop" <?php echo $registration_form_display === 'workshop' ? 'selected' : ''; ?>>
-                                Short form (Workshop / Awareness — Class 1–10 &amp; higher)
+                                Short form (school workshop, or the separate awareness candidate form)
                             </option>
                         </select>
                         <small class="text-muted" id="registration_form_help">
                             <?php if ($registration_form_display === 'workshop'): ?>
-                                Students see the short workshop form (name, class, school, photo, etc.). Same Apply link — they are redirected automatically.
+                                Workshop stays the school student form. Awareness and similar programmes open a separate candidate form (candidate name, designation, organisation).
                             <?php else: ?>
                                 Students use the full registration wizard.
                             <?php endif; ?>
@@ -939,8 +939,14 @@ $active_theme = loadActiveTheme($conn);
                             || sub_category_matches($selected_sub_category, 'Workshop')
                             || sub_category_matches($selected_sub_category, 'Awareness Program');
                         ?>
+                        <?php
+                        $physicalFormScript = workshopShortFormIsCandidate([
+                            'course_sub_category' => $selected_sub_category,
+                            'registration_form' => 'workshop',
+                        ]) ? 'download_awareness_form.php' : 'download_workshop_form.php';
+                        ?>
                         <div id="workshop_physical_form_download" style="margin-top: 12px; <?php echo $showPhysicalFormDownload ? '' : 'display: none;'; ?>">
-                            <a href="download_workshop_form.php?course_id=<?php echo (int) $course_id; ?>"
+                            <a href="<?php echo htmlspecialchars($physicalFormScript, ENT_QUOTES, 'UTF-8'); ?>?course_id=<?php echo (int) $course_id; ?>"
                                class="btn btn-outline-primary btn-sm"
                                target="_blank"
                                rel="noopener">

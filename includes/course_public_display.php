@@ -104,7 +104,9 @@ if (!function_exists('course_registration_apply_url')) {
             require_once __DIR__ . '/workshop_registration_helper.php';
         }
         if (workshopCourseUsesShortForm($course)) {
-            $path = 'student/register_workshop';
+            $path = workshopShortFormIsCandidate($course)
+                ? 'student/register_awareness'
+                : 'student/register_workshop';
         }
 
         return app_url($path) . '?token=' . rawurlencode($token);
@@ -135,9 +137,13 @@ if (!function_exists('registration_url_for_qr')) {
         }
 
         $base = rtrim(defined('APP_URL') ? APP_URL : '', '/');
-        $script = workshopCourseUsesShortForm($course)
-            ? 'student/register_workshop.php'
-            : 'student/register.php';
+        if (workshopCourseUsesShortForm($course)) {
+            $script = workshopShortFormIsCandidate($course)
+                ? 'student/register_awareness.php'
+                : 'student/register_workshop.php';
+        } else {
+            $script = 'student/register.php';
+        }
 
         return $base . '/' . $script . '?token=' . rawurlencode($token);
     }

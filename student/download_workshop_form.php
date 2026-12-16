@@ -30,7 +30,6 @@ if ($token !== '' || $legacy !== '') {
     }
 }
 
-$audience = (isset($course) && is_array($course) && workshopShortFormIsCandidate($course)) ? 'candidate' : 'school';
 outputWorkshopBlankRegistrationPdf(
     $courseName,
     $courseCode,
@@ -39,7 +38,6 @@ outputWorkshopBlankRegistrationPdf(
     $courseDescription,
     $startDate,
     $endDate,
-    $eligibility,
-    $audience
+    $eligibility
 );
 exit;
