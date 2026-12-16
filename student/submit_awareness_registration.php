@@ -25,6 +25,7 @@ $redirectBack = $registration_token !== ''
 $course_id = (int)($_POST['course_id'] ?? 0);
 $name = trim($_POST['name'] ?? '');
 $class_standard = trim($_POST['class_standard'] ?? '');
+$designation_other = trim($_POST['designation_other'] ?? '');
 $father_name = trim($_POST['father_name'] ?? '');
 $mother_name = trim($_POST['mother_name'] ?? '');
 $dob = trim($_POST['dob'] ?? '');
@@ -69,7 +70,17 @@ if ($name === '') {
     $missing[] = 'name';
 }
 if ($isCandidateForm) {
-    if (!in_array($class_standard, $allowedDesignations, true)) {
+    if ($class_standard === 'Other') {
+        if ($designation_other === '') {
+            $errors[] = 'Please type your designation.';
+            $missing[] = 'designation_other';
+        } elseif (strlen($designation_other) > 120) {
+            $errors[] = 'Designation must be 120 characters or fewer.';
+            $missing[] = 'designation_other';
+        } else {
+            $class_standard = $designation_other;
+        }
+    } elseif (!in_array($class_standard, $allowedDesignations, true)) {
         $errors[] = 'Please select a designation (faculty, industry, or similar).';
         $missing[] = 'class_standard';
     }

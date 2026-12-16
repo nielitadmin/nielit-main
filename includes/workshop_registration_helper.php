@@ -58,9 +58,9 @@ if (!function_exists('ensureWorkshopRegistrationSchema')) {
 
         $studentCol = $conn->query("SHOW COLUMNS FROM students LIKE 'class_standard'");
         if (!$studentCol || $studentCol->num_rows === 0) {
-            $conn->query("ALTER TABLE students ADD COLUMN class_standard VARCHAR(30) NULL DEFAULT NULL AFTER category");
+            $conn->query("ALTER TABLE students ADD COLUMN class_standard VARCHAR(120) NULL DEFAULT NULL AFTER category");
         } else {
-            $conn->query("ALTER TABLE students MODIFY COLUMN class_standard VARCHAR(30) NULL DEFAULT NULL");
+            $conn->query("ALTER TABLE students MODIFY COLUMN class_standard VARCHAR(120) NULL DEFAULT NULL");
         }
 
         $gradCol = $conn->query("SHOW COLUMNS FROM students LIKE 'graduation_certificate_doc'");

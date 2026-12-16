@@ -162,16 +162,21 @@ function workshopSectionHeader(string $icon, string $title, string $subtitle, st
                 </div>
                 <div class="col-md-4">
                     <?php if ($isCandidateForm): ?>
+                    <?php
+                    $postedDesignation = (string) ($formData['class_standard'] ?? '');
+                    $postedOtherDesignation = trim((string) ($formData['designation_other'] ?? ''));
+                    $designationIsOther = $postedDesignation === 'Other' || $postedOtherDesignation !== '';
+                    ?>
                     <label class="form-label">Designation <span class="required-mark">*</span></label>
-                    <select name="class_standard" class="form-select" required>
+                    <select name="class_standard" id="awareness_designation" class="form-select" required onchange="toggleOtherDesignation()">
                         <option value="">Select designation</option>
                         <?php foreach (workshopCandidateDesignationOptions() as $value => $label): ?>
-                        <option value="<?php echo htmlspecialchars($value); ?>" <?php echo ($formData['class_standard'] ?? '') === $value ? 'selected' : ''; ?>>
+                        <option value="<?php echo htmlspecialchars($value); ?>" <?php echo ($designationIsOther ? $value === 'Other' : $postedDesignation === $value) ? 'selected' : ''; ?>>
                             <?php echo htmlspecialchars($label); ?>
                         </option>
                         <?php endforeach; ?>
                     </select>
-                    <span class="field-hint">Faculty, industry, or similar role</span>
+                    <span class="field-hint">Choose Other to type a designation that is not in the list</span>
                     <?php else: ?>
                     <label class="form-label">Class / Level <span class="required-mark">*</span></label>
                     <select name="class_standard" class="form-select" required>
@@ -188,6 +193,12 @@ function workshopSectionHeader(string $icon, string $title, string $subtitle, st
                     </select>
                     <span class="field-hint">Any age allowed for workshops</span>
                     <?php endif; ?>
+                </div>
+                <div class="col-12" id="other_designation_wrap" style="<?php echo !empty($designationIsOther) ? '' : 'display:none;'; ?>">
+                    <label class="form-label" for="designation_other">Your designation <span class="required-mark">*</span></label>
+                    <input type="text" name="designation_other" id="designation_other" class="form-control" maxlength="120"
+                           placeholder="Type your designation"
+                           value="<?php echo workshopFieldValue($formData, 'designation_other'); ?>">
                 </div>
                 <div class="col-md-3">
                     <label class="form-label">Date of birth <span class="required-mark">*</span></label>
@@ -399,6 +410,21 @@ function workshopSectionHeader(string $icon, string $title, string $subtitle, st
 <?php renderStateCityPincodeScript($formData); ?>
 <script src="<?php echo APP_URL; ?>/assets/js/registration-skeleton.js?v=<?php echo is_file(__DIR__ . '/../assets/js/registration-skeleton.js') ? filemtime(__DIR__ . '/../assets/js/registration-skeleton.js') : time(); ?>"></script>
 <script>
+function toggleOtherDesignation() {
+    const select = document.getElementById('awareness_designation');
+    const wrap = document.getElementById('other_designation_wrap');
+    const input = document.getElementById('designation_other');
+    if (!select || !wrap || !input) {
+        return;
+    }
+    const show = select.value === 'Other';
+    wrap.style.display = show ? '' : 'none';
+    input.required = show;
+    if (!show) {
+        input.value = '';
+    }
+}
+
 function calculateWorkshopAge() {
     const dobInput = document.getElementById('workshop_dob');
     const ageInput = document.getElementById('workshop_age');
@@ -431,7 +457,10 @@ function calculateWorkshopAge() {
     }
     ageInput.value = age >= 0 ? age : '';
 }
-document.addEventListener('DOMContentLoaded', calculateWorkshopAge);
+document.addEventListener('DOMContentLoaded', function () {
+    calculateWorkshopAge();
+    toggleOtherDesignation();
+});
 
 function workshopFormatFileSize(bytes) {
     if (bytes >= 1024 * 1024) {
