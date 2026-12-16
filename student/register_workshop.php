@@ -130,6 +130,8 @@ function workshopSectionHeader(string $icon, string $title, string $subtitle, st
         </div>
     </header>
 
+    <?php include __DIR__ . '/../includes/course_flyer_card.php'; ?>
+
     <?php if (!empty($registrationErrors)): ?>
     <div class="alert workshop-error-alert" role="alert">
         <strong><i class="fas fa-exclamation-triangle me-1"></i> Please fix these issues:</strong>
