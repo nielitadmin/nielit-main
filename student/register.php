@@ -15,6 +15,7 @@ require_once __DIR__ . '/../includes/institute_branding.php';
 require_once __DIR__ . '/../includes/course_public_display.php';
 require_once __DIR__ . '/../includes/multi_course_helper.php';
 require_once __DIR__ . '/../includes/workshop_registration_helper.php';
+require_once __DIR__ . '/../includes/registration_form_builder.php';
 require_once __DIR__ . '/../includes/course_required_documents_helper.php';
 
 // Require registration_token parameter for secure registration links
@@ -36,6 +37,11 @@ if (!$course_details) {
 
 $registration_token = normalizeRegistrationToken((string) ($course_details['registration_token'] ?? $registration_token));
 ensureWorkshopRegistrationSchema($conn);
+
+if (registrationFormIsPublishedForCourse($conn, $course_details)) {
+    header('Location: ' . APP_URL . '/student/register_awareness.php?token=' . rawurlencode($registration_token));
+    exit();
+}
 
 if (workshopCourseUsesShortForm($course_details)) {
     $shortScript = workshopShortFormIsCandidate($course_details)

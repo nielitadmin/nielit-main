@@ -5,6 +5,7 @@ require_once __DIR__ . '/../includes/course_public_display.php';
 require_once __DIR__ . '/../includes/multi_course_helper.php';
 require_once __DIR__ . '/../includes/email_helper.php';
 require_once __DIR__ . '/../includes/workshop_registration_helper.php';
+require_once __DIR__ . '/../includes/registration_form_builder.php';
 require_once __DIR__ . '/../includes/state_city_registration.php';
 require_once __DIR__ . '/../includes/payment_gateway_helper.php';
 require_once __DIR__ . '/../includes/course_required_documents_helper.php';
@@ -55,8 +56,11 @@ if ($course_id > 0) {
     }
 }
 $isCandidateForm = true;
+$useDynamicForm = is_array($courseRow) && registrationFormIsPublishedForCourse($conn, $courseRow);
+$dynamicCustom = [];
+$dobCollected = true;
 $allowedDesignations = array_keys(workshopCandidateDesignationOptions());
-if (is_array($courseRow) && !workshopShortFormIsCandidate($courseRow)) {
+if (is_array($courseRow) && !$useDynamicForm && workshopCourseUsesShortForm($courseRow) && !workshopShortFormIsCandidate($courseRow)) {
     header('Location: ' . APP_URL . '/student/register_workshop.php?token=' . rawurlencode($registration_token));
     exit;
 }
@@ -65,11 +69,34 @@ if ($course_id <= 0 || !$courseRow) {
     $errors[] = 'Course information is missing.';
     $missing[] = 'course_id';
 }
-if ($name === '') {
+if ($useDynamicForm && $courseRow) {
+    $dynamicSub = registrationFormCourseSubCategory($courseRow);
+    $collected = registrationFormCollectPost(registrationFormFields($conn, $dynamicSub, true));
+    $errors = array_merge($errors, $collected['errors']);
+    $missing = array_merge($missing, $collected['missing']);
+    $posted = $collected['values'];
+    $dynamicCustom = $collected['custom'];
+    $dobCollected = !empty($collected['dob_collected']);
+    $name = $posted['name'];
+    $class_standard = $posted['class_standard'];
+    $father_name = $posted['father_name'];
+    $mother_name = $posted['mother_name'];
+    $dob = $posted['dob'];
+    $gender = $posted['gender'];
+    $mobile = workshopNormalizeMobile($posted['mobile']);
+    $email = $posted['email'];
+    $school_name = $posted['school_name'];
+    $address = $posted['address'];
+    $state = $posted['state'];
+    $city = $posted['city'];
+    $pincode = $posted['pincode'];
+    $category = $posted['category'];
+    $aadhar = $posted['aadhar'];
+} elseif ($name === '') {
     $errors[] = $isCandidateForm ? 'Candidate name is required.' : 'Student name is required.';
     $missing[] = 'name';
 }
-if ($isCandidateForm) {
+if (!$useDynamicForm && $isCandidateForm) {
     if ($class_standard === 'Other') {
         if ($designation_other === '') {
             $errors[] = 'Please type your designation.';
@@ -84,50 +111,50 @@ if ($isCandidateForm) {
         $errors[] = 'Please select a designation (faculty, industry, or similar).';
         $missing[] = 'class_standard';
     }
-} elseif (!in_array($class_standard, workshopGetAllowedClassStandards(), true)) {
+} elseif (!$useDynamicForm && !in_array($class_standard, workshopGetAllowedClassStandards(), true)) {
     $errors[] = 'Please select a valid class or education level.';
     $missing[] = 'class_standard';
 }
-if (!$isCandidateForm && $father_name === '' && $mother_name === '') {
+if (!$useDynamicForm && !$isCandidateForm && $father_name === '' && $mother_name === '') {
     $errors[] = 'Enter at least father or mother / guardian name.';
     $missing[] = 'father_name';
 }
-if ($dob === '') {
+if (!$useDynamicForm && $dob === '') {
     $errors[] = 'Date of birth is required.';
     $missing[] = 'dob';
-} elseif (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $dob) || $dob > date('Y-m-d')) {
+} elseif (!$useDynamicForm && (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $dob) || $dob > date('Y-m-d'))) {
     $errors[] = 'Date of birth cannot be a future date.';
     $missing[] = 'dob';
 }
-if (!in_array($gender, ['Male', 'Female', 'Other'], true)) {
+if (!$useDynamicForm && !in_array($gender, ['Male', 'Female', 'Other'], true)) {
     $errors[] = 'Gender is required.';
     $missing[] = 'gender';
 }
-if (strlen($mobile) !== 10) {
+if (!$useDynamicForm && strlen($mobile) !== 10) {
     $errors[] = 'Valid 10-digit mobile number is required.';
     $missing[] = 'mobile';
 }
-if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+if (!$useDynamicForm && ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL))) {
     $errors[] = 'Valid email is required for registration confirmation.';
     $missing[] = 'email';
 }
-if ($school_name === '') {
+if (!$useDynamicForm && $school_name === '') {
     $errors[] = $isCandidateForm ? 'Organisation or institute name is required.' : 'School name is required.';
     $missing[] = 'school_name';
 }
-if ($address === '') {
+if (!$useDynamicForm && $address === '') {
     $errors[] = 'Address is required.';
     $missing[] = 'address';
 }
-if ($state === '') {
+if (!$useDynamicForm && $state === '') {
     $errors[] = 'State is required.';
     $missing[] = 'state';
 }
-if ($city === '' || $city === 'manual_input') {
+if (!$useDynamicForm && ($city === '' || $city === 'manual_input')) {
     $errors[] = 'City / District is required.';
     $missing[] = 'city';
 }
-if ($pincode === '' || !preg_match('/^\d{6}$/', $pincode)) {
+if (!$useDynamicForm && ($pincode === '' || !preg_match('/^\d{6}$/', $pincode))) {
     $errors[] = 'Valid 6-digit pincode is required.';
     $missing[] = 'pincode';
 }
@@ -137,21 +164,21 @@ if ($category !== '' && !in_array($category, ['General', 'OBC', 'SC', 'ST', 'EWS
 if ($category === '') {
     $category = 'General';
 }
-if ($aadhar === '') {
+if (!$useDynamicForm && $aadhar === '') {
     $errors[] = $isCandidateForm ? 'Candidate Aadhaar number is required.' : '12-digit Aadhar number is required.';
     $missing[] = 'aadhar';
-} elseif (strlen($aadhar) !== 12 || !ctype_digit($aadhar)) {
+} elseif (!$useDynamicForm && (strlen($aadhar) !== 12 || !ctype_digit($aadhar))) {
     $errors[] = 'Aadhar number must be exactly 12 digits.';
     $missing[] = 'aadhar';
 }
 
-$age = $dob !== '' ? (int)(new DateTime($dob))->diff(new DateTime())->y : 0;
+$age = ($dobCollected && $dob !== '' && $dob !== '1900-01-01') ? (int)(new DateTime($dob))->diff(new DateTime())->y : 0;
 
 if (!empty($errors)) {
     workshopRedirectWithErrors($redirectBack, $errors, $missing);
 }
 
-if (!$courseRow || !workshopCourseUsesShortForm($courseRow)) {
+if (!$courseRow || (!$useDynamicForm && !workshopCourseUsesShortForm($courseRow))) {
     workshopRedirectWithErrors($redirectBack, ['This course does not use the awareness registration form.'], []);
 }
 if (!workshopRegistrationIsOpen($courseRow)) {
@@ -242,6 +269,8 @@ $education_data = json_encode([
     'designation' => $isCandidateForm ? $class_standard : '',
     'organisation' => $isCandidateForm ? $school_name : '',
     'school_name' => $school_name,
+    'custom_fields' => $dynamicCustom,
+    'dob_collected' => $dobCollected,
 ]);
 
 $hasSchemeCol = hasSchemeEnrollmentColumns($conn);

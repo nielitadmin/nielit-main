@@ -11,6 +11,7 @@ require_once __DIR__ . '/../includes/sidebar_theme_helper.php';
 require_once __DIR__ . '/../includes/admin_assets.php';
 require_once __DIR__ . '/../includes/theme_loader.php';
 require_once __DIR__ . '/../includes/course_category_options.php';
+require_once __DIR__ . '/../includes/registration_form_builder.php';
 
 ensure_course_sub_category_catalog($conn);
 $active_theme = loadActiveTheme($conn);
@@ -37,6 +38,7 @@ function subCategoryRenameInUse(mysqli $conn, string $oldName, string $newName):
             $upd->close();
         }
     }
+    registrationFormRenameSubCategory($conn, $oldName, $newName);
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -249,6 +251,7 @@ $rows = course_sub_category_rows(false, $conn);
                             <?php endif; ?>
                         </div>
                         <div class="col-md-4 text-md-end">
+                            <a class="btn btn-outline-primary" href="manage_registration_forms.php?sub=<?php echo rawurlencode($row['name']); ?>">Edit form</a>
                             <button type="submit" class="btn btn-primary">Save</button>
                         </div>
                     </form>

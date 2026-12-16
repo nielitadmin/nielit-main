@@ -9,6 +9,7 @@ require_once __DIR__ . '/../includes/institute_branding.php';
 require_once __DIR__ . '/../includes/course_public_display.php';
 require_once __DIR__ . '/../includes/course_category_options.php';
 require_once __DIR__ . '/../includes/workshop_registration_helper.php';
+require_once __DIR__ . '/../includes/registration_form_builder.php';
 require_once __DIR__ . '/../includes/state_city_registration.php';
 require_once __DIR__ . '/../includes/course_required_documents_helper.php';
 require_once __DIR__ . '/../includes/student_document_upload_helper.php';
@@ -32,11 +33,19 @@ if (!$course_details) {
 
 $registration_token = normalizeRegistrationToken((string) ($course_details['registration_token'] ?? $registration_token));
 
-if (!workshopCourseUsesShortForm($course_details)) {
+$useDynamicForm = registrationFormIsPublishedForCourse($conn, $course_details);
+$dynamicLayout = null;
+$dynamicFields = [];
+if ($useDynamicForm) {
+    $dynamicSubCategory = registrationFormCourseSubCategory($course_details);
+    $dynamicLayout = registrationFormLayout($conn, $dynamicSubCategory);
+    $dynamicFields = registrationFormFields($conn, $dynamicSubCategory, true);
+}
+if (!$useDynamicForm && !workshopCourseUsesShortForm($course_details)) {
     header('Location: ' . APP_URL . '/student/register.php?token=' . rawurlencode($registration_token));
     exit();
 }
-if (!workshopShortFormIsCandidate($course_details)) {
+if (!$useDynamicForm && !workshopShortFormIsCandidate($course_details)) {
     header('Location: ' . APP_URL . '/student/register_workshop.php?token=' . rawurlencode($registration_token));
     exit();
 }
@@ -60,7 +69,9 @@ function workshopFieldValue(array $formData, string $key, string $default = ''):
 
 $programLabel = 'Awareness and Professional Program';
 $isCandidateForm = true;
-$shortFormTitle = 'Awareness and Professional Program';
+$shortFormTitle = $useDynamicForm && trim((string) ($dynamicLayout['form_title'] ?? '')) !== ''
+    ? trim((string) $dynamicLayout['form_title'])
+    : 'Awareness and Professional Program';
 $registration_page_title = $shortFormTitle . ' — Short Form';
 $requiredDocKeys = getCourseRequiredDocumentKeys($conn, $course_details);
 $docCatalog = studentDocumentSlotCatalog();
@@ -101,9 +112,13 @@ function workshopSectionHeader(string $icon, string $title, string $subtitle, st
                 <i class="fas fa-bolt"></i> <?php echo $isCandidateForm ? 'Awareness · Faculty &amp; industry' : 'School workshop · Quick registration'; ?>
             </div>
             <h1><?php echo htmlspecialchars($shortFormTitle); ?> — Short Form</h1>
-            <p class="workshop-hero-lead"><?php echo $isCandidateForm
-                ? 'One-page registration for faculty, industry professionals, and similar candidates. This is not a school-student form.'
-                : 'One-page registration for school students (Class 1–10) and higher levels.'; ?></p>
+            <p class="workshop-hero-lead"><?php
+                if ($useDynamicForm && trim((string) ($dynamicLayout['intro_text'] ?? '')) !== '') {
+                    echo htmlspecialchars((string) $dynamicLayout['intro_text']);
+                } else {
+                    echo 'One-page registration for faculty, industry professionals, and similar candidates. This is not a school-student form.';
+                }
+            ?></p>
             <div class="workshop-course-chip">
                 <i class="fas fa-chalkboard-teacher"></i>
                 <span><?php echo htmlspecialchars($course_details['course_name']); ?></span>
@@ -149,6 +164,24 @@ function workshopSectionHeader(string $icon, string $title, string $subtitle, st
         <input type="hidden" name="registration_token" value="<?php echo htmlspecialchars($registration_token); ?>">
         <input type="hidden" name="training_center" value="<?php echo htmlspecialchars($course_details['training_center'] ?? 'NIELIT BHUBANESWAR'); ?>">
 
+        <?php if ($useDynamicForm): ?>
+            <?php registrationFormRenderFields($dynamicFields, $formData); ?>
+            <?php if (courseDocumentIsRequired($requiredDocKeys, 'aadhar_card')): ?>
+            <section class="form-section">
+                <?php workshopSectionHeader('fa-id-card', 'Aadhaar card', 'Upload a clear photo or scan', 'icon-gold'); ?>
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <label class="form-label">Upload Aadhar card <span class="required-mark">*</span></label>
+                        <div class="file-upload-zone" id="zone_aadhar_card">
+                            <input type="file" name="aadhar_card" id="workshop_aadhar_card" class="form-control workshop-file-input"
+                                   accept="image/jpeg,image/png,image/jpg,application/pdf" required
+                                   data-max-image-mb="5" data-max-pdf-mb="5">
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <?php endif; ?>
+        <?php else: ?>
         <section class="form-section">
             <?php workshopSectionHeader(
                 $isCandidateForm ? 'fa-user-tie' : 'fa-user-graduate',
@@ -309,6 +342,7 @@ function workshopSectionHeader(string $icon, string $title, string $subtitle, st
                 <?php renderStateCityPincodeFields($formData); ?>
             </div>
         </section>
+        <?php endif; ?>
 
         <?php
         // Render all required documents selected by admin for this course (excluding aadhar_card which is in Aadhar Details above)

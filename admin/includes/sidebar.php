@@ -200,6 +200,11 @@ $sidebarStyleClass = sidebarThemeBodyClass($sidebarStyleKey);
             </a>
         </div>
         <div class="nav-item">
+            <a href="<?php echo app_url('admin/manage_registration_forms'); ?>" class="nav-link <?php echo ($current_page === 'manage_registration_forms.php') ? 'active' : ''; ?>">
+                <i class="fas fa-wpforms"></i> Registration Forms
+            </a>
+        </div>
+        <div class="nav-item">
             <a href="<?php echo app_url('admin/nsqf_exam_results'); ?>" class="nav-link <?php echo ($current_page === 'nsqf_exam_results.php') ? 'active' : ''; ?>">
                 <i class="fas fa-award"></i> Results &amp; Certification
             </a>
@@ -240,6 +245,11 @@ $sidebarStyleClass = sidebarThemeBodyClass($sidebarStyleKey);
         <div class="nav-item">
             <a href="<?php echo app_url('admin/manage_sub_categories'); ?>" class="nav-link <?php echo ($current_page === 'manage_sub_categories.php') ? 'active' : ''; ?>">
                 <i class="fas fa-tags"></i> Sub-Categories
+            </a>
+        </div>
+        <div class="nav-item">
+            <a href="<?php echo app_url('admin/manage_registration_forms'); ?>" class="nav-link <?php echo ($current_page === 'manage_registration_forms.php') ? 'active' : ''; ?>">
+                <i class="fas fa-wpforms"></i> Registration Forms
             </a>
         </div>
         <!-- Schemes/Projects - Master Admin Only -->
