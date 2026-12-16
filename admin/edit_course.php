@@ -1836,16 +1836,18 @@ function updateRegistrationFormForSubcategory(forceWorkshopDefault) {
         return;
     }
 
-    const shortFormSubcategories = ['Workshop', 'Awareness Program'];
-    const usesShortForm = nsqfTypeSelect && shortFormSubcategories.includes(nsqfTypeSelect.value);
+    const opt = nsqfTypeSelect ? nsqfTypeSelect.options[nsqfTypeSelect.selectedIndex] : null;
+    const catalogForm = opt && opt.getAttribute('data-form') === 'workshop' ? 'workshop' : 'full';
+    const catalogNote = opt ? (opt.getAttribute('data-note') || '') : '';
+    const usesShortForm = catalogForm === 'workshop';
 
+    regFormGroup.style.display = 'block';
     if (usesShortForm) {
-        regFormGroup.style.display = 'block';
         if (forceWorkshopDefault) {
             regFormSelect.value = 'workshop';
         }
         if (regFormHelp) {
-            regFormHelp.textContent = 'Students see the short form (Class 1–10 or higher, Aadhar upload, photo). Same Apply link — redirected automatically.';
+            regFormHelp.textContent = (catalogNote ? catalogNote + ' ' : '') + 'Students see the short form. Same Apply link — redirected automatically.';
         }
         if (eligibilityField && !eligibilityField.value.trim()) {
             eligibilityField.placeholder = 'e.g., Class 1–10 students, or 11th/12th/Diploma/Graduation';
@@ -1855,14 +1857,15 @@ function updateRegistrationFormForSubcategory(forceWorkshopDefault) {
             physDl.style.display = 'block';
         }
     } else {
-        regFormGroup.style.display = 'none';
         const physDl = document.getElementById('workshop_physical_form_download');
         if (physDl) {
             physDl.style.display = 'none';
         }
-        regFormSelect.value = 'full';
+        if (forceWorkshopDefault) {
+            regFormSelect.value = 'full';
+        }
         if (regFormHelp) {
-            regFormHelp.textContent = 'Students use the full registration wizard.';
+            regFormHelp.textContent = (catalogNote ? catalogNote + ' ' : '') + 'Students use the long registration form.';
         }
     }
 }

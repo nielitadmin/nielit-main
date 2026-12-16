@@ -363,6 +363,16 @@ if (isset($_POST['add_course'])) {
 
     if ($stmt->execute()) {
         $course_id = $conn->insert_id;
+        $registrationFormForCourse = registration_form_for_sub_category($nsqf_type);
+        $regCol = @$conn->query("SHOW COLUMNS FROM courses LIKE 'registration_form'");
+        if ($regCol && $regCol->num_rows > 0) {
+            $regUpd = $conn->prepare('UPDATE courses SET registration_form = ? WHERE id = ?');
+            if ($regUpd) {
+                $regUpd->bind_param('si', $registrationFormForCourse, $course_id);
+                $regUpd->execute();
+                $regUpd->close();
+            }
+        }
         payment_save_course_online_flag(
             $conn,
             (int) $course_id,
@@ -2587,9 +2597,12 @@ $dashboard_payload = [
                         <a href="manage_nsqf_templates.php" class="btn btn-primary">
                             <i class="fas fa-plus"></i> Manage NSQF Course
                         </a>
+                        <a href="manage_sub_categories.php" class="btn btn-outline-primary">
+                            <i class="fas fa-tags"></i> Edit sub-categories
+                        </a>
                         <div class="alert alert-info" style="margin: 0; flex: 1;">
                             <i class="fas fa-info-circle"></i> 
-                            <strong>Note:</strong> As an NSQF Course Manager, you can create and manage NSQF course entries. Course Coordinators will use these to create actual courses.
+                            <strong>Note:</strong> Create NSQF course templates here. Use <strong>Edit sub-categories</strong> to rename a sub-category, choose the long or soft (short) registration form, and write the note coordinators see on Add Course.
                         </div>
                     </div>
                 </div>
@@ -2637,6 +2650,10 @@ $dashboard_payload = [
                             <select class="form-select" name="nsqf_type" id="add_nsqf_type_dash" required>
                                 <?php echo render_course_sub_category_options(); ?>
                             </select>
+                            <div class="form-help" id="add_subcat_note_dash" style="margin-top:6px;">
+                                <i class="fas fa-info-circle"></i>
+                                Choose a sub-category. The note shows whether students get the <strong>long</strong> registration form or the <strong>soft (short)</strong> form. NSQF Course Managers can change this list under Sub-Categories.
+                            </div>
                         </div>
                     </div>
 
@@ -3121,7 +3138,9 @@ document.addEventListener('DOMContentLoaded', function() {
         // Add change event for template integration based on sub-category
         nsqfTypeSelect.addEventListener('change', function() {
             handleNsqfTypeChangeDash(this.value);
+            updateDashboardSubcategoryNote();
         });
+        updateDashboardSubcategoryNote();
     }
 
     const categorySelectDash = document.getElementById('add_category_dash');
@@ -3129,6 +3148,20 @@ document.addEventListener('DOMContentLoaded', function() {
         categorySelectDash.addEventListener('change', handleDashboardCategoryChange);
     }
 });
+
+function updateDashboardSubcategoryNote() {
+    const select = document.getElementById('add_nsqf_type_dash');
+    const note = document.getElementById('add_subcat_note_dash');
+    if (!select || !note) return;
+    const opt = select.options[select.selectedIndex];
+    if (!opt || !opt.value) {
+        note.innerHTML = '<i class="fas fa-info-circle"></i> Choose a sub-category. The note shows whether students get the <strong>long</strong> registration form or the <strong>soft (short)</strong> form.';
+        return;
+    }
+    const form = opt.getAttribute('data-form') === 'workshop' ? 'Soft (short) registration form' : 'Long registration form';
+    const extra = opt.getAttribute('data-note') || '';
+    note.innerHTML = '<i class="fas fa-info-circle"></i> <strong>' + form + '.</strong> ' + extra;
+}
 
 function handleDashboardCategoryChange() {
     const nsqfTypeSelect = document.getElementById('add_nsqf_type_dash');

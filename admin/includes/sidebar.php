@@ -195,6 +195,11 @@ $sidebarStyleClass = sidebarThemeBodyClass($sidebarStyleKey);
             </a>
         </div>
         <div class="nav-item">
+            <a href="<?php echo app_url('admin/manage_sub_categories'); ?>" class="nav-link <?php echo ($current_page === 'manage_sub_categories.php') ? 'active' : ''; ?>">
+                <i class="fas fa-tags"></i> Sub-Categories
+            </a>
+        </div>
+        <div class="nav-item">
             <a href="<?php echo app_url('admin/nsqf_exam_results'); ?>" class="nav-link <?php echo ($current_page === 'nsqf_exam_results.php') ? 'active' : ''; ?>">
                 <i class="fas fa-award"></i> Results &amp; Certification
             </a>
@@ -232,6 +237,11 @@ $sidebarStyleClass = sidebarThemeBodyClass($sidebarStyleKey);
         <?php endif; ?>
         
         <?php if ($is_master_admin): ?>
+        <div class="nav-item">
+            <a href="<?php echo app_url('admin/manage_sub_categories'); ?>" class="nav-link <?php echo ($current_page === 'manage_sub_categories.php') ? 'active' : ''; ?>">
+                <i class="fas fa-tags"></i> Sub-Categories
+            </a>
+        </div>
         <!-- Schemes/Projects - Master Admin Only -->
         <div class="nav-item">
             <a href="<?php echo app_url('schemes_module/admin/manage_schemes'); ?>" class="nav-link <?php echo in_array($current_page, ['manage_schemes.php', 'edit_scheme.php', 'scheme_students.php'], true) ? 'active' : ''; ?>">
