@@ -93,7 +93,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $stmt->bind_param('ssiiiisi', $name, $form, $isNsqf, $isSpecial, $useTemplates, $sort, $note, $id);
                 if ($stmt->execute()) {
                     subCategoryRenameInUse($conn, $oldName, $name);
-                    $success = 'Sub-category saved. New courses will use this registration form.';
+                    $sync = $conn->prepare('UPDATE courses SET registration_form = ? WHERE course_sub_category = ?');
+                    if ($sync) {
+                        $sync->bind_param('ss', $form, $name);
+                        $sync->execute();
+                        $sync->close();
+                    }
+                    $success = 'Sub-category saved. Courses in this sub-category now use the registration form you selected.';
                 } else {
                     $error = 'Could not save. The name may already be used by another sub-category.';
                 }

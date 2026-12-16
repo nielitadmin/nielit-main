@@ -134,6 +134,16 @@ if (!function_exists('get_course_main_categories')) {
             $noteUpd->execute();
             $noteUpd->close();
         }
+        $regCol = @$conn->query("SHOW COLUMNS FROM courses LIKE 'registration_form'");
+        $subCol = @$conn->query("SHOW COLUMNS FROM courses LIKE 'course_sub_category'");
+        if ($regCol && $regCol->num_rows > 0 && $subCol && $subCol->num_rows > 0) {
+            @$conn->query(
+                "UPDATE courses c
+                 INNER JOIN course_sub_category_settings s ON s.name = c.course_sub_category
+                 SET c.registration_form = s.registration_form
+                 WHERE c.registration_form <> s.registration_form"
+            );
+        }
         if ($count > 0) {
             return;
         }

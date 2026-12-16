@@ -13,6 +13,7 @@ if (!function_exists('workshopIsWorkshopOrAwarenessCourse')) {
     {
         $needles = ['Workshop', 'Awareness Program'];
         $fields = [
+            (string) ($course['course_sub_category'] ?? ''),
             (string) ($course['category'] ?? ''),
             (string) ($course['course_type'] ?? ''),
             (string) ($course['nsqf_type'] ?? ''),
@@ -73,6 +74,11 @@ if (!function_exists('ensureWorkshopRegistrationSchema')) {
 if (!function_exists('workshopCourseUsesShortForm')) {
     function workshopCourseUsesShortForm(array $course): bool
     {
+        $subCategory = trim((string) ($course['course_sub_category'] ?? ''));
+        if ($subCategory !== '' && function_exists('registration_form_for_sub_category')
+            && registration_form_for_sub_category($subCategory) === 'workshop') {
+            return true;
+        }
         $form = strtolower(trim((string) ($course['registration_form'] ?? 'full')));
         if ($form === 'workshop') {
             return true;
@@ -90,6 +96,13 @@ if (!function_exists('workshopShortFormIsCandidate')) {
     {
         if (!workshopCourseUsesShortForm($course)) {
             return false;
+        }
+        $subCategory = trim((string) ($course['course_sub_category'] ?? ''));
+        if ($subCategory !== '' && function_exists('sub_category_matches') && sub_category_matches($subCategory, 'Workshop')) {
+            return false;
+        }
+        if ($subCategory !== '') {
+            return true;
         }
         foreach (['course_sub_category', 'nsqf_type', 'category', 'course_type'] as $field) {
             $value = trim((string) ($course[$field] ?? ''));
