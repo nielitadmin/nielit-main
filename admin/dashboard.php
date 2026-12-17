@@ -22,6 +22,9 @@ ensureCourseRequiredDocumentsColumn($conn);
 if (function_exists('repairStudentCourseTextFromCourseId')) {
     repairStudentCourseTextFromCourseId($conn);
 }
+if (function_exists('restoreStudentsMovedBetweenSameNameCourses')) {
+    restoreStudentsMovedBetweenSameNameCourses($conn);
+}
 if (function_exists('repairStudentsCourseIdFromCourseName')) {
     repairStudentsCourseIdFromCourseName($conn);
 }
@@ -142,7 +145,7 @@ if (!in_array($courses_tab, $valid_tabs)) $courses_tab = 'all';
 
 // Build query with filter and student count
 $sql = 'SELECT courses.*, '
-    . sqlSubqueryDistinctStudentsPerCourse('courses.id', 'courses.course_name')
+    . sqlSubqueryDistinctStudentsPerCourse('courses.id', 'courses.course_name', 'courses.training_center')
     . ' AS student_count FROM courses WHERE 1=1';
 
 // Add course coordinator filtering
@@ -589,7 +592,7 @@ if ($batch_performance_query) {
 }
 
 $recent_courses_rows = [];
-$recentStudentCountSql = sqlSubqueryDistinctStudentsPerCourse('c.id', 'c.course_name');
+$recentStudentCountSql = sqlSubqueryDistinctStudentsPerCourse('c.id', 'c.course_name', 'c.training_center');
 $recent_courses_query = $conn->query(
     'SELECT c.id, c.course_name, c.category, c.duration, c.start_date, c.course_code, c.course_abbreviation, '
     . $recentStudentCountSql . ' AS student_count FROM courses c ORDER BY c.created_at DESC LIMIT 5'

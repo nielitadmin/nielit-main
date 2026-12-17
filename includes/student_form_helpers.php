@@ -184,23 +184,25 @@ if (!function_exists('fetchStudentEnrollmentByRecordId')) {
         if (!$col || $col->num_rows === 0) {
             return 0;
         }
-        // Never reassign a row to another course when course_id still points at a different valid course
-        // (Edit Student used to copy the FDAP course name onto every enrollment).
+        // Fill a missing course_id only. Never move a student between two courses that share a name
+        // (the same programme at Raipur and Bhubaneswar). That join used to pick a different id on
+        // every dashboard load, so the headcount jumped between the full list and a handful.
+        $uniqueName = "(SELECT COUNT(*) FROM courses c_one WHERE " . sqlTrimEqualsCollated('c_one.course_name', 's.course') . ") = 1";
+        $uniqueCentre = "(
+                    TRIM(IFNULL(s.training_center, '')) != ''
+                    AND " . sqlTrimEqualsCollated('s.training_center', 'c.training_center') . "
+                    AND (SELECT COUNT(*) FROM courses c_centre
+                         WHERE " . sqlTrimEqualsCollated('c_centre.course_name', 's.course') . "
+                           AND " . sqlTrimEqualsCollated('c_centre.training_center', 's.training_center') . ") = 1
+                )";
         $sql = "UPDATE students s
                 INNER JOIN courses c ON " . sqlTrimEqualsCollated('s.course', 'c.course_name') . "
                 SET s.course_id = c.id
-                WHERE (s.course_id IS NULL OR s.course_id = 0 OR s.course_id != c.id)
+                WHERE (s.course_id IS NULL OR s.course_id = 0
+                       OR NOT EXISTS (SELECT 1 FROM courses c_chk WHERE c_chk.id = s.course_id))
                   AND TRIM(IFNULL(s.course, '')) != ''
                   AND LOWER(IFNULL(s.status, '')) NOT IN ('inactive', 'rejected')
-                  AND (
-                    s.course_id IS NULL OR s.course_id = 0
-                    OR NOT EXISTS (SELECT 1 FROM courses c_chk WHERE c_chk.id = s.course_id)
-                    OR EXISTS (
-                        SELECT 1 FROM courses c_old
-                        WHERE c_old.id = s.course_id
-                          AND " . sqlTrimEqualsCollated('c_old.course_name', 's.course') . "
-                    )
-                  )";
+                  AND ({$uniqueName} OR {$uniqueCentre})";
         if ($studentIdStr !== null && $studentIdStr !== '') {
             $sql .= ' AND s.student_id = ?';
             $stmt = $conn->prepare($sql);
@@ -213,6 +215,31 @@ if (!function_exists('fetchStudentEnrollmentByRecordId')) {
             $stmt->close();
             return (int) $n;
         }
+        $ok = $conn->query($sql);
+        return $ok ? (int) $conn->affected_rows : 0;
+    }
+
+    /**
+     * Put a student back on the course at their own centre when a same-name course at another centre took the id.
+     */
+    function restoreStudentsMovedBetweenSameNameCourses(mysqli $conn): int
+    {
+        $col = @$conn->query("SHOW COLUMNS FROM students LIKE 'training_center'");
+        if (!$col || $col->num_rows === 0) {
+            return 0;
+        }
+        $sql = "UPDATE students s
+                INNER JOIN courses c_cur ON c_cur.id = s.course_id
+                INNER JOIN courses c_home
+                    ON " . sqlTrimEqualsCollated('c_home.course_name', 'c_cur.course_name') . "
+                   AND " . sqlTrimEqualsCollated('c_home.training_center', 's.training_center') . "
+                SET s.course_id = c_home.id
+                WHERE c_home.id <> s.course_id
+                  AND TRIM(IFNULL(s.training_center, '')) != ''
+                  AND LOWER(IFNULL(s.status, '')) NOT IN ('inactive', 'rejected')
+                  AND (SELECT COUNT(*) FROM courses c_one
+                       WHERE " . sqlTrimEqualsCollated('c_one.course_name', 'c_cur.course_name') . "
+                         AND " . sqlTrimEqualsCollated('c_one.training_center', 's.training_center') . ") = 1";
         $ok = $conn->query($sql);
         return $ok ? (int) $conn->affected_rows : 0;
     }
@@ -285,19 +312,28 @@ if (!function_exists('fetchStudentEnrollmentByRecordId')) {
      * @param string $courseIdSql e.g. courses.id or c.id
      * @param string $courseNameSql e.g. courses.course_name or c.course_name
      */
-    function sqlSubqueryDistinctStudentsPerCourse(string $courseIdSql, string $courseNameSql): string
+    function sqlSubqueryDistinctStudentsPerCourse(string $courseIdSql, string $courseNameSql, string $courseCenterSql = "''"): string
     {
         $pending = function_exists('studentPendingCourseRemovalExcludeSql')
             ? ' AND ' . studentPendingCourseRemovalExcludeSql('s')
             : '';
-        return "(SELECT COUNT(DISTINCT s.student_id) FROM students s
-                WHERE LOWER(IFNULL(s.status, '')) NOT IN ('inactive', 'rejected'){$pending}
-                  AND (s.course_id = {$courseIdSql}
-                       OR (
+        $nameOnly = "(
                            (s.course_id IS NULL OR s.course_id = 0)
                            AND TRIM(IFNULL(s.course, '')) != ''
                            AND " . sqlTrimEqualsCollated('s.course', $courseNameSql) . "
-                       )
+                           AND (
+                               (SELECT COUNT(*) FROM courses c_name_once
+                                WHERE " . sqlTrimEqualsCollated('c_name_once.course_name', $courseNameSql) . ") = 1
+                               OR (
+                                   TRIM(IFNULL(s.training_center, '')) != ''
+                                   AND " . sqlTrimEqualsCollated('s.training_center', $courseCenterSql) . "
+                               )
+                           )
+                       )";
+        return "(SELECT COUNT(DISTINCT s.student_id) FROM students s
+                WHERE LOWER(IFNULL(s.status, '')) NOT IN ('inactive', 'rejected'){$pending}
+                  AND (s.course_id = {$courseIdSql}
+                       OR {$nameOnly}
                        OR " . studentCourseEnrollmentOrBatchExistsSql('s', $courseIdSql) . "
                        ))";
     }
