@@ -1077,30 +1077,47 @@ if (!function_exists('isMultiCourseSystemInstalled')) {
             }
         }
 
-        $recordIds = [];
-        $recordStmt = $conn->prepare('SELECT id FROM students WHERE student_id = ? AND course_id = ?');
+        $matchSql = function_exists('studentCourseMatchSql')
+            ? studentCourseMatchSql('s', $courseId)
+            : 's.course_id = ' . $courseId;
+        $recordStmt = $conn->prepare("SELECT s.id, s.course_id FROM students s WHERE s.student_id = ? AND {$matchSql}");
         if (!$recordStmt) {
             return ['success' => false, 'message' => $conn->error];
         }
-        $recordStmt->bind_param('si', $studentIdStr, $courseId);
+        $recordStmt->bind_param('s', $studentIdStr);
         $recordStmt->execute();
         $res = $recordStmt->get_result();
+        $deleteIds = [];
+        $detachIds = [];
         while ($row = $res->fetch_assoc()) {
-            $recordIds[] = (int)$row['id'];
+            $recordId = (int) ($row['id'] ?? 0);
+            $rowCourseId = (int) ($row['course_id'] ?? 0);
+            if ($recordId <= 0) {
+                continue;
+            }
+            if ($rowCourseId === $courseId || $rowCourseId <= 0) {
+                $deleteIds[] = $recordId;
+            } else {
+                $detachIds[] = $recordId;
+            }
         }
         $recordStmt->close();
 
-        if (empty($recordIds)) {
+        if ($deleteIds === [] && $detachIds === []) {
             return ['success' => false, 'message' => 'No enrollment found for ' . $courseName . '.'];
         }
 
         if (!ensureStudentCourseRemovalArchive($conn)) {
             return ['success' => false, 'message' => 'Could not prepare the recovery archive. The course enrollment was not removed.'];
         }
-        if (!archiveStudentCourseRecords($conn, $studentIdStr, $courseId, $courseName, $recordIds)) {
+        if ($deleteIds !== [] && !archiveStudentCourseRecords($conn, $studentIdStr, $courseId, $courseName, $deleteIds, 'delete')) {
+            return ['success' => false, 'message' => 'Could not save a recovery copy. The course enrollment was not removed.'];
+        }
+        if ($detachIds !== [] && !archiveStudentCourseRecords($conn, $studentIdStr, $courseId, $courseName, $detachIds, 'detach')) {
             return ['success' => false, 'message' => 'Could not save a recovery copy. The course enrollment was not removed.'];
         }
 
+        $recordIds = $deleteIds;
         foreach ($recordIds as $recordId) {
             clearEnrollmentRecordBatchLinks($conn, $recordId);
 
@@ -1124,6 +1141,42 @@ if (!function_exists('isMultiCourseSystemInstalled')) {
                 return ['success' => false, 'message' => $err ?: 'Could not remove course enrollment.'];
             }
             $del->close();
+        }
+
+        foreach ($detachIds as $recordId) {
+            if (isMultiCourseSystemInstalled($conn)) {
+                $enr = $conn->prepare('DELETE FROM student_enrollments WHERE student_record_id = ? AND course_id = ?');
+                if ($enr) {
+                    $enr->bind_param('ii', $recordId, $courseId);
+                    $enr->execute();
+                    $enr->close();
+                }
+            }
+            $recordIdStr = (string) $recordId;
+            $bs = $conn->prepare(
+                'DELETE bs FROM batch_students bs
+                 INNER JOIN batches b ON b.id = bs.batch_id
+                 WHERE b.course_id = ?
+                   AND (bs.student_record_id = ?
+                        OR LOWER(TRIM(CAST(bs.student_id AS CHAR))) = LOWER(?)
+                        OR LOWER(TRIM(CAST(bs.student_id AS CHAR))) = LOWER(?))'
+            );
+            if ($bs) {
+                $bs->bind_param('iiss', $courseId, $recordId, $recordIdStr, $studentIdStr);
+                $bs->execute();
+                $bs->close();
+            }
+            $clearBatch = $conn->prepare(
+                'UPDATE students s
+                 INNER JOIN batches b ON b.id = s.batch_id
+                 SET s.batch_id = NULL
+                 WHERE s.id = ? AND b.course_id = ?'
+            );
+            if ($clearBatch) {
+                $clearBatch->bind_param('ii', $recordId, $courseId);
+                $clearBatch->execute();
+                $clearBatch->close();
+            }
         }
 
         if (isMultiCourseSystemInstalled($conn)) {
@@ -1257,8 +1310,10 @@ if (!function_exists('isMultiCourseSystemInstalled')) {
         string $studentIdStr,
         int $courseId,
         string $courseName,
-        array $recordIds
+        array $recordIds,
+        string $mode = 'delete'
     ): bool {
+        $mode = $mode === 'detach' ? 'detach' : 'delete';
         $recordIds = array_values(array_unique(array_filter(array_map('intval', $recordIds))));
         if ($recordIds === []) {
             return false;
@@ -1272,8 +1327,31 @@ if (!function_exists('isMultiCourseSystemInstalled')) {
         $studentName = trim((string) ($studentRows[0]['name'] ?? ''));
         $enrollmentRows = studentCourseRemovalFetchRows($conn, 'student_enrollments', 'student_record_id', $recordIds);
         $batchRows = studentCourseRemovalFetchRows($conn, 'batch_students', 'student_record_id', $recordIds);
+        if ($mode === 'detach') {
+            $enrollmentRows = array_values(array_filter($enrollmentRows, static function ($row) use ($courseId) {
+                return (int) ($row['course_id'] ?? 0) === $courseId;
+            }));
+            $courseBatchIds = [];
+            $batchStmt = $conn->prepare('SELECT id FROM batches WHERE course_id = ?');
+            if ($batchStmt) {
+                $batchStmt->bind_param('i', $courseId);
+                $batchStmt->execute();
+                $batchRes = $batchStmt->get_result();
+                while ($batchRow = $batchRes->fetch_assoc()) {
+                    $bid = (int) ($batchRow['id'] ?? 0);
+                    if ($bid > 0) {
+                        $courseBatchIds[$bid] = true;
+                    }
+                }
+                $batchStmt->close();
+            }
+            $batchRows = array_values(array_filter($batchRows, static function ($row) use ($courseBatchIds) {
+                return isset($courseBatchIds[(int) ($row['batch_id'] ?? 0)]);
+            }));
+        }
 
         $snapshot = json_encode([
+            'removal_mode' => $mode,
             'students' => $studentRows,
             'student_enrollments' => $enrollmentRows,
             'batch_students' => $batchRows,
@@ -1416,6 +1494,31 @@ if (!function_exists('isMultiCourseSystemInstalled')) {
         }
 
         $studentRows = is_array($snapshot['students'] ?? null) ? $snapshot['students'] : [];
+        if (($snapshot['removal_mode'] ?? '') === 'detach') {
+            $enrollmentRows = is_array($snapshot['student_enrollments'] ?? null) ? $snapshot['student_enrollments'] : [];
+            foreach ($enrollmentRows as $row) {
+                if (is_array($row)) {
+                    studentCourseRemovalInsertRow($conn, 'student_enrollments', $row, false);
+                }
+            }
+            $batchRows = is_array($snapshot['batch_students'] ?? null) ? $snapshot['batch_students'] : [];
+            foreach ($batchRows as $row) {
+                if (is_array($row)) {
+                    studentCourseRemovalInsertRow($conn, 'batch_students', $row, false);
+                }
+            }
+            $restoredBy = (string) ($_SESSION['admin'] ?? 'Admin');
+            $mark = $conn->prepare('UPDATE student_course_removals SET restored_at = NOW(), restored_by = ? WHERE id = ?');
+            if ($mark) {
+                $mark->bind_param('si', $restoredBy, $removalId);
+                $mark->execute();
+                $mark->close();
+            }
+            return [
+                'success' => true,
+                'message' => 'Restored ' . $studentIdStr . ' to ' . $courseName . '. Assign a batch again if needed.',
+            ];
+        }
         if ($studentRows === []) {
             return ['success' => false, 'message' => 'No student record was stored in the recovery copy.'];
         }
