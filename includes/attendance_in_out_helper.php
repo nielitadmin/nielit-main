@@ -727,7 +727,9 @@ if (!function_exists('attendanceListSessionStudentPunches')) {
             if ($sid === '') {
                 continue;
             }
-            if (attendanceStudentMatchesEnrollment($conn, $sid, $courseId, $batchId)) {
+            $inSection = attendanceStudentMatchesEnrollment($conn, $sid, $courseId, $batchId);
+            $inCourse = $courseId > 0 && attendanceStudentInCourse($conn, $sid, $courseId);
+            if ($inSection || $inCourse) {
                 $filtered[] = $row;
             }
         }
@@ -2277,19 +2279,7 @@ function processInOutAttendanceForStudent($student_id, $session_id, $coordinator
         }
 
         $session_batch_id = (int) ($session['batch_id'] ?? 0);
-        if ($session_batch_id > 0 && !attendanceStudentInBatch($conn, $student_id, $session_batch_id)) {
-            $batchLabel = attendanceBatchName($conn, $session_batch_id);
-            $theirBatches = attendanceStudentBatchLabels($conn, $student_id);
-            $extra = $theirBatches !== []
-                ? (' Currently in: ' . implode(', ', $theirBatches) . '.')
-                : ' Registered in the course, but not assigned to this section yet.';
-            return [
-                'success' => false,
-                'result' => 'not_in_batch',
-                'message' => 'Not assigned to section "' . $batchLabel . '".' . $extra . ' Assign them in Batch Details first.',
-                'student_id' => $student_id
-            ];
-        }
+        $inSessionBatch = $session_batch_id <= 0 || attendanceStudentInBatch($conn, $student_id, $session_batch_id);
 
         $student_name = trim((string) ($student_row['name'] ?? ''));
         if ($student_name === '') {
@@ -2398,7 +2388,7 @@ function processInOutAttendanceForStudent($student_id, $session_id, $coordinator
             $summaryStatus = 'present';
         }
         try {
-            if ($session_batch_id > 0) {
+            if ($session_batch_id > 0 && $inSessionBatch) {
                 attendanceSyncBatchAttendance(
                     $conn,
                     $student_id,

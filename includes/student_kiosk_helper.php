@@ -933,18 +933,18 @@ if (!function_exists('studentKioskActiveSessionsForStudent')) {
         }
         $stmt->close();
         $sessions = array_values($byCourse);
-        if ($sessions === []) {
-            $their = function_exists('attendanceStudentBatchLabels')
-                ? attendanceStudentBatchLabels($conn, $studentId)
-                : [];
-            $theirText = $their !== [] ? implode(', ', $their) : 'your section';
-            if ($otherSection !== []) {
-                return [
-                    'ok' => false,
-                    'message' => 'An attendance session is running for another section of this course, not for ' . $theirText . '. Ask the coordinator to open the fingerprint kiosk for ' . $theirText . '.',
-                    'sessions' => [],
-                ];
+        // Same course, different section: still mark the session that is open now.
+        if ($sessions === [] && $otherSection !== []) {
+            $fallback = [];
+            foreach ($otherSection as $row) {
+                $cid = (int) ($row['course_id'] ?? 0);
+                if ($cid > 0 && !isset($fallback[$cid])) {
+                    $fallback[$cid] = $row;
+                }
             }
+            $sessions = array_values($fallback);
+        }
+        if ($sessions === []) {
             return ['ok' => false, 'message' => 'No active attendance session for your class right now. Ask your coordinator to start one.', 'sessions' => []];
         }
         return ['ok' => true, 'message' => 'ok', 'sessions' => $sessions];
