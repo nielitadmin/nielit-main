@@ -208,8 +208,8 @@ $bgSlides = studentKioskBackgroundSlides();
                     <button type="button" id="tabNew">New registration</button>
                 </div>
                 <div class="step active" id="stepAttend">
-                    <p class="attend-auto-hint">Look straight at the camera. When your face is recognised, IN or OUT is marked for the open class.</p>
-                    <button class="btn btn-attend big-btn w-100" id="btnScan" type="button"><i class="fas fa-camera"></i> Scan my face</button>
+                    <p class="attend-auto-hint">Attendance is automatic. Stand in the oval and look at the camera. IN or OUT is marked as soon as your face is recognised. The next student can step up after that.</p>
+                    <button class="btn btn-outline-secondary w-100" id="btnScan" type="button">Scan now</button>
                     <div id="attendResult" class="attend-result mt-3" hidden>
                         <div id="attendPhoto" class="kiosk-photo-wrap"></div>
                         <div id="attendWho" class="attend-who"></div>
@@ -253,6 +253,10 @@ $bgSlides = studentKioskBackgroundSlides();
     let modelsReady = false;
     let firstDescriptor = null;
     let busy = false;
+    let autoRunning = false;
+    let holdUntil = 0;
+    let lastSeen = null;
+    let seenCount = 0;
 
     function el(id) { return document.getElementById(id); }
     function banner(cls, html) {
@@ -289,7 +293,7 @@ $bgSlides = studentKioskBackgroundSlides();
             faceapi.nets.faceRecognitionNet.loadFromUri(weights)
         ]).then(function () {
             modelsReady = true;
-            banner('ok', 'Camera ready. One person, face inside the oval.');
+            banner('ok', 'Camera ready. Attendance marks itself when a registered face is seen.');
         });
     }
     function startCamera() {
@@ -387,26 +391,70 @@ $bgSlides = studentKioskBackgroundSlides();
             msg('msg3', 'No clear face. Keep one face inside the oval and try again.', false);
         }).finally(function () { busy = false; });
     });
+    function showAttendance(data) {
+        msg('msgAttend', data.message || (data.success ? 'Attendance marked.' : 'Not recognised.'), !!data.success);
+        const box = el('attendResult');
+        if (data.success) {
+            stage.classList.add('is-match');
+            box.hidden = false;
+            el('attendWho').textContent = (data.name || 'Student') + (data.student_id ? ' · ' + data.student_id : '');
+            el('attendPhoto').innerHTML = data.photo ? '<img src="' + data.photo + '" alt="">' : '';
+            holdUntil = Date.now() + 20000;
+            banner('ok', 'Attendance marked. Next student can step forward.');
+        } else {
+            stage.classList.remove('is-match');
+            holdUntil = Date.now() + 5000;
+        }
+    }
+    function descriptorDistance(left, right) {
+        let sum = 0;
+        const count = Math.min(left.length, right.length);
+        for (let i = 0; i < count; i++) {
+            const delta = left[i] - right[i];
+            sum += delta * delta;
+        }
+        return Math.sqrt(sum);
+    }
+    function markFromDescriptor(descriptor) {
+        return post({ action: 'identify_and_mark', descriptor: JSON.stringify(descriptor) }).then(showAttendance);
+    }
+    function watchAttendance() {
+        if (autoRunning || busy || !modelsReady || !el('stepAttend').classList.contains('active') || Date.now() < holdUntil) {
+            return;
+        }
+        autoRunning = true;
+        captureDescriptor().then(function (descriptor) {
+            if (!lastSeen || descriptorDistance(descriptor, lastSeen) > 0.42) {
+                lastSeen = descriptor;
+                seenCount = 1;
+                msg('msgAttend', 'Face seen. Hold still…', true);
+                return;
+            }
+            seenCount += 1;
+            if (seenCount < 2) {
+                return;
+            }
+            lastSeen = null;
+            seenCount = 0;
+            msg('msgAttend', 'Marking attendance…', true);
+            return markFromDescriptor(descriptor);
+        }).catch(function () {
+            lastSeen = null;
+            seenCount = 0;
+        }).finally(function () {
+            autoRunning = false;
+        });
+    }
     el('btnScan').addEventListener('click', function () {
-        if (busy) { return; }
+        if (busy || autoRunning) { return; }
         busy = true;
         stage.classList.remove('is-match');
         msg('msgAttend', 'Looking…', true);
-        captureDescriptor().then(function (descriptor) {
-            return post({ action: 'identify_and_mark', descriptor: JSON.stringify(descriptor) });
-        }).then(function (data) {
-            msg('msgAttend', data.message || (data.success ? 'Attendance marked.' : 'Not recognised.'), !!data.success);
-            const box = el('attendResult');
-            if (data.success) {
-                stage.classList.add('is-match');
-                box.hidden = false;
-                el('attendWho').textContent = (data.name || 'Student') + (data.student_id ? ' · ' + data.student_id : '');
-                el('attendPhoto').innerHTML = data.photo ? '<img src="' + data.photo + '" alt="">' : '';
-            }
-        }).catch(function () {
+        captureDescriptor().then(markFromDescriptor).catch(function () {
             msg('msgAttend', 'No clear face. Stand closer and look at the camera.', false);
         }).finally(function () { busy = false; });
     });
+    setInterval(watchAttendance, 800);
 
     startCamera().then(loadModels).catch(function () {});
 })();
