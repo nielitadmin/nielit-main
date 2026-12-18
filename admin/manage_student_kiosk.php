@@ -97,7 +97,8 @@ $active_theme = loadActiveTheme($conn);
             <?php endif; ?>
 
             <div class="kiosk-hint mb-4">
-                <div><strong>Kiosk page:</strong> <a href="<?php echo htmlspecialchars($kioskUrl); ?>" target="_blank" rel="noopener" class="ip-mono"><?php echo htmlspecialchars($kioskUrl); ?></a></div>
+                <div><strong>Fingerprint kiosk:</strong> <a href="<?php echo htmlspecialchars($kioskUrl); ?>" target="_blank" rel="noopener" class="ip-mono"><?php echo htmlspecialchars($kioskUrl); ?></a></div>
+                <div class="mt-1"><strong>Face ID kiosk:</strong> <a href="<?php echo htmlspecialchars(app_url('student/self_face')); ?>" target="_blank" rel="noopener" class="ip-mono"><?php echo htmlspecialchars(app_url('student/self_face')); ?></a> — same allowed IPs, uses the computer camera.</div>
                 <div class="mt-1"><strong>This computer's IP:</strong> <span class="ip-mono"><?php echo htmlspecialchars($currentIp !== '' ? $currentIp : 'unknown'); ?></span></div>
                 <div class="text-muted small mt-1">Use the institute's <strong>public static IP</strong> (as seen by the server), not a private LAN IP. If empty above, open this page from the kiosk's network.</div>
             </div>

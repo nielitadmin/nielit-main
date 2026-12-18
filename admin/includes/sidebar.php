@@ -307,6 +307,9 @@ $sidebarStyleClass = sidebarThemeBodyClass($sidebarStyleKey);
                 <a href="<?php echo app_url('admin/manage_student_kiosk'); ?>" class="dropdown-item <?php echo ($current_page === 'manage_student_kiosk.php') ? 'active' : ''; ?>">
                     <i class="fas fa-fingerprint"></i> Student Fingerprint Kiosk
                 </a>
+                <a href="<?php echo app_url('student/self_face'); ?>" class="dropdown-item" target="_blank" rel="noopener">
+                    <i class="fas fa-user-check"></i> Face ID Kiosk
+                </a>
                 <a href="<?php echo app_url('admin/manage_activity'); ?>" class="dropdown-item <?php echo ($current_page === 'manage_activity.php') ? 'active' : ''; ?>">
                     <i class="fas fa-stream"></i> Activity Log
                 </a>

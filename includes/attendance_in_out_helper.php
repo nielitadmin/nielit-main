@@ -496,7 +496,7 @@ if (!function_exists('attendanceListSessionHeadcounts')) {
         }
         $methodSql = '';
         if ($hasMethod && $methodFilter === 'fingerprint') {
-            $methodSql = " AND LOWER(TRIM(IFNULL(l.scan_method,''))) IN ('biometric','fingerprint')";
+            $methodSql = " AND LOWER(TRIM(IFNULL(l.scan_method,''))) IN ('biometric','fingerprint','face')";
         } elseif ($hasMethod && $methodFilter === 'qr') {
             $methodSql = " AND (LOWER(TRIM(IFNULL(l.scan_method,''))) IN ('qr','') OR l.scan_method IS NULL)";
         }
@@ -694,7 +694,7 @@ if (!function_exists('attendanceListSessionStudentPunches')) {
         $hasMethod = $mc && $mc->num_rows > 0;
         $methodSql = '';
         if ($hasMethod && $methodFilter === 'fingerprint') {
-            $methodSql = " AND LOWER(TRIM(IFNULL(l.scan_method,''))) IN ('biometric','fingerprint')";
+            $methodSql = " AND LOWER(TRIM(IFNULL(l.scan_method,''))) IN ('biometric','fingerprint','face')";
         } elseif ($hasMethod && $methodFilter === 'qr') {
             $methodSql = " AND (LOWER(TRIM(IFNULL(l.scan_method,''))) IN ('qr','') OR l.scan_method IS NULL)";
         }
@@ -2228,7 +2228,8 @@ function processInOutAttendanceForStudent($student_id, $session_id, $coordinator
         }
         $student_id = trim((string) $student_id);
         $session_id = (int) $session_id;
-        $scan_method = strtolower(trim((string) $scan_method)) === 'biometric' ? 'biometric' : 'qr';
+        $scan_method = strtolower(trim((string) $scan_method));
+        $scan_method = in_array($scan_method, ['biometric', 'face'], true) ? $scan_method : 'qr';
         @date_default_timezone_set('Asia/Kolkata');
         if ($conn instanceof mysqli) {
             @$conn->query("SET time_zone = '+05:30'");
@@ -2576,7 +2577,8 @@ function logAttendanceScan($session_id, $student_id, $student_name, $scan_type, 
     if ($conn instanceof mysqli) {
         @$conn->query("SET time_zone = '+05:30'");
     }
-    $scan_method = strtolower(trim((string) $scan_method)) === 'biometric' ? 'biometric' : 'qr';
+    $scan_method = strtolower(trim((string) $scan_method));
+    $scan_method = in_array($scan_method, ['biometric', 'face'], true) ? $scan_method : 'qr';
     $scan_time = function_exists('biometricIstNowString')
         ? biometricIstNowString()
         : (new DateTime('now', new DateTimeZone('Asia/Kolkata')))->format('Y-m-d H:i:s');

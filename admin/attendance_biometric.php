@@ -371,6 +371,9 @@ $sgThreshold = defined('SECUGEN_MATCH_THRESHOLD') ? (int) SECUGEN_MATCH_THRESHOL
                         <a class="btn btn-success" href="<?php echo htmlspecialchars(app_url('student/self_fingerprint')); ?>" target="_blank" rel="noopener">
                             <i class="fas fa-external-link-alt"></i> Student Kiosk
                         </a>
+                        <a class="btn btn-outline-success" href="<?php echo htmlspecialchars(app_url('student/self_face')); ?>" target="_blank" rel="noopener">
+                            <i class="fas fa-user-check"></i> Face ID
+                        </a>
                         <a class="btn btn-outline-secondary" href="<?php echo htmlspecialchars(app_url('admin/attendance_biometric_report')); ?>">Fingerprint report</a>
                     </div>
                 </form>
