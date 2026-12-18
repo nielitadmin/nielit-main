@@ -277,6 +277,7 @@ $bgSlides = studentKioskBackgroundSlides();
     let holdUntil = 0;
     let lastSeen = null;
     let seenCount = 0;
+    let resultTimer = 0;
 
     function el(id) { return document.getElementById(id); }
     function banner(cls, html) {
@@ -411,7 +412,20 @@ $bgSlides = studentKioskBackgroundSlides();
             msg('msg3', 'No clear face. Keep one face inside the oval and try again.', false);
         }).finally(function () { busy = false; });
     });
+    function clearAttendanceResult() {
+        resultTimer = 0;
+        el('attendResult').hidden = true;
+        msg('msgAttend', '', true);
+        stage.classList.remove('is-match');
+        if (modelsReady) {
+            banner('ok', 'Camera ready. Attendance marks itself when a registered face is seen.');
+        }
+    }
     function showAttendance(data) {
+        if (resultTimer) {
+            clearTimeout(resultTimer);
+            resultTimer = 0;
+        }
         msg('msgAttend', data.message || (data.success ? 'Attendance marked.' : 'Not recognised.'), !!data.success);
         const box = el('attendResult');
         if (data.success) {
@@ -432,6 +446,7 @@ $bgSlides = studentKioskBackgroundSlides();
             }
             holdUntil = Date.now() + 20000;
             banner('ok', kind + ' marked for ' + studentName + '. Next student can step forward.');
+            resultTimer = setTimeout(clearAttendanceResult, 3000);
         } else {
             stage.classList.remove('is-match');
             holdUntil = Date.now() + 5000;
