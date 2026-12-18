@@ -167,6 +167,21 @@ $bgSlides = studentKioskBackgroundSlides();
         .face-stage video { width: 100%; border-radius: 18px; background: #0f172a; transform: scaleX(-1); }
         .face-guide { position: absolute; inset: 12% 22%; border: 3px solid rgba(255,255,255,.85); border-radius: 50%; box-shadow: 0 0 0 999px rgba(15,23,42,.28); pointer-events: none; }
         .face-stage.is-match .face-guide { border-color: #22c55e; }
+        .face-result-row { display: flex; align-items: center; gap: 12px; text-align: left; }
+        .face-result-row .kiosk-photo-wrap { margin: 0; flex: 0 0 auto; }
+        .face-result-row .kiosk-photo-wrap img,
+        .face-result-row .kiosk-photo {
+            width: 72px;
+            height: 88px;
+            max-width: 72px;
+            object-fit: cover;
+            object-position: center top;
+            border-radius: 12px;
+            border: 2px solid #fff;
+            box-shadow: 0 6px 14px rgba(15, 23, 42, 0.16);
+            background: #e2e8f0;
+        }
+        .face-result-row .attend-who { margin-top: 0; }
     </style>
 </head>
 <body class="kiosk-page">
@@ -211,8 +226,13 @@ $bgSlides = studentKioskBackgroundSlides();
                     <p class="attend-auto-hint">Attendance is automatic. Stand in the oval and look at the camera. IN or OUT is marked as soon as your face is recognised. The next student can step up after that.</p>
                     <button class="btn btn-outline-secondary w-100" id="btnScan" type="button">Scan now</button>
                     <div id="attendResult" class="attend-result mt-3" hidden>
-                        <div id="attendPhoto" class="kiosk-photo-wrap"></div>
-                        <div id="attendWho" class="attend-who"></div>
+                        <div class="face-result-row">
+                            <div id="attendPhoto" class="kiosk-photo-wrap"></div>
+                            <div>
+                                <div id="attendWho" class="attend-who"></div>
+                                <div id="attendKind" class="small text-muted"></div>
+                            </div>
+                        </div>
                     </div>
                     <div id="msgAttend" class="small mt-2"></div>
                 </div>
@@ -397,10 +417,21 @@ $bgSlides = studentKioskBackgroundSlides();
         if (data.success) {
             stage.classList.add('is-match');
             box.hidden = false;
-            el('attendWho').textContent = (data.name || 'Student') + (data.student_id ? ' · ' + data.student_id : '');
-            el('attendPhoto').innerHTML = data.photo ? '<img src="' + data.photo + '" alt="">' : '';
+            const studentName = data.name || 'Student';
+            const kind = String(data.scan_type || '').toLowerCase() === 'out' ? 'OUT' : 'IN';
+            el('attendWho').textContent = studentName + (data.student_id ? ' · ' + data.student_id : '');
+            el('attendKind').textContent = kind + ' marked';
+            const photo = el('attendPhoto');
+            photo.replaceChildren();
+            if (data.photo) {
+                const img = document.createElement('img');
+                img.className = 'kiosk-photo';
+                img.alt = '';
+                img.src = data.photo;
+                photo.appendChild(img);
+            }
             holdUntil = Date.now() + 20000;
-            banner('ok', 'Attendance marked. Next student can step forward.');
+            banner('ok', kind + ' marked for ' + studentName + '. Next student can step forward.');
         } else {
             stage.classList.remove('is-match');
             holdUntil = Date.now() + 5000;
