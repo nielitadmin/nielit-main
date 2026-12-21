@@ -164,11 +164,11 @@ $sidebarStyleClass = sidebarThemeBodyClass($sidebarStyleKey);
 
         <?php elseif (!$is_nsqf_manager): ?>
         <div class="nav-item has-dropdown">
-            <button type="button" class="nav-link <?php echo in_array($current_page, ['students.php', 'candidate_records.php', 'removed_course_enrollments.php'], true) ? 'active' : ''; ?>" onclick="toggleDropdown(this)">
+            <button type="button" class="nav-link <?php echo in_array($current_page, ['students.php', 'candidate_records.php', 'removed_course_enrollments.php', 'student_feedback.php'], true) ? 'active' : ''; ?>" onclick="toggleDropdown(this)">
                 <i class="fas fa-users"></i> Students
                 <i class="fas fa-chevron-down dropdown-icon"></i>
             </button>
-            <div class="dropdown-menu<?php echo ($current_page === 'removed_course_enrollments.php') ? ' show' : ''; ?>">
+            <div class="dropdown-menu<?php echo in_array($current_page, ['removed_course_enrollments.php', 'student_feedback.php'], true) ? ' show' : ''; ?>">
                 <a href="<?php echo app_url('admin/students'); ?>" class="dropdown-item <?php echo ($current_page === 'students.php') ? 'active' : ''; ?>">
                     <i class="fas fa-user-friends"></i> All Students
                 </a>
@@ -177,6 +177,9 @@ $sidebarStyleClass = sidebarThemeBodyClass($sidebarStyleKey);
                 </a>
                 <a href="<?php echo app_url('admin/removed_course_enrollments'); ?>?show=restored" class="dropdown-item <?php echo ($current_page === 'removed_course_enrollments.php' && (string) ($_GET['show'] ?? '') === 'restored') ? 'active' : ''; ?>">
                     <i class="fas fa-history"></i> Restored enrollments
+                </a>
+                <a href="<?php echo app_url('admin/student_feedback'); ?>" class="dropdown-item <?php echo ($current_page === 'student_feedback.php') ? 'active' : ''; ?>">
+                    <i class="fas fa-comment-dots"></i> Participant Feedback
                 </a>
                 <?php if ($is_master_admin): ?>
                 <a href="<?php echo app_url('admin/candidate_records'); ?>" class="dropdown-item <?php echo ($current_page === 'candidate_records.php') ? 'active' : ''; ?>">

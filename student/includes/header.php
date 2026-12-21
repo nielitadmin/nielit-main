@@ -96,6 +96,11 @@ require_once __DIR__ . '/../../includes/institute_branding.php';
                         </a>
                     </li>
                     <li class="nav-item">
+                        <a class="nav-link" href="feedback.php">
+                            <i class="fas fa-comment-dots"></i> Feedback
+                        </a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link" href="../download_website_qr.php">
                             <i class="fas fa-qrcode"></i> Download QR
                         </a>
@@ -109,6 +114,7 @@ require_once __DIR__ . '/../../includes/institute_branding.php';
                             <li><a class="dropdown-item" href="edit_profile.php"><i class="fas fa-user-edit me-2"></i> Edit Profile</a></li>
                             <li><a class="dropdown-item" href="upload_documents.php"><i class="fas fa-cloud-upload-alt me-2"></i> Upload Documents</a></li>
                             <li><a class="dropdown-item" href="certificates.php"><i class="fas fa-certificate me-2"></i> Certificates</a></li>
+                            <li><a class="dropdown-item" href="feedback.php"><i class="fas fa-comment-dots me-2"></i> Feedback</a></li>
                             <li><a class="dropdown-item" href="placement.php"><i class="fas fa-briefcase me-2"></i> My Placement</a></li>
                             <li><a class="dropdown-item" href="support.php"><i class="fas fa-headset me-2"></i> Support</a></li>
                             <li><a class="dropdown-item" href="change_password.php"><i class="fas fa-key me-2"></i> Change Password</a></li>

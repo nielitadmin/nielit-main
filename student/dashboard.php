@@ -439,6 +439,12 @@ include 'includes/header.php';
                             </a>
                         </div>
                         <div class="col-md-4 mb-3">
+                            <a href="feedback.php" class="action-btn">
+                                <i class="fas fa-comment-dots"></i>
+                                <span>Feedback</span>
+                            </a>
+                        </div>
+                        <div class="col-md-4 mb-3">
                             <a href="placement.php" class="action-btn">
                                 <i class="fas fa-briefcase"></i>
                                 <span>My Placement</span>
