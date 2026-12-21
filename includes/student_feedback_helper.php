@@ -51,7 +51,23 @@ if (!function_exists('ensureStudentFeedbackTable')) {
             KEY idx_feedback_course (course_id),
             KEY idx_feedback_created (created_at)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci";
-        return (bool) $conn->query($sql);
+        if (!$conn->query($sql)) {
+            return false;
+        }
+        $old = $conn->query("SHOW INDEX FROM student_feedback WHERE Key_name = 'uniq_feedback_student_course_batch'");
+        if ($old && $old->num_rows > 0) {
+            $conn->query('ALTER TABLE student_feedback DROP INDEX uniq_feedback_student_course_batch');
+        }
+        $conn->query('DELETE f FROM student_feedback f
+            INNER JOIN student_feedback newer
+              ON newer.student_id = f.student_id
+             AND newer.course_id = f.course_id
+             AND newer.id < f.id');
+        $has = $conn->query("SHOW INDEX FROM student_feedback WHERE Key_name = 'uniq_feedback_student_course'");
+        if (!$has || $has->num_rows === 0) {
+            $conn->query('ALTER TABLE student_feedback ADD UNIQUE KEY uniq_feedback_student_course (student_id, course_id)');
+        }
+        return true;
     }
 }
 
@@ -105,25 +121,14 @@ if (!function_exists('studentFeedbackTargets')) {
             $batches = function_exists('getBatchesForStudentCourse')
                 ? getBatchesForStudentCourse($conn, $studentId, $courseId)
                 : [];
-            if ($batches === []) {
-                $targets[] = [
-                    'course_id' => $courseId,
-                    'course_name' => $courseName,
-                    'student_record_id' => $recordId,
-                    'batch_id' => 0,
-                    'batch_label' => 'Not assigned',
-                ];
-                continue;
-            }
-            foreach ($batches as $batch) {
-                $targets[] = [
-                    'course_id' => $courseId,
-                    'course_name' => $courseName,
-                    'student_record_id' => (int) ($batch['student_record_id'] ?? $recordId),
-                    'batch_id' => (int) ($batch['id'] ?? 0),
-                    'batch_label' => studentFeedbackBatchLabel($batch),
-                ];
-            }
+            $batch = $batches[0] ?? null;
+            $targets[] = [
+                'course_id' => $courseId,
+                'course_name' => $courseName,
+                'student_record_id' => (int) (($batch['student_record_id'] ?? 0) ?: $recordId),
+                'batch_id' => (int) ($batch['id'] ?? 0),
+                'batch_label' => $batch ? studentFeedbackBatchLabel($batch) : 'Not assigned',
+            ];
         }
         return $targets;
     }
@@ -132,11 +137,11 @@ if (!function_exists('studentFeedbackTargets')) {
 if (!function_exists('studentFeedbackFind')) {
     function studentFeedbackFind(mysqli $conn, string $studentId, int $courseId, int $batchId): ?array
     {
-        $stmt = $conn->prepare('SELECT * FROM student_feedback WHERE student_id = ? AND course_id = ? AND batch_id = ? LIMIT 1');
+        $stmt = $conn->prepare('SELECT * FROM student_feedback WHERE student_id = ? AND course_id = ? ORDER BY id ASC LIMIT 1');
         if (!$stmt) {
             return null;
         }
-        $stmt->bind_param('sii', $studentId, $courseId, $batchId);
+        $stmt->bind_param('si', $studentId, $courseId);
         $stmt->execute();
         $row = $stmt->get_result()->fetch_assoc();
         $stmt->close();

@@ -11,6 +11,10 @@ require_once __DIR__ . '/../includes/student_form_helpers.php';
 require_once __DIR__ . '/../includes/payment_gateway_helper.php';
 require_once __DIR__ . '/../batch_module/includes/batch_functions.php';
 require_once __DIR__ . '/../includes/batch_assignment_helper.php';
+require_once __DIR__ . '/../includes/student_feedback_helper.php';
+if (isset($conn) && $conn instanceof mysqli) {
+    ensureStudentFeedbackTable($conn);
+}
 
 // Enable error reporting for debugging (remove in production)
 // ini_set('display_errors', 1);
@@ -2682,6 +2686,25 @@ if ($other_gender_count > 0) {
                                    class="btn btn-success btn-sm" title="Download Form" target="_blank">
                                     <i class="fas fa-download"></i>
                                 </a>
+
+                                <?php
+                                $feedbackRow = null;
+                                if ($row_course_id > 0 && function_exists('studentFeedbackFind')) {
+                                    $feedbackRow = studentFeedbackFind($conn, (string) $row['student_id'], $row_course_id, 0);
+                                }
+                                ?>
+                                <?php if ($feedbackRow): ?>
+                                <a href="<?php echo htmlspecialchars(relative_url('student_feedback.php')); ?>?id=<?php echo (int) $feedbackRow['id']; ?>"
+                                   class="btn btn-success btn-sm"
+                                   title="View submitted feedback"
+                                   target="_blank">
+                                    <i class="fas fa-comment-dots"></i>
+                                </a>
+                                <?php elseif ($row_course_id > 0): ?>
+                                <span class="btn btn-outline-secondary btn-sm disabled" title="Feedback not submitted">
+                                    <i class="fas fa-comment-dots"></i>
+                                </span>
+                                <?php endif; ?>
 
                                 <?php if (!$is_front_office && $row_course_id > 0): ?>
                                 <a href="javascript:void(0);"

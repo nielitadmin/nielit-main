@@ -44,7 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_feedback'])) {
     } elseif (!$selected) {
         $error = 'No course is available for feedback.';
     } elseif ($existing) {
-        $error = 'Feedback for this batch is already submitted.';
+        $error = 'Feedback for this course is already submitted.';
     } else {
         $scores = [];
         foreach ($questions as $num => $label) {
@@ -111,7 +111,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_feedback'])) {
                     header('Location: feedback.php?for=' . urlencode($selectedKey) . '&saved=1');
                     exit;
                 }
-                $error = 'Feedback for this batch is already submitted.';
+                $error = 'Feedback for this course is already submitted.';
                 $stmt->close();
             }
         }
@@ -181,7 +181,7 @@ $showMobile = $existing ? (string) $existing['mobile'] : (string) ($student['mob
                     $done = studentFeedbackFind($conn, $student_id, (int) $target['course_id'], (int) $target['batch_id']);
                 ?>
                 <option value="<?php echo htmlspecialchars($key); ?>" <?php echo $key === $selectedKey ? 'selected' : ''; ?>>
-                    <?php echo htmlspecialchars($target['course_name'] . ' — ' . $target['batch_label'] . ($done ? ' (submitted)' : '')); ?>
+                    <?php echo htmlspecialchars($target['course_name'] . ($done ? ' (submitted)' : '')); ?>
                 </option>
                 <?php endforeach; ?>
             </select>
