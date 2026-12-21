@@ -145,8 +145,8 @@ $questions = studentFeedbackQuestions();
                 </div>
                 <?php endforeach; ?>
                 <h5 class="mt-4">Comments &amp; Suggestions</h5>
-                <p><strong>a. How is this boot camp useful to you professionally?</strong><br><?php echo nl2br(htmlspecialchars((string) ($view['comment_useful'] ?: '—'))); ?></p>
-                <p><strong>b. What are your suggestions to make such boot camps more useful?</strong><br><?php echo nl2br(htmlspecialchars((string) ($view['comment_suggestions'] ?: '—'))); ?></p>
+                <p><strong>a. How is this course useful to you professionally?</strong><br><?php echo nl2br(htmlspecialchars((string) ($view['comment_useful'] ?: '—'))); ?></p>
+                <p><strong>b. What are your suggestions to make this course more useful?</strong><br><?php echo nl2br(htmlspecialchars((string) ($view['comment_suggestions'] ?: '—'))); ?></p>
                 <p><strong>c. Anything else you wish to mention:</strong><br><?php echo nl2br(htmlspecialchars((string) ($view['comment_other'] ?: '—'))); ?></p>
                 <div class="feedback-sign">
                     <div><strong>Date:</strong> <?php echo htmlspecialchars(date('d M Y', strtotime((string) $view['feedback_date']))); ?></div>

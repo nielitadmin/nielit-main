@@ -212,8 +212,8 @@ $showMobile = $existing ? (string) $existing['mobile'] : (string) ($student['mob
                 </div>
                 <?php endforeach; ?>
                 <h5 class="mt-4">Comments &amp; Suggestions</h5>
-                <p><strong>a. How is this boot camp useful to you professionally?</strong><br><?php echo nl2br(htmlspecialchars((string) ($existing['comment_useful'] ?: '—'))); ?></p>
-                <p><strong>b. What are your suggestions to make such boot camps more useful?</strong><br><?php echo nl2br(htmlspecialchars((string) ($existing['comment_suggestions'] ?: '—'))); ?></p>
+                <p><strong>a. How is this course useful to you professionally?</strong><br><?php echo nl2br(htmlspecialchars((string) ($existing['comment_useful'] ?: '—'))); ?></p>
+                <p><strong>b. What are your suggestions to make this course more useful?</strong><br><?php echo nl2br(htmlspecialchars((string) ($existing['comment_suggestions'] ?: '—'))); ?></p>
                 <p><strong>c. Anything else you wish to mention:</strong><br><?php echo nl2br(htmlspecialchars((string) ($existing['comment_other'] ?: '—'))); ?></p>
             <?php else: ?>
                 <form method="post">
@@ -233,9 +233,9 @@ $showMobile = $existing ? (string) $existing['mobile'] : (string) ($student['mob
                     </div>
                     <?php endforeach; ?>
                     <h5 class="mt-4">Comments &amp; Suggestions</h5>
-                    <label class="form-label">a. How is this boot camp useful to you professionally?</label>
+                    <label class="form-label">a. How is this course useful to you professionally?</label>
                     <textarea class="form-control mb-3" name="comment_useful" rows="3" maxlength="2000"></textarea>
-                    <label class="form-label">b. What are your suggestions to make such boot camps more useful?</label>
+                    <label class="form-label">b. What are your suggestions to make this course more useful?</label>
                     <textarea class="form-control mb-3" name="comment_suggestions" rows="3" maxlength="2000"></textarea>
                     <label class="form-label">c. Anything else you wish to mention:</label>
                     <textarea class="form-control mb-3" name="comment_other" rows="3" maxlength="2000"></textarea>
