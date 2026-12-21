@@ -6,6 +6,7 @@ require_once __DIR__ . '/../includes/admin_assets.php';
 require_once __DIR__ . '/../includes/url_helper.php';
 require_once __DIR__ . '/../includes/theme_loader.php';
 require_once __DIR__ . '/../includes/student_feedback_helper.php';
+require_once __DIR__ . '/../includes/institute_branding.php';
 
 if (!isset($_SESSION['admin'])) {
     header('Location: login.php');
@@ -99,9 +100,18 @@ $questions = studentFeedbackQuestions();
         .score-view span.on { background: #0d6efd; color: #fff; border-color: #0d6efd; }
         .feedback-sign { display: flex; justify-content: space-between; gap: 16px; margin-top: 16px; }
         .feedback-sign img { max-height: 64px; max-width: 180px; }
+        .print-letterhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 2px solid #0d3b66; padding-bottom: 10px; margin-bottom: 14px; }
+        .print-letterhead img { height: 58px; width: auto; }
+        .print-letterhead .org { text-align: center; flex: 1; }
+        .print-letterhead .org .hi { font-weight: 700; font-size: 0.95rem; }
+        .print-letterhead .org .en { font-weight: 700; font-size: 0.9rem; }
+        .print-letterhead .org .sub { font-size: 0.75rem; color: #475569; }
+        .print-foot { margin-top: 16px; padding-top: 8px; border-top: 1px solid #cbd5e1; text-align: center; font-size: 0.78rem; color: #334155; }
         @media print {
             .admin-sidebar, .admin-topbar, .no-print { display: none !important; }
             .admin-content { margin: 0 !important; }
+            .feedback-sheet { border: 0; }
+            * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         }
     </style>
 </head>
@@ -126,6 +136,15 @@ $questions = studentFeedbackQuestions();
                 $signatureUrl = studentFeedbackSignatureUrl((string) ($view['signature_path'] ?? ''), '../');
             ?>
             <div class="feedback-sheet">
+                <div class="print-letterhead">
+                    <img src="../assets/images/bhubaneswar_logo.png" alt="NIELIT">
+                    <div class="org">
+                        <div class="hi"><?php echo htmlspecialchars(defined('INSTITUTE_NAME_HI') ? INSTITUTE_NAME_HI : 'राष्ट्रीय इलेक्ट्रॉनिकी एवं सूचना प्रौद्योगिकी संस्थान, भुवनेश्वर'); ?></div>
+                        <div class="en"><?php echo htmlspecialchars(defined('INSTITUTE_NAME_EN') ? INSTITUTE_NAME_EN : 'NIELIT Bhubaneswar'); ?></div>
+                        <div class="sub">Ministry of Electronics &amp; Information Technology, Government of India</div>
+                    </div>
+                    <img src="../assets/images/National-Emblem.png" alt="Government of India">
+                </div>
                 <h2>Participants Feedback</h2>
                 <div class="feedback-meta">
                     <div>Batch: <?php echo htmlspecialchars((string) $view['batch_label']); ?></div>
@@ -160,6 +179,7 @@ $questions = studentFeedbackQuestions();
                         <div><strong>Mobile No:</strong> <?php echo htmlspecialchars((string) $view['mobile']); ?></div>
                     </div>
                 </div>
+                <div class="print-foot">NIELIT Bhubaneswar · Participants Feedback</div>
             </div>
             <?php else: ?>
             <form method="get" class="row g-2 align-items-end mb-3 no-print">
