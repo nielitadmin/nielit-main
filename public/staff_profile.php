@@ -99,7 +99,7 @@ function publicStaffFieldValue(array $staff, string $key, string $col): string
         return htmlspecialchars(trim((string) $_POST[$key]), ENT_QUOTES, 'UTF-8');
     }
     $val = $staff[$col] ?? '';
-    if (in_array($col, ['date_of_joining', 'date_of_birth'], true) && !empty($val)) {
+    if (in_array($col, ['date_of_joining', 'date_of_birth', 'issued_on', 'valid_upto'], true) && !empty($val)) {
         return htmlspecialchars(date('Y-m-d', strtotime((string) $val)), ENT_QUOTES, 'UTF-8');
     }
     return htmlspecialchars(trim((string) $val), ENT_QUOTES, 'UTF-8');

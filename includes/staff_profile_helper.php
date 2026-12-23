@@ -48,6 +48,8 @@ if (!function_exists('ensureStaffProfileSchema')) {
             'address'                  => 'VARCHAR(500) DEFAULT NULL',
             'emergency_phone'          => 'VARCHAR(20) DEFAULT NULL',
             'signature_path'           => 'VARCHAR(255) DEFAULT NULL',
+            'issued_on'                => 'DATE DEFAULT NULL',
+            'valid_upto'               => 'DATE DEFAULT NULL',
             'profile_updated_at'       => 'TIMESTAMP NULL DEFAULT NULL',
             'profile_token'            => 'VARCHAR(32) DEFAULT NULL',
             'profile_token_expires_at' => 'TIMESTAMP NULL DEFAULT NULL',
@@ -566,6 +568,8 @@ if (!function_exists('staffProfileFieldGroups')) {
                     'aadhaar_no'        => ['label' => 'Aadhaar No.', 'type' => 'text', 'required' => false, 'col' => 'aadhaar_no', 'placeholder' => '12 digits'],
                     'address'           => ['label' => 'Address', 'type' => 'textarea', 'required' => false, 'col' => 'address', 'rows' => 2],
                     'emergency_phone'   => ['label' => 'Emergency Contact No.', 'type' => 'tel', 'required' => false, 'col' => 'emergency_phone'],
+                    'issued_on'         => ['label' => 'ID Card Issued On', 'type' => 'date', 'required' => false, 'col' => 'issued_on'],
+                    'valid_upto'        => ['label' => 'ID Card Valid Upto', 'type' => 'date', 'required' => false, 'col' => 'valid_upto'],
                     'staff_category'    => ['label' => 'Staff Category', 'type' => 'select', 'required' => true, 'col' => 'staff_category', 'options' => [
                         'Faculty Staff', 'Scientists', 'Non S&T', 'Scientific and Technical Staff', 'Technical Staff',
                     ]],
@@ -662,6 +666,12 @@ if (!function_exists('saveStaffProfile')) {
                     }
                     if ($value === '') {
                         $value = null;
+                    }
+                }
+                if (in_array($col, ['issued_on', 'valid_upto'], true) && $value !== null) {
+                    $date = DateTime::createFromFormat('Y-m-d', (string) $value);
+                    if (!$date || $date->format('Y-m-d') !== $value) {
+                        return ['success' => false, 'message' => 'Please enter a valid ID card date.'];
                     }
                 }
                 if ($col === 'blood_group' && $value !== null) {
