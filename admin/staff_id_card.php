@@ -64,7 +64,7 @@ $issuerSign = (defined('APP_URL') ? rtrim((string) APP_URL, '/') : '') . '/asset
         .toolbar button, .toolbar a { border: 0; background: #0d3b66; color: #fff; padding: 8px 14px; border-radius: 6px; text-decoration: none; cursor: pointer; }
         .sheet { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; align-items: stretch; padding: 0 16px 32px; }
         .card {
-            width: 378px;
+            width: 400px;
             min-height: 620px;
             background: #fff;
             border: 1px solid #8eafc6;
@@ -99,14 +99,14 @@ $issuerSign = (defined('APP_URL') ? rtrim((string) APP_URL, '/') : '') . '/asset
         .front-top .org,
         .front-top .org-sub { position: relative; z-index: 1; }
         .front-top img.logo { width: 156px; height: auto; }
-        .org { margin: 8px auto 0; max-width: 342px; color: #12386c; font-weight: 700; font-size: 14px; line-height: 1.3; }
-        .org-sub { margin: 6px auto 0; max-width: 342px; font-size: 12.5px; line-height: 1.35; color: #16324f; }
+        .org { margin: 8px auto 0; max-width: 364px; color: #12386c; font-weight: 700; font-size: 14px; line-height: 1.3; }
+        .org-sub { margin: 6px auto 0; max-width: 364px; font-size: 12.5px; line-height: 1.35; color: #16324f; }
         .photo-wrap { width: 118px; height: 140px; margin: -48px auto 0; background: #fff; border-radius: 3px; overflow: hidden; border: 3px solid #fff; position: relative; z-index: 1; box-shadow: 0 6px 14px rgba(20, 55, 90, 0.22); }
         .photo-wrap img { width: 100%; height: 100%; object-fit: cover; }
         .photo-empty { height: 100%; display: flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 12px; background: #f8fafc; }
         .bar { height: 8px; background: linear-gradient(90deg, #3f8fbe 0%, #8ec8e6 50%, #3f8fbe 100%); margin-top: 12px; }
-        .front-body { padding: 14px 22px 16px; background: #fff; flex: 1; display: flex; flex-direction: column; }
-        .row { display: grid; grid-template-columns: 132px 14px 1fr; gap: 2px; margin-bottom: 9px; align-items: start; }
+        .front-body { padding: 14px 16px 16px; background: #fff; flex: 1; display: flex; flex-direction: column; }
+        .row { display: grid; grid-template-columns: 112px 12px 1fr; gap: 2px; margin-bottom: 9px; align-items: start; }
         .label { font-weight: 700; font-size: 16px; color: #111; }
         .hi { display: block; color: #1d4ed8; font-size: 12px; font-weight: 600; }
         .value { font-weight: 700; font-size: 16px; overflow-wrap: anywhere; }
