@@ -59,44 +59,55 @@ $issuerSign = (defined('APP_URL') ? rtrim((string) APP_URL, '/') : '') . '/asset
     <title>ID Card - <?php echo $h($staff['name']); ?></title>
     <style>
         * { box-sizing: border-box; }
-        body { margin: 0; background: #e8eef5; font-family: Arial, "Nirmala UI", sans-serif; color: #111; }
+        body { margin: 0; background: #d9e3ee; font-family: Arial, "Nirmala UI", sans-serif; color: #111; }
         .toolbar { display: flex; gap: 8px; justify-content: center; padding: 16px; }
         .toolbar button, .toolbar a { border: 0; background: #0d3b66; color: #fff; padding: 8px 14px; border-radius: 6px; text-decoration: none; cursor: pointer; }
-        .sheet { display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; padding: 0 16px 32px; }
-        .card { width: 360px; min-height: 560px; background: #fff; border-radius: 18px; overflow: hidden; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12); position: relative; }
-        .front-top { background: linear-gradient(180deg, #d7eefc 0%, #f7fbfe 100%); text-align: center; padding: 12px 14px 62px; }
-        .front-top img.logo { width: 156px; height: auto; }
-        .org { margin-top: 4px; color: #1d4f91; font-weight: 700; font-size: 11px; line-height: 1.25; }
-        .org-sub { margin-top: 4px; font-size: 10px; line-height: 1.3; color: #1e293b; }
-        .photo-wrap { width: 118px; height: 138px; margin: -46px auto 0; background: #fff; border-radius: 14px; overflow: hidden; border: 3px solid #fff; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12); }
+        .sheet { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; padding: 0 16px 32px; }
+        .card {
+            width: 340px;
+            height: 538px;
+            background: #fff;
+            border: 1px solid #b7c6d6;
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+        }
+        .front-top { background: #8ec4e8; text-align: center; padding: 14px 16px 54px; }
+        .front-top img.logo { width: 148px; height: auto; }
+        .org { margin-top: 6px; color: #163e78; font-weight: 700; font-size: 11px; line-height: 1.28; letter-spacing: 0.1px; }
+        .org-sub { margin-top: 5px; font-size: 10px; line-height: 1.3; color: #1a1a1a; }
+        .photo-wrap { width: 112px; height: 132px; margin: -42px auto 0; background: #fff; border-radius: 4px; overflow: hidden; border: 2px solid #fff; }
         .photo-wrap img { width: 100%; height: 100%; object-fit: cover; }
-        .photo-empty { height: 100%; display: flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 12px; }
-        .bar { height: 8px; background: #8ec8ea; margin-top: 10px; }
-        .front-body { padding: 14px 18px 12px; }
-        .row { display: grid; grid-template-columns: 108px 10px 1fr; gap: 2px; margin-bottom: 8px; align-items: start; }
-        .label { font-weight: 700; font-size: 13px; }
-        .hi { display: block; color: #2563eb; font-size: 10px; font-weight: 600; }
+        .photo-empty { height: 100%; display: flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 12px; background: #f8fafc; }
+        .bar { height: 7px; background: #7eb6dc; margin-top: 12px; }
+        .front-body { padding: 12px 18px 14px; background: #fff; }
+        .row { display: grid; grid-template-columns: 108px 10px 1fr; gap: 2px; margin-bottom: 7px; align-items: start; }
+        .label { font-weight: 700; font-size: 13px; color: #111; }
+        .hi { display: block; color: #1d4ed8; font-size: 10px; font-weight: 600; }
         .value { font-weight: 700; font-size: 13px; }
-        .signs { display: flex; justify-content: space-between; gap: 12px; margin-top: 18px; }
+        .signs { display: flex; justify-content: space-between; gap: 12px; margin-top: 16px; }
         .sign { width: 46%; text-align: center; }
-        .sign img { max-width: 100%; max-height: 42px; object-fit: contain; }
-        .sign .line { min-height: 42px; }
-        .sign .cap { color: #2563eb; font-size: 10px; margin-top: 2px; }
-        .back { padding: 16px 16px 14px; }
-        .back .row { grid-template-columns: 132px 10px 1fr; margin-bottom: 6px; }
+        .sign img { max-width: 100%; max-height: 40px; object-fit: contain; }
+        .sign .line { min-height: 40px; }
+        .sign .cap { color: #1d4ed8; font-size: 10px; margin-top: 2px; }
+        .card-back { background: #d7ecf8; }
+        .back { padding: 16px 16px 12px; height: 100%; background: #d7ecf8; }
+        .back .row { grid-template-columns: 128px 10px 1fr; margin-bottom: 5px; }
         .back .label, .back .value { font-size: 12px; }
         .section-title { text-align: center; color: #1d4ed8; font-weight: 700; text-decoration: underline; margin: 8px 0 6px; font-size: 13px; }
-        .rule { border: 0; border-top: 1px solid #93c5fd; margin: 8px 0; }
+        .rule { border: 0; border-top: 1px solid #7eb6dc; margin: 8px 0; }
         .instructions { margin: 0; padding-left: 18px; font-size: 11px; line-height: 1.35; }
-        .centre { text-align: center; font-size: 11px; line-height: 1.35; margin: 0 0 6px; }
-        .centre strong { font-size: 11.5px; }
-        .social { margin-top: 8px; text-align: center; }
+        .centre { text-align: center; font-size: 10.5px; line-height: 1.32; margin: 0 0 6px; }
+        .centre strong { font-size: 11px; }
+        .social { margin-top: 6px; text-align: center; }
         .social img { width: 100%; height: auto; display: block; }
         @media print {
             body { background: #fff; }
             .toolbar { display: none; }
-            .sheet { padding: 0; gap: 12px; }
+            .sheet { padding: 0; gap: 10px; }
             .card { box-shadow: none; break-inside: avoid; }
+            * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         }
     </style>
 </head>
@@ -138,7 +149,7 @@ $issuerSign = (defined('APP_URL') ? rtrim((string) APP_URL, '/') : '') . '/asset
             </div>
         </article>
 
-        <article class="card">
+        <article class="card card-back">
             <div class="back">
                 <div class="row"><div class="label">Aadhaar No.<span class="hi">आधार नंबर</span></div><div>:</div><div class="value"><?php echo $show($aadhaar); ?></div></div>
                 <div class="label" style="margin-top:8px;">Emp. Contact Details<span class="hi">कर्मचारी का पता</span></div>
