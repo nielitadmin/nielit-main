@@ -99,22 +99,22 @@ $issuerSign = (defined('APP_URL') ? rtrim((string) APP_URL, '/') : '') . '/asset
         .front-top .org,
         .front-top .org-sub { position: relative; z-index: 1; }
         .front-top img.logo { width: 156px; height: auto; }
-        .org { margin: 8px auto 0; max-width: 330px; color: #12386c; font-weight: 700; font-size: 12px; line-height: 1.3; }
-        .org-sub { margin: 6px auto 0; max-width: 330px; font-size: 10.5px; line-height: 1.35; color: #16324f; }
+        .org { margin: 8px auto 0; max-width: 342px; color: #12386c; font-weight: 700; font-size: 14px; line-height: 1.3; }
+        .org-sub { margin: 6px auto 0; max-width: 342px; font-size: 12.5px; line-height: 1.35; color: #16324f; }
         .photo-wrap { width: 118px; height: 140px; margin: -48px auto 0; background: #fff; border-radius: 3px; overflow: hidden; border: 3px solid #fff; position: relative; z-index: 1; box-shadow: 0 6px 14px rgba(20, 55, 90, 0.22); }
         .photo-wrap img { width: 100%; height: 100%; object-fit: cover; }
         .photo-empty { height: 100%; display: flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 12px; background: #f8fafc; }
         .bar { height: 8px; background: linear-gradient(90deg, #3f8fbe 0%, #8ec8e6 50%, #3f8fbe 100%); margin-top: 12px; }
         .front-body { padding: 14px 22px 16px; background: #fff; flex: 1; display: flex; flex-direction: column; }
-        .row { display: grid; grid-template-columns: 112px 12px 1fr; gap: 2px; margin-bottom: 8px; align-items: start; }
-        .label { font-weight: 700; font-size: 13px; color: #111; }
-        .hi { display: block; color: #1d4ed8; font-size: 10px; font-weight: 600; }
-        .value { font-weight: 700; font-size: 13px; overflow-wrap: anywhere; }
+        .row { display: grid; grid-template-columns: 132px 14px 1fr; gap: 2px; margin-bottom: 9px; align-items: start; }
+        .label { font-weight: 700; font-size: 16px; color: #111; }
+        .hi { display: block; color: #1d4ed8; font-size: 12px; font-weight: 600; }
+        .value { font-weight: 700; font-size: 16px; overflow-wrap: anywhere; }
         .signs { display: flex; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 18px; }
         .sign { width: 46%; text-align: center; }
         .sign img { max-width: 100%; max-height: 42px; object-fit: contain; }
         .sign .line { min-height: 42px; }
-        .sign .cap { color: #1d4ed8; font-size: 10px; margin-top: 2px; }
+        .sign .cap { color: #1d4ed8; font-size: 12px; margin-top: 2px; }
         .card-back {
             background:
                 radial-gradient(90% 36% at 50% 0%, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 68%),
@@ -127,17 +127,17 @@ $issuerSign = (defined('APP_URL') ? rtrim((string) APP_URL, '/') : '') . '/asset
                 radial-gradient(90% 36% at 50% 0%, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 68%),
                 linear-gradient(180deg, #eef8fd 0%, #c9e6f5 100%);
         }
-        .back-row { display: grid; grid-template-columns: 148px 1fr; gap: 8px; margin-bottom: 7px; align-items: start; }
-        .back-label { font-weight: 700; font-size: 12px; line-height: 1.25; }
-        .back-label span { display: block; color: #1d4ed8; font-size: 10px; font-weight: 600; }
-        .back-value { font-weight: 700; font-size: 12px; line-height: 1.3; overflow-wrap: anywhere; }
-        .back-heading { font-weight: 700; font-size: 12px; margin: 8px 0 6px; }
-        .back-heading span { display: block; color: #1d4ed8; font-size: 10px; }
-        .section-title { text-align: center; color: #1d4ed8; font-weight: 700; text-decoration: underline; margin: 8px 0 6px; font-size: 13px; }
+        .back-row { display: grid; grid-template-columns: 168px 1fr; gap: 8px; margin-bottom: 8px; align-items: start; }
+        .back-label { font-weight: 700; font-size: 14px; line-height: 1.25; }
+        .back-label span { display: block; color: #1d4ed8; font-size: 12px; font-weight: 600; }
+        .back-value { font-weight: 700; font-size: 14px; line-height: 1.3; overflow-wrap: anywhere; }
+        .back-heading { font-weight: 700; font-size: 14px; margin: 8px 0 6px; }
+        .back-heading span { display: block; color: #1d4ed8; font-size: 12px; }
+        .section-title { text-align: center; color: #1d4ed8; font-weight: 700; text-decoration: underline; margin: 8px 0 6px; font-size: 15px; }
         .rule { border: 0; border-top: 1px solid #7eb6dc; margin: 10px 0 8px; }
-        .instructions { margin: 0; padding-left: 18px; font-size: 11px; line-height: 1.4; }
-        .centre { text-align: center; font-size: 11px; line-height: 1.35; margin: 0 0 7px; }
-        .centre strong { font-size: 11.5px; }
+        .instructions { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.4; }
+        .centre { text-align: center; font-size: 12.5px; line-height: 1.35; margin: 0 0 7px; }
+        .centre strong { font-size: 13px; }
         .social { margin-top: 8px; text-align: center; }
         .social img { width: 100%; height: auto; display: block; }
         @media print {
