@@ -104,7 +104,7 @@ if ($centreKey !== '') {
         .pattern {
             position: absolute;
             inset: 0;
-            background-image: repeating-linear-gradient(-22deg, rgba(63, 132, 184, 0.07) 0, rgba(63, 132, 184, 0.07) 0.25mm, transparent 0.25mm, transparent 2.1mm);
+            background-image: repeating-linear-gradient(-22deg, rgba(63, 132, 184, 0.10) 0, rgba(63, 132, 184, 0.10) 0.22mm, transparent 0.22mm, transparent 2mm);
             pointer-events: none;
         }
         .front-head {
@@ -132,19 +132,19 @@ if ($centreKey !== '') {
         }
         .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .photo-empty { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 6pt; color: #7b93a8; background: #eef5fa; }
-        .front-body { position: relative; z-index: 1; padding: 12.2mm 3.2mm 3.2mm; height: 54.1mm; }
-        .row { display: grid; grid-template-columns: 18.2mm 2.2mm 1fr; align-items: start; margin-bottom: 0.55mm; }
+        .front-body { position: relative; z-index: 1; padding: 11.8mm 3.2mm 3.4mm; height: 54.1mm; }
+        .row { display: grid; grid-template-columns: 18.2mm 2.2mm 1fr; align-items: start; margin-bottom: 0.35mm; }
         .lab { font-size: 6.4pt; font-weight: 700; line-height: 1.05; color: #16324f; }
         .lab span, .hi { display: block; margin-top: 0.15mm; font-family: "Noto Sans Devanagari", "Noto Sans", sans-serif; font-size: 5.3pt; font-weight: 600; color: #1d4f91; line-height: 1.05; }
         .colon { font-size: 6.4pt; font-weight: 700; line-height: 1.05; }
         .val { font-size: 6.6pt; font-weight: 600; line-height: 1.15; color: #12283c; overflow-wrap: anywhere; }
         .val.name { font-size: 9pt; font-weight: 700; line-height: 1.1; }
-        .signs { display: flex; justify-content: space-between; gap: 3mm; margin-top: 1.1mm; }
+        .signs { display: flex; justify-content: space-between; gap: 3mm; margin-top: 0.7mm; }
         .sign { width: 22mm; text-align: center; }
-        .sign .line { height: 5.4mm; display: flex; align-items: flex-end; justify-content: center; }
-        .sign img { max-width: 20mm; max-height: 5.2mm; object-fit: contain; }
+        .sign .line { height: 4.6mm; display: flex; align-items: flex-end; justify-content: center; }
+        .sign img { max-width: 20mm; max-height: 4.4mm; object-fit: contain; }
         .sign .cap { margin-top: 0.3mm; font-family: "Noto Sans Devanagari", "Noto Sans", sans-serif; font-size: 5.2pt; color: #1d4f91; line-height: 1.1; }
-        .back-body { position: relative; z-index: 1; height: 100%; padding: 3.2mm 3.2mm 3.4mm; display: flex; flex-direction: column; }
+        .back-body { position: relative; z-index: 1; height: 100%; padding: 3.2mm 3.2mm 3.6mm; display: flex; flex-direction: column; }
         .back-kicker { text-align: center; font-size: 6.4pt; font-weight: 700; color: #12386c; }
         .back-kicker span { display: block; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5.3pt; color: #1d4f91; }
         .back-row { display: grid; grid-template-columns: 22mm 1fr; gap: 1.2mm; margin-top: 1.5mm; align-items: start; }
