@@ -86,12 +86,12 @@ $issuerSign = (defined('APP_URL') ? rtrim((string) APP_URL, '/') : '') . '/asset
         .photo-wrap img { width: 100%; height: 100%; object-fit: cover; }
         .photo-empty { height: 100%; display: flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 12px; background: #f8fafc; }
         .bar { height: 8px; background: linear-gradient(90deg, #5aa6d4, #8ec8ea); margin-top: 12px; }
-        .front-body { padding: 14px 22px 16px; background: #fff; flex: 1; }
+        .front-body { padding: 14px 22px 16px; background: #fff; flex: 1; display: flex; flex-direction: column; }
         .row { display: grid; grid-template-columns: 112px 12px 1fr; gap: 2px; margin-bottom: 8px; align-items: start; }
         .label { font-weight: 700; font-size: 13px; color: #111; }
         .hi { display: block; color: #1d4ed8; font-size: 10px; font-weight: 600; }
         .value { font-weight: 700; font-size: 13px; overflow-wrap: anywhere; }
-        .signs { display: flex; justify-content: space-between; gap: 12px; margin-top: 18px; }
+        .signs { display: flex; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 18px; }
         .sign { width: 46%; text-align: center; }
         .sign img { max-width: 100%; max-height: 42px; object-fit: contain; }
         .sign .line { min-height: 42px; }
