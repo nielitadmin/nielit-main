@@ -62,45 +62,54 @@ $issuerSign = (defined('APP_URL') ? rtrim((string) APP_URL, '/') : '') . '/asset
         body { margin: 0; background: #d9e3ee; font-family: Arial, "Nirmala UI", sans-serif; color: #111; }
         .toolbar { display: flex; gap: 8px; justify-content: center; padding: 16px; }
         .toolbar button, .toolbar a { border: 0; background: #0d3b66; color: #fff; padding: 8px 14px; border-radius: 6px; text-decoration: none; cursor: pointer; }
-        .sheet { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; padding: 0 16px 32px; }
+        .sheet { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; align-items: stretch; padding: 0 16px 32px; }
         .card {
-            width: 340px;
-            height: 538px;
+            width: 378px;
+            min-height: 620px;
             background: #fff;
-            border: 1px solid #b7c6d6;
-            border-radius: 8px;
+            border: 1px solid #9eb6c9;
+            border-radius: 10px;
             overflow: hidden;
             position: relative;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+            display: flex;
+            flex-direction: column;
         }
-        .front-top { background: #8ec4e8; text-align: center; padding: 14px 16px 54px; }
-        .front-top img.logo { width: 148px; height: auto; }
-        .org { margin-top: 6px; color: #163e78; font-weight: 700; font-size: 11px; line-height: 1.28; letter-spacing: 0.1px; }
-        .org-sub { margin-top: 5px; font-size: 10px; line-height: 1.3; color: #1a1a1a; }
-        .photo-wrap { width: 112px; height: 132px; margin: -42px auto 0; background: #fff; border-radius: 4px; overflow: hidden; border: 2px solid #fff; }
+        .front-top {
+            background: linear-gradient(180deg, #4f9fd0 0%, #7ebce0 48%, #b7ddf1 100%);
+            text-align: center;
+            padding: 16px 18px 62px;
+        }
+        .front-top img.logo { width: 156px; height: auto; }
+        .org { margin: 8px auto 0; max-width: 330px; color: #12386c; font-weight: 700; font-size: 12px; line-height: 1.3; }
+        .org-sub { margin: 6px auto 0; max-width: 330px; font-size: 10.5px; line-height: 1.35; color: #16324f; }
+        .photo-wrap { width: 118px; height: 140px; margin: -48px auto 0; background: #fff; border-radius: 3px; overflow: hidden; border: 3px solid #fff; position: relative; z-index: 1; }
         .photo-wrap img { width: 100%; height: 100%; object-fit: cover; }
         .photo-empty { height: 100%; display: flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 12px; background: #f8fafc; }
-        .bar { height: 7px; background: #7eb6dc; margin-top: 12px; }
-        .front-body { padding: 12px 18px 14px; background: #fff; }
-        .row { display: grid; grid-template-columns: 108px 10px 1fr; gap: 2px; margin-bottom: 7px; align-items: start; }
+        .bar { height: 8px; background: linear-gradient(90deg, #5aa6d4, #8ec8ea); margin-top: 12px; }
+        .front-body { padding: 14px 22px 16px; background: #fff; flex: 1; }
+        .row { display: grid; grid-template-columns: 112px 12px 1fr; gap: 2px; margin-bottom: 8px; align-items: start; }
         .label { font-weight: 700; font-size: 13px; color: #111; }
         .hi { display: block; color: #1d4ed8; font-size: 10px; font-weight: 600; }
-        .value { font-weight: 700; font-size: 13px; }
-        .signs { display: flex; justify-content: space-between; gap: 12px; margin-top: 16px; }
+        .value { font-weight: 700; font-size: 13px; overflow-wrap: anywhere; }
+        .signs { display: flex; justify-content: space-between; gap: 12px; margin-top: 18px; }
         .sign { width: 46%; text-align: center; }
-        .sign img { max-width: 100%; max-height: 40px; object-fit: contain; }
-        .sign .line { min-height: 40px; }
+        .sign img { max-width: 100%; max-height: 42px; object-fit: contain; }
+        .sign .line { min-height: 42px; }
         .sign .cap { color: #1d4ed8; font-size: 10px; margin-top: 2px; }
-        .card-back { background: #d7ecf8; }
-        .back { padding: 16px 16px 12px; height: 100%; background: #d7ecf8; }
-        .back .row { grid-template-columns: 128px 10px 1fr; margin-bottom: 5px; }
-        .back .label, .back .value { font-size: 12px; }
+        .card-back { background: linear-gradient(180deg, #f4fbfe 0%, #d5ecf8 100%); }
+        .back { padding: 18px 18px 14px; background: linear-gradient(180deg, #f4fbfe 0%, #d5ecf8 100%); flex: 1; }
+        .back-row { display: grid; grid-template-columns: 148px 1fr; gap: 8px; margin-bottom: 7px; align-items: start; }
+        .back-label { font-weight: 700; font-size: 12px; line-height: 1.25; }
+        .back-label span { display: block; color: #1d4ed8; font-size: 10px; font-weight: 600; }
+        .back-value { font-weight: 700; font-size: 12px; line-height: 1.3; overflow-wrap: anywhere; }
+        .back-heading { font-weight: 700; font-size: 12px; margin: 8px 0 6px; }
+        .back-heading span { display: block; color: #1d4ed8; font-size: 10px; }
         .section-title { text-align: center; color: #1d4ed8; font-weight: 700; text-decoration: underline; margin: 8px 0 6px; font-size: 13px; }
-        .rule { border: 0; border-top: 1px solid #7eb6dc; margin: 8px 0; }
-        .instructions { margin: 0; padding-left: 18px; font-size: 11px; line-height: 1.35; }
-        .centre { text-align: center; font-size: 10.5px; line-height: 1.32; margin: 0 0 6px; }
-        .centre strong { font-size: 11px; }
-        .social { margin-top: 6px; text-align: center; }
+        .rule { border: 0; border-top: 1px solid #7eb6dc; margin: 10px 0 8px; }
+        .instructions { margin: 0; padding-left: 18px; font-size: 11px; line-height: 1.4; }
+        .centre { text-align: center; font-size: 11px; line-height: 1.35; margin: 0 0 7px; }
+        .centre strong { font-size: 11.5px; }
+        .social { margin-top: 8px; text-align: center; }
         .social img { width: 100%; height: auto; display: block; }
         @media print {
             body { background: #fff; }
@@ -151,12 +160,12 @@ $issuerSign = (defined('APP_URL') ? rtrim((string) APP_URL, '/') : '') . '/asset
 
         <article class="card card-back">
             <div class="back">
-                <div class="row"><div class="label">Aadhaar No.<span class="hi">आधार नंबर</span></div><div>:</div><div class="value"><?php echo $show($aadhaar); ?></div></div>
-                <div class="label" style="margin-top:8px;">Emp. Contact Details<span class="hi">कर्मचारी का पता</span></div>
-                <div class="row"><div class="label">Address</div><div>:</div><div class="value"><?php echo nl2br($show($staff['address'] ?? '')); ?></div></div>
-                <div class="row"><div class="label">Mobile No.<span class="hi">दूरभाष नं</span></div><div>:</div><div class="value"><?php echo $show($staff['phone'] ?? ''); ?></div></div>
-                <div class="row"><div class="label">Emergency Contact No.<span class="hi">आपातकाल संपर्क नंबर</span></div><div>:</div><div class="value"><?php echo $show($staff['emergency_phone'] ?? ''); ?></div></div>
-                <div class="row"><div class="label">Email ID<span class="hi">ईमेल आईडी</span></div><div>:</div><div class="value"><?php echo $show($staff['email'] ?? ''); ?></div></div>
+                <div class="back-row"><div class="back-label">Aadhaar No.<span>आधार नंबर</span></div><div class="back-value">: <?php echo $show($aadhaar); ?></div></div>
+                <div class="back-heading">Emp. Contact Details<span>कर्मचारी का पता</span></div>
+                <div class="back-row"><div class="back-label">Address</div><div class="back-value">: <?php echo nl2br($show($staff['address'] ?? '')); ?></div></div>
+                <div class="back-row"><div class="back-label">Mobile No.<span>दूरभाष नं</span></div><div class="back-value">: <?php echo $show($staff['phone'] ?? ''); ?></div></div>
+                <div class="back-row"><div class="back-label">Emergency Contact No.<span>आपातकाल संपर्क नंबर</span></div><div class="back-value">: <?php echo $show($staff['emergency_phone'] ?? ''); ?></div></div>
+                <div class="back-row"><div class="back-label">Email ID<span>ईमेल आईडी</span></div><div class="back-value">: <?php echo $show($staff['email'] ?? ''); ?></div></div>
                 <hr class="rule">
                 <div class="section-title">INSTRUCTION</div>
                 <ul class="instructions">
