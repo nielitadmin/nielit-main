@@ -82,6 +82,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'save_
             $success_message = $result['message'] . ' ' . $photoResult['message'];
         }
     }
+    if ($result['success'] && empty($error_message) && !empty($_FILES['signature']['name'])) {
+        $signResult = uploadStaffSignature($conn, $facultyId, $_FILES['signature']);
+        if (!$signResult['success']) {
+            $error_message = $signResult['message'];
+        } elseif ($signResult['message'] !== '') {
+            $success_message = trim(($success_message ?? $result['message']) . ' ' . $signResult['message']);
+        }
+    }
     if ($result['success'] && empty($error_message)) {
         if (empty($success_message)) {
             $success_message = $result['message'];
@@ -99,7 +107,7 @@ function staffFieldValue(array $staff, string $key, string $col): string
         return htmlspecialchars(trim((string) $_POST[$key]), ENT_QUOTES, 'UTF-8');
     }
     $val = $staff[$col] ?? '';
-    if ($col === 'date_of_joining' && !empty($val)) {
+    if (in_array($col, ['date_of_joining', 'date_of_birth'], true) && !empty($val)) {
         return htmlspecialchars(date('Y-m-d', strtotime((string) $val)), ENT_QUOTES, 'UTF-8');
     }
     return htmlspecialchars(trim((string) $val), ENT_QUOTES, 'UTF-8');
@@ -262,6 +270,9 @@ function staffFieldValue(array $staff, string $key, string $col): string
                             <a href="generate_staff_profile_pdf.php?id=<?php echo $facultyId; ?>" target="_blank" class="btn btn-warning btn-sm">
                                 <i class="fas fa-file-pdf"></i> Download PDF
                             </a>
+                            <a href="staff_id_card.php?id=<?php echo $facultyId; ?>" target="_blank" class="btn btn-light btn-sm">
+                                <i class="fas fa-id-card"></i> ID Card
+                            </a>
                         </div>
                     </div>
                     <div style="min-width: 260px;">
@@ -280,6 +291,11 @@ function staffFieldValue(array $staff, string $key, string $col): string
                         <label class="form-label text-white mt-2 mb-1" for="profile_photo"><i class="fas fa-upload"></i> Upload passport photo</label>
                         <input type="file" class="form-control form-control-sm" id="profile_photo" name="profile_photo" accept="image/jpeg,image/png,image/jpg">
                         <div class="small opacity-75 mt-1">JPG/PNG, max 5 MB. Save profile after selecting.</div>
+                        <label class="form-label text-white mt-2 mb-1" for="signature"><i class="fas fa-signature"></i> Employee signature</label>
+                        <input type="file" class="form-control form-control-sm" id="signature" name="signature" accept="image/jpeg,image/png,image/jpg">
+                        <?php if (staffSignatureUrl($staff) !== ''): ?>
+                            <div class="small opacity-75 mt-1">Signature saved for the ID card.</div>
+                        <?php endif; ?>
                         <div class="d-flex justify-content-between small mt-2 mb-1">
                             <span>Profile completion</span>
                             <strong><?php echo $completion; ?>%</strong>

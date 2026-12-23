@@ -576,6 +576,9 @@ if ($count_result) {
                                         <a href="generate_staff_profile_pdf.php?id=<?php echo (int)$faculty['id']; ?>" target="_blank" class="btn btn-sm btn-outline-danger mt-1" title="Download profile PDF">
                                             <i class="fas fa-file-pdf"></i> PDF
                                         </a>
+                                        <a href="staff_id_card.php?id=<?php echo (int)$faculty['id']; ?>" target="_blank" class="btn btn-sm btn-outline-dark mt-1" title="Print staff ID card">
+                                            <i class="fas fa-id-card"></i> ID Card
+                                        </a>
                                     </td>
                                     <td>
                                         <?php if (!empty($faculty['email'])): ?>

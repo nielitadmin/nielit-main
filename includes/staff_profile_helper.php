@@ -42,6 +42,12 @@ if (!function_exists('ensureStaffProfileSchema')) {
             'awards_recognitions'      => 'TEXT DEFAULT NULL',
             'professional_memberships' => 'TEXT DEFAULT NULL',
             'profile_photo'            => 'VARCHAR(255) DEFAULT NULL',
+            'date_of_birth'            => 'DATE DEFAULT NULL',
+            'blood_group'              => 'VARCHAR(8) DEFAULT NULL',
+            'aadhaar_no'               => 'VARCHAR(12) DEFAULT NULL',
+            'address'                  => 'VARCHAR(500) DEFAULT NULL',
+            'emergency_phone'          => 'VARCHAR(20) DEFAULT NULL',
+            'signature_path'           => 'VARCHAR(255) DEFAULT NULL',
             'profile_updated_at'       => 'TIMESTAMP NULL DEFAULT NULL',
             'profile_token'            => 'VARCHAR(32) DEFAULT NULL',
             'profile_token_expires_at' => 'TIMESTAMP NULL DEFAULT NULL',
@@ -555,6 +561,11 @@ if (!function_exists('staffProfileFieldGroups')) {
                     'date_of_joining'   => ['label' => 'Date of Joining NIELIT', 'type' => 'date', 'required' => false, 'col' => 'date_of_joining'],
                     'email'             => ['label' => 'Official Email', 'type' => 'email', 'required' => false, 'col' => 'email'],
                     'phone'             => ['label' => 'Mobile Number', 'type' => 'tel', 'required' => false, 'col' => 'phone'],
+                    'date_of_birth'     => ['label' => 'Date of Birth', 'type' => 'date', 'required' => false, 'col' => 'date_of_birth'],
+                    'blood_group'       => ['label' => 'Blood Group', 'type' => 'select', 'required' => false, 'col' => 'blood_group', 'options' => ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']],
+                    'aadhaar_no'        => ['label' => 'Aadhaar No.', 'type' => 'text', 'required' => false, 'col' => 'aadhaar_no', 'placeholder' => '12 digits'],
+                    'address'           => ['label' => 'Address', 'type' => 'textarea', 'required' => false, 'col' => 'address', 'rows' => 2],
+                    'emergency_phone'   => ['label' => 'Emergency Contact No.', 'type' => 'tel', 'required' => false, 'col' => 'emergency_phone'],
                     'staff_category'    => ['label' => 'Staff Category', 'type' => 'select', 'required' => true, 'col' => 'staff_category', 'options' => [
                         'Faculty Staff', 'Scientists', 'Non S&T', 'Scientific and Technical Staff', 'Technical Staff',
                     ]],
@@ -643,6 +654,21 @@ if (!function_exists('saveStaffProfile')) {
                 }
                 if ($col === 'phone' && $value === null) {
                     $value = null;
+                }
+                if ($col === 'aadhaar_no' && $value !== null) {
+                    $value = preg_replace('/\D/', '', (string) $value);
+                    if ($value !== '' && strlen($value) !== 12) {
+                        return ['success' => false, 'message' => 'Aadhaar number must be 12 digits.'];
+                    }
+                    if ($value === '') {
+                        $value = null;
+                    }
+                }
+                if ($col === 'blood_group' && $value !== null) {
+                    $allowedBlood = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+                    if (!in_array($value, $allowedBlood, true)) {
+                        return ['success' => false, 'message' => 'Please select a valid blood group.'];
+                    }
                 }
                 if ($col === 'experience_years') {
                     $value = ($value !== null && is_numeric($value)) ? number_format((float) $value, 1, '.', '') : null;
@@ -801,6 +827,75 @@ if (!function_exists('uploadStaffProfilePhoto')) {
         $stmt->close();
 
         return ['success' => true, 'message' => 'Photo uploaded.', 'path' => $relative];
+    }
+}
+
+if (!function_exists('uploadStaffSignature')) {
+    /**
+     * @param array<string, mixed> $file
+     * @return array{success: bool, message: string, path?: string}
+     */
+    function uploadStaffSignature(mysqli $conn, int $facultyId, array $file): array
+    {
+        if (($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+            return ['success' => true, 'message' => ''];
+        }
+        if (($file['error'] ?? UPLOAD_ERR_OK) !== UPLOAD_ERR_OK) {
+            return ['success' => false, 'message' => 'Signature upload failed.'];
+        }
+
+        $tmp = (string) ($file['tmp_name'] ?? '');
+        $info = @getimagesize($tmp);
+        $mime = is_array($info) ? (string) ($info['mime'] ?? '') : '';
+        if (!in_array($mime, ['image/jpeg', 'image/png'], true)) {
+            return ['success' => false, 'message' => 'Signature must be JPG or PNG.'];
+        }
+        if (($file['size'] ?? 0) > 2 * 1024 * 1024) {
+            return ['success' => false, 'message' => 'Signature must be 2 MB or smaller.'];
+        }
+
+        $ext = $mime === 'image/png' ? 'png' : 'jpg';
+        $dir = __DIR__ . '/../uploads/staff_signatures/';
+        if (!is_dir($dir) && !mkdir($dir, 0755, true)) {
+            return ['success' => false, 'message' => 'Could not create signature upload folder.'];
+        }
+
+        $filename = 'sign_' . $facultyId . '_' . time() . '.' . $ext;
+        $dest = $dir . $filename;
+        if (!move_uploaded_file($tmp, $dest)) {
+            return ['success' => false, 'message' => 'Could not save uploaded signature.'];
+        }
+
+        $relative = 'uploads/staff_signatures/' . $filename;
+        $stmt = $conn->prepare('UPDATE faculty SET signature_path = ?, profile_updated_at = NOW() WHERE id = ?');
+        if (!$stmt) {
+            return ['success' => false, 'message' => 'Could not update signature path.'];
+        }
+        $stmt->bind_param('si', $relative, $facultyId);
+        if (!$stmt->execute()) {
+            $stmt->close();
+            return ['success' => false, 'message' => 'Could not save signature to profile.'];
+        }
+        $stmt->close();
+
+        return ['success' => true, 'message' => 'Signature uploaded.', 'path' => $relative];
+    }
+}
+
+if (!function_exists('staffSignatureUrl')) {
+    function staffSignatureUrl(?array $staff): string
+    {
+        $path = trim((string) ($staff['signature_path'] ?? ''));
+        if ($path === '') {
+            return '';
+        }
+        $relative = ltrim(str_replace('\\', '/', $path), '/');
+        $full = dirname(__DIR__) . '/' . $relative;
+        if (!is_file($full)) {
+            return '';
+        }
+        $base = defined('APP_URL') ? rtrim((string) APP_URL, '/') : '';
+        return $base . '/' . $relative;
     }
 }
 

@@ -72,6 +72,14 @@ if ($staff && $_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') 
                 $success_message = $result['message'] . ' ' . $photoResult['message'];
             }
         }
+        if ($result['success'] && empty($error_message) && !empty($_FILES['signature']['name'])) {
+            $signResult = uploadStaffSignature($conn, $facultyId, $_FILES['signature']);
+            if (!$signResult['success']) {
+                $error_message = $signResult['message'];
+            } elseif ($signResult['message'] !== '') {
+                $success_message = trim(($success_message ?? $result['message']) . ' ' . $signResult['message']);
+            }
+        }
         if ($result['success'] && empty($error_message)) {
             if (empty($success_message)) {
                 $success_message = $result['message'];
@@ -91,7 +99,7 @@ function publicStaffFieldValue(array $staff, string $key, string $col): string
         return htmlspecialchars(trim((string) $_POST[$key]), ENT_QUOTES, 'UTF-8');
     }
     $val = $staff[$col] ?? '';
-    if ($col === 'date_of_joining' && !empty($val)) {
+    if (in_array($col, ['date_of_joining', 'date_of_birth'], true) && !empty($val)) {
         return htmlspecialchars(date('Y-m-d', strtotime((string) $val)), ENT_QUOTES, 'UTF-8');
     }
     return htmlspecialchars(trim((string) $val), ENT_QUOTES, 'UTF-8');
@@ -586,6 +594,10 @@ function publicStaffFieldValue(array $staff, string $key, string $col): string
                                 <input type="file" class="form-control" id="profile_photo" name="profile_photo" accept="image/jpeg,image/png,image/jpg">
                             </div>
                             <div class="small text-muted mt-2">Used on your official PDF profile</div>
+                            <div class="file-input-wrap mt-3">
+                                <label class="form-label" for="signature">Upload signature (JPG/PNG, max 2 MB)</label>
+                                <input type="file" class="form-control" id="signature" name="signature" accept="image/jpeg,image/png,image/jpg">
+                            </div>
                         </div>
                     </div>
                     <div class="col-md-8">
