@@ -147,16 +147,16 @@ if ($centreKey !== '') {
         .back-body { position: relative; z-index: 1; height: 100%; padding: 3.2mm 3.2mm 3.6mm; display: flex; flex-direction: column; }
         .back-kicker { text-align: center; font-size: 6.4pt; font-weight: 700; color: #12386c; }
         .back-kicker span { display: block; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5.3pt; color: #1d4f91; }
-        .back-row { display: grid; grid-template-columns: 22mm 1fr; gap: 1.2mm; margin-top: 1.5mm; align-items: start; }
+        .back-row { display: grid; grid-template-columns: 22mm 1fr; gap: 1.2mm; margin-top: 1.05mm; align-items: start; }
         .back-val { font-size: 6.5pt; font-weight: 600; line-height: 1.2; }
-        .email { margin-top: 1.5mm; }
+        .email { margin-top: 1.05mm; }
         .email .back-val { margin-top: 0.4mm; white-space: nowrap; font-size: 6pt; }
-        .rule { border: 0; border-top: 0.25mm solid #8eb9d6; margin: 2mm 0 1.4mm; }
+        .rule { border: 0; border-top: 0.25mm solid #8eb9d6; margin: 1.5mm 0 1.1mm; }
         .section { text-align: center; font-size: 6.6pt; font-weight: 700; color: #1d4f91; letter-spacing: 0.2pt; }
         .instructions { margin: 1mm 0 0; padding-left: 3.4mm; font-size: 5.6pt; line-height: 1.28; }
-        .centre { margin-top: 1.2mm; text-align: center; font-size: 5.8pt; line-height: 1.28; }
+        .centre { margin-top: 0.8mm; text-align: center; font-size: 5.8pt; line-height: 1.28; }
         .centre strong { display: block; font-size: 6.3pt; }
-        .website { margin-top: auto; text-align: center; font-size: 5.5pt; font-weight: 600; }
+        .website { margin-top: auto; margin-bottom: 0; text-align: center; font-size: 5.5pt; font-weight: 600; line-height: 1.2; }
         @media screen {
             .sheet { zoom: 1.7; }
             .card { box-shadow: 0 8px 18px rgba(18, 48, 78, 0.18); }
@@ -234,7 +234,7 @@ if ($centreKey !== '') {
                     <li>In case of loss, duplicate Card will be issued on payment of Rs. 200/-.</li>
                     <li>Loss of card needs to be reported to the police station.</li>
                 </ul>
-                <div class="section" style="margin-top:1.6mm;">ADDRESS</div>
+                <div class="section" style="margin-top:1.1mm;">ADDRESS</div>
                 <?php if ($centre): ?>
                     <p class="centre"><strong><?php echo $h($centre['title']); ?></strong><?php echo $h($centre['address']); ?><br>Phone: <?php echo $h($centre['phone']); ?></p>
                 <?php elseif ($centreKey !== ''): ?>
