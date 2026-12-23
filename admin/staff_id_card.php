@@ -62,7 +62,7 @@ $issuerSign = (defined('APP_URL') ? rtrim((string) APP_URL, '/') : '') . '/asset
         .toolbar { display: flex; gap: 8px; justify-content: center; padding: 16px; }
         .toolbar button, .toolbar a { border: 0; background: #0d3b66; color: #fff; padding: 8px 14px; border-radius: 6px; text-decoration: none; cursor: pointer; }
         .sheet { display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; padding: 0 16px 32px; }
-        .card { width: 320px; min-height: 508px; background: #fff; border-radius: 18px; overflow: hidden; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12); position: relative; }
+        .card { width: 360px; min-height: 560px; background: #fff; border-radius: 18px; overflow: hidden; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12); position: relative; }
         .front-top { background: linear-gradient(180deg, #d7eefc 0%, #f7fbfe 100%); text-align: center; padding: 16px 14px 58px; }
         .front-top img.logo { width: 78px; height: auto; }
         .org { margin-top: 6px; color: #1d4f91; font-weight: 700; font-size: 11px; line-height: 1.25; }
@@ -81,13 +81,14 @@ $issuerSign = (defined('APP_URL') ? rtrim((string) APP_URL, '/') : '') . '/asset
         .sign img { max-width: 100%; max-height: 42px; object-fit: contain; }
         .sign .line { min-height: 42px; }
         .sign .cap { color: #2563eb; font-size: 10px; margin-top: 2px; }
-        .back { padding: 16px 16px 12px; }
-        .back .row { grid-template-columns: 118px 10px 1fr; }
-        .section-title { text-align: center; color: #1d4ed8; font-weight: 700; text-decoration: underline; margin: 10px 0 6px; font-size: 13px; }
-        .rule { border: 0; border-top: 1px solid #93c5fd; margin: 10px 0; }
+        .back { padding: 16px 16px 14px; }
+        .back .row { grid-template-columns: 132px 10px 1fr; margin-bottom: 6px; }
+        .back .label, .back .value { font-size: 12px; }
+        .section-title { text-align: center; color: #1d4ed8; font-weight: 700; text-decoration: underline; margin: 8px 0 6px; font-size: 13px; }
+        .rule { border: 0; border-top: 1px solid #93c5fd; margin: 8px 0; }
         .instructions { margin: 0; padding-left: 18px; font-size: 11px; line-height: 1.35; }
-        .centre { text-align: center; font-size: 10.5px; line-height: 1.35; margin: 0 0 7px; }
-        .centre strong { font-size: 11px; }
+        .centre { text-align: center; font-size: 11px; line-height: 1.35; margin: 0 0 6px; }
+        .centre strong { font-size: 11.5px; }
         .social { display: flex; justify-content: space-between; gap: 4px; margin-top: 8px; font-size: 9px; font-weight: 700; }
         @media print {
             body { background: #fff; }
