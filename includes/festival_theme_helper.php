@@ -1157,7 +1157,7 @@ if (!function_exists('injectFestivalThemeCSS')) {
         $bannerPhoto = '';
         foreach (['jpg', 'jpeg', 'png', 'webp'] as $ext) {
             $candidate = $bannerDir . '/' . $pack['key'] . '.' . $ext;
-            if (is_file($candidate)) {
+            if (festivalThemeBannerFileIsImage($candidate)) {
                 $bannerPhoto = $appUrl . '/assets/images/festival-banners/' . $pack['key'] . '.' . $ext;
                 break;
             }
@@ -1269,6 +1269,31 @@ if (!function_exists('emitFestivalThemeHead')) {
     }
 }
 
+if (!function_exists('festivalThemeBannerFileIsImage')) {
+    function festivalThemeBannerFileIsImage(string $path): bool
+    {
+        if (!is_file($path)) {
+            return false;
+        }
+        $fh = fopen($path, 'rb');
+        if (!$fh) {
+            return false;
+        }
+        $head = fread($fh, 12);
+        fclose($fh);
+        if (!is_string($head) || strlen($head) < 12) {
+            return false;
+        }
+        if (strncmp($head, "\xFF\xD8\xFF", 3) === 0) {
+            return true;
+        }
+        if (strncmp($head, "\x89PNG\r\n\x1a\n", 8) === 0) {
+            return true;
+        }
+        return strncmp($head, 'RIFF', 4) === 0 && substr($head, 8, 4) === 'WEBP';
+    }
+}
+
 if (!function_exists('festivalThemeBannerPhotoUrl')) {
     function festivalThemeBannerPhotoUrl(array $pack): string
     {
@@ -1280,7 +1305,7 @@ if (!function_exists('festivalThemeBannerPhotoUrl')) {
         $bannerDir = __DIR__ . '/../assets/images/festival-banners';
         foreach (['jpg', 'jpeg', 'png', 'webp'] as $ext) {
             $candidate = $bannerDir . '/' . $key . '.' . $ext;
-            if (is_file($candidate)) {
+            if (festivalThemeBannerFileIsImage($candidate)) {
                 return $appUrl . '/assets/images/festival-banners/' . $key . '.' . $ext;
             }
         }
