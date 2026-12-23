@@ -48,6 +48,7 @@ if (!empty($staff['date_of_birth'])) {
 }
 $aadhaar = preg_replace('/\D/', '', (string) ($staff['aadhaar_no'] ?? ''));
 $logoUrl = (defined('APP_URL') ? rtrim((string) APP_URL, '/') : '') . '/assets/images/bhubaneswar_logo.png';
+$socialUrl = (defined('APP_URL') ? rtrim((string) APP_URL, '/') : '') . '/assets/images/id-card-social.png';
 $issuerSign = (defined('APP_URL') ? rtrim((string) APP_URL, '/') : '') . '/assets/images/id-card-issuing-signature.png';
 ?>
 <!DOCTYPE html>
@@ -63,9 +64,9 @@ $issuerSign = (defined('APP_URL') ? rtrim((string) APP_URL, '/') : '') . '/asset
         .toolbar button, .toolbar a { border: 0; background: #0d3b66; color: #fff; padding: 8px 14px; border-radius: 6px; text-decoration: none; cursor: pointer; }
         .sheet { display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; padding: 0 16px 32px; }
         .card { width: 360px; min-height: 560px; background: #fff; border-radius: 18px; overflow: hidden; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12); position: relative; }
-        .front-top { background: linear-gradient(180deg, #d7eefc 0%, #f7fbfe 100%); text-align: center; padding: 16px 14px 58px; }
-        .front-top img.logo { width: 78px; height: auto; }
-        .org { margin-top: 6px; color: #1d4f91; font-weight: 700; font-size: 11px; line-height: 1.25; }
+        .front-top { background: linear-gradient(180deg, #d7eefc 0%, #f7fbfe 100%); text-align: center; padding: 12px 14px 62px; }
+        .front-top img.logo { width: 156px; height: auto; }
+        .org { margin-top: 4px; color: #1d4f91; font-weight: 700; font-size: 11px; line-height: 1.25; }
         .org-sub { margin-top: 4px; font-size: 10px; line-height: 1.3; color: #1e293b; }
         .photo-wrap { width: 118px; height: 138px; margin: -46px auto 0; background: #fff; border-radius: 14px; overflow: hidden; border: 3px solid #fff; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12); }
         .photo-wrap img { width: 100%; height: 100%; object-fit: cover; }
@@ -89,7 +90,8 @@ $issuerSign = (defined('APP_URL') ? rtrim((string) APP_URL, '/') : '') . '/asset
         .instructions { margin: 0; padding-left: 18px; font-size: 11px; line-height: 1.35; }
         .centre { text-align: center; font-size: 11px; line-height: 1.35; margin: 0 0 6px; }
         .centre strong { font-size: 11.5px; }
-        .social { display: flex; justify-content: space-between; gap: 4px; margin-top: 8px; font-size: 9px; font-weight: 700; }
+        .social { margin-top: 8px; text-align: center; }
+        .social img { width: 100%; height: auto; display: block; }
         @media print {
             body { background: #fff; }
             .toolbar { display: none; }
@@ -157,10 +159,7 @@ $issuerSign = (defined('APP_URL') ? rtrim((string) APP_URL, '/') : '') . '/asset
                 <p class="centre"><strong>NIELIT Raipur Centre</strong> – 2nd Floor, CBD Building, Nava Raipur Atal Nagar, Chhattisgarh- 492013<br>Phone: 0771-2990566</p>
                 <p class="centre">Website: www.nielit.gov.in/bhubaneswar/index.php</p>
                 <div class="social">
-                    <span>BHU.NIELIT</span>
-                    <span>Bhu.nielit</span>
-                    <span>@NielitB</span>
-                    <span>@NIELITBhubaneswar</span>
+                    <img src="<?php echo $h($socialUrl); ?>" alt="BHU.NIELIT, Bhu.nielit, @NielitB, @NIELITBhubaneswar">
                 </div>
             </div>
         </article>
