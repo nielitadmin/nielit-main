@@ -67,25 +67,44 @@ $issuerSign = (defined('APP_URL') ? rtrim((string) APP_URL, '/') : '') . '/asset
             width: 378px;
             min-height: 620px;
             background: #fff;
-            border: 1px solid #9eb6c9;
+            border: 1px solid #8eafc6;
             border-radius: 10px;
             overflow: hidden;
             position: relative;
             display: flex;
             flex-direction: column;
+            box-shadow: 0 10px 24px rgba(24, 64, 102, 0.16);
         }
         .front-top {
-            background: linear-gradient(180deg, #4f9fd0 0%, #7ebce0 48%, #b7ddf1 100%);
+            position: relative;
+            overflow: hidden;
+            background:
+                radial-gradient(120% 78% at 50% -18%, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0) 56%),
+                linear-gradient(165deg, #3f8fbe 0%, #5aa6d0 48%, #78b9dc 100%);
             text-align: center;
             padding: 16px 18px 62px;
         }
+        .front-top::before {
+            content: "";
+            position: absolute;
+            top: -46%;
+            left: -28%;
+            width: 72%;
+            height: 150%;
+            background: linear-gradient(118deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0));
+            transform: rotate(14deg);
+            pointer-events: none;
+        }
+        .front-top img.logo,
+        .front-top .org,
+        .front-top .org-sub { position: relative; z-index: 1; }
         .front-top img.logo { width: 156px; height: auto; }
         .org { margin: 8px auto 0; max-width: 330px; color: #12386c; font-weight: 700; font-size: 12px; line-height: 1.3; }
         .org-sub { margin: 6px auto 0; max-width: 330px; font-size: 10.5px; line-height: 1.35; color: #16324f; }
-        .photo-wrap { width: 118px; height: 140px; margin: -48px auto 0; background: #fff; border-radius: 3px; overflow: hidden; border: 3px solid #fff; position: relative; z-index: 1; }
+        .photo-wrap { width: 118px; height: 140px; margin: -48px auto 0; background: #fff; border-radius: 3px; overflow: hidden; border: 3px solid #fff; position: relative; z-index: 1; box-shadow: 0 6px 14px rgba(20, 55, 90, 0.22); }
         .photo-wrap img { width: 100%; height: 100%; object-fit: cover; }
         .photo-empty { height: 100%; display: flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 12px; background: #f8fafc; }
-        .bar { height: 8px; background: linear-gradient(90deg, #5aa6d4, #8ec8ea); margin-top: 12px; }
+        .bar { height: 8px; background: linear-gradient(90deg, #3f8fbe 0%, #8ec8e6 50%, #3f8fbe 100%); margin-top: 12px; }
         .front-body { padding: 14px 22px 16px; background: #fff; flex: 1; display: flex; flex-direction: column; }
         .row { display: grid; grid-template-columns: 112px 12px 1fr; gap: 2px; margin-bottom: 8px; align-items: start; }
         .label { font-weight: 700; font-size: 13px; color: #111; }
@@ -96,8 +115,18 @@ $issuerSign = (defined('APP_URL') ? rtrim((string) APP_URL, '/') : '') . '/asset
         .sign img { max-width: 100%; max-height: 42px; object-fit: contain; }
         .sign .line { min-height: 42px; }
         .sign .cap { color: #1d4ed8; font-size: 10px; margin-top: 2px; }
-        .card-back { background: linear-gradient(180deg, #f4fbfe 0%, #d5ecf8 100%); }
-        .back { padding: 18px 18px 14px; background: linear-gradient(180deg, #f4fbfe 0%, #d5ecf8 100%); flex: 1; }
+        .card-back {
+            background:
+                radial-gradient(90% 36% at 50% 0%, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 68%),
+                linear-gradient(180deg, #eef8fd 0%, #c9e6f5 100%);
+        }
+        .back {
+            padding: 18px 18px 14px;
+            flex: 1;
+            background:
+                radial-gradient(90% 36% at 50% 0%, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 68%),
+                linear-gradient(180deg, #eef8fd 0%, #c9e6f5 100%);
+        }
         .back-row { display: grid; grid-template-columns: 148px 1fr; gap: 8px; margin-bottom: 7px; align-items: start; }
         .back-label { font-weight: 700; font-size: 12px; line-height: 1.25; }
         .back-label span { display: block; color: #1d4ed8; font-size: 10px; font-weight: 600; }
@@ -116,6 +145,7 @@ $issuerSign = (defined('APP_URL') ? rtrim((string) APP_URL, '/') : '') . '/asset
             .toolbar { display: none; }
             .sheet { padding: 0; gap: 10px; }
             .card { box-shadow: none; break-inside: avoid; }
+            .photo-wrap { box-shadow: none; }
             * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         }
     </style>
