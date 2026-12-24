@@ -206,17 +206,17 @@ if ($centreKey !== '') {
         .back-body .lab { font-size: 5.7pt; line-height: 1.08; }
         .back-body .lab span { margin-top: 0.4mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5pt; line-height: 1.45; }
         .back-body .colon { font-size: 5.7pt; line-height: 1.08; }
-        .back-kicker { text-align: left; font-size: 6.2pt; font-weight: 700; color: #12386c; margin-top: 1.2mm; padding-bottom: 0.5mm; border-bottom: 0.25mm solid #8eb9d6; margin-bottom: 0.2mm; }
+        .back-kicker { text-align: left; font-size: 6.2pt; font-weight: 700; color: #12386c; margin-top: 0; padding-bottom: 0.5mm; border-bottom: 0.25mm solid #8eb9d6; margin-bottom: 0; }
         .back-kicker span { display: block; margin-top: 0.4mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5.2pt; font-weight: 600; color: #000; line-height: 1.45; }
-        .back-row { display: grid; grid-template-columns: 22.5mm 2.2mm 1fr; align-items: start; margin-top: 1.2mm; }
-        .back-val { font-size: 5.9pt; font-weight: 600; line-height: 1.16; overflow-wrap: anywhere; }
-        .back-val.email-val { font-size: 5pt; white-space: nowrap; }
+        .back-row { display: grid; grid-template-columns: 21.5mm 2mm minmax(0, 1fr); align-items: start; margin-top: 1.2mm; }
+        .back-val { font-size: 5.9pt; font-weight: 600; line-height: 1.16; overflow-wrap: anywhere; min-width: 0; }
+        .back-val.email-val { font-size: 5pt; white-space: nowrap; overflow: hidden; }
         .rule { border: 0; border-top: 0.25mm solid #8eb9d6; margin: 0.8mm 0 0.5mm; }
         .section { text-align: center; font-size: 6.2pt; font-weight: 700; color: #1d4f91; letter-spacing: 0.2pt; }
         .instructions { margin: 0.45mm 0 0; padding-left: 3.4mm; font-size: 5.2pt; line-height: 1.14; }
         .instructions li { margin-bottom: 0.2mm; }
         .centre { margin-top: 0.45mm; text-align: center; font-size: 5.4pt; line-height: 1.18; }
-        .centre strong { display: block; font-size: 6pt; }
+        .centre strong { display: block; font-size: 6pt; margin-bottom: 0.6mm; }
         .centre-regional { display: block; font-weight: 400; font-size: 5.2pt; margin-top: 0.15mm; }
         .website { margin-top: auto; margin-bottom: 0; text-align: center; font-size: 5.1pt; font-weight: 600; line-height: 1.2; white-space: nowrap; }
         @media screen {
@@ -297,9 +297,9 @@ if ($centreKey !== '') {
                 </svg>
             </div>
             <div class="back-body">
-                <div class="back-row" style="margin-top:0;"><div class="lab">Aadhaar No.<span>आधार नंबर</span></div><div class="colon">:</div><div class="back-val"><?php echo $h($aadhaarDisplay); ?></div></div>
                 <div class="back-kicker">Emp. Contact Details<span>कर्मचारी का पता</span></div>
-                <div class="back-row"><div class="lab">Address</div><div class="colon">:</div><div class="back-val"><?php echo nl2br($show($staff['address'] ?? '')); ?></div></div>
+                <div class="back-row"><div class="lab">Aadhaar No.<span>आधार नंबर</span></div><div class="colon">:</div><div class="back-val"><?php echo $h($aadhaarDisplay); ?></div></div>
+                <div class="back-row"><div class="lab">Address<span>पता</span></div><div class="colon">:</div><div class="back-val"><?php echo nl2br($show($staff['address'] ?? '')); ?></div></div>
                 <div class="back-row"><div class="lab">Mobile No.<span>दूरभाष नं</span></div><div class="colon">:</div><div class="back-val"><?php echo $show($staff['phone'] ?? ''); ?></div></div>
                 <div class="back-row"><div class="lab">Emergency Contact No.<span>आपातकाल संपर्क नंबर</span></div><div class="colon">:</div><div class="back-val"><?php echo $show($staff['emergency_phone'] ?? ''); ?></div></div>
                 <div class="back-row"><div class="lab">Email ID<span>ईमेल आईडी</span></div><div class="colon">:</div><div class="back-val email-val"><?php echo $show($staff['email'] ?? ''); ?></div></div>
@@ -322,5 +322,16 @@ if ($centreKey !== '') {
             </div>
         </article>
     </div>
+    <script>
+        (function () {
+            var el = document.querySelector('.back-val.email-val');
+            if (!el) return;
+            var size = 5.0;
+            while (el.scrollWidth > el.clientWidth && size > 3.6) {
+                size -= 0.15;
+                el.style.fontSize = size.toFixed(2) + 'pt';
+            }
+        })();
+    </script>
 </body>
 </html>
