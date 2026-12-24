@@ -206,7 +206,7 @@ if ($centreKey !== '') {
         .back-body .lab { font-size: 5.7pt; line-height: 1.08; }
         .back-body .lab span { margin-top: 0.4mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5pt; line-height: 1.45; }
         .back-body .colon { font-size: 5.7pt; line-height: 1.08; }
-        .back-kicker { text-align: left; font-size: 6.2pt; font-weight: 700; color: #12386c; margin-top: 0; padding-bottom: 0.5mm; border-bottom: 0.25mm solid #8eb9d6; margin-bottom: 0; }
+        .back-kicker { text-align: center; font-size: 6.2pt; font-weight: 700; color: #12386c; margin-top: 0; padding-bottom: 0.5mm; border-bottom: 0.25mm solid #8eb9d6; margin-bottom: 0; }
         .back-kicker span { display: block; margin-top: 0.4mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5.2pt; font-weight: 600; color: #000; line-height: 1.45; }
         .back-row { display: grid; grid-template-columns: 21.5mm 2mm minmax(0, 1fr); align-items: start; margin-top: 1.2mm; }
         .back-val { font-size: 5.9pt; font-weight: 600; line-height: 1.16; overflow-wrap: anywhere; min-width: 0; }
