@@ -133,97 +133,108 @@ if ($centreKey !== '') {
             height: 85.6mm;
             position: relative;
             overflow: hidden;
-            background: #f7fbfe;
-            color: #16324f;
+            background: #FFFFFF;
+            color: #0C447C;
         }
-        .pattern {
+        .wave-bleed {
             position: absolute;
-            inset: 0;
-            background-image: repeating-linear-gradient(-22deg, rgba(63, 132, 184, 0.10) 0, rgba(63, 132, 184, 0.10) 0.22mm, transparent 0.22mm, transparent 2mm);
+            left: -3mm;
+            width: 60mm;
             pointer-events: none;
+            z-index: 0;
+            display: block;
         }
+        .front-top-wave { top: -3mm; height: 28mm; }
+        .front-bottom-wave { bottom: -3mm; height: 5.5mm; }
+        .back-top-wave { top: -3mm; height: 10.5mm; }
+        .back-bottom-wave { bottom: -3mm; height: 9.2mm; }
         .front-head {
             position: relative;
+            z-index: 1;
             height: 23.5mm;
-            padding: 1.8mm 2.8mm 0;
+            padding: 1.6mm 3.2mm 0;
             text-align: center;
-            background: linear-gradient(180deg, #7eb6dc 0%, #a9d0ea 58%, #d5ebf7 100%);
         }
-        .logo { width: 15.5mm; height: auto; display: block; margin: 0 auto; }
-        .org { margin-top: 0.4mm; font-size: 5pt; font-weight: 700; line-height: 1.12; color: #12386c; }
-        .org-sub { margin-top: 0.2mm; font-size: 4.2pt; line-height: 1.12; color: #1c3d5c; }
-        .curve { position: absolute; left: 0; right: 0; bottom: -0.2mm; width: 100%; height: 5mm; display: block; }
+        .logo-panel {
+            display: inline-block;
+            background: #FFFFFF;
+            border-radius: 1.6mm;
+            padding: 0.6mm 1.5mm;
+        }
+        .logo { width: 14.5mm; height: auto; display: block; margin: 0 auto; }
+        .org { margin-top: 0.4mm; font-size: 4.8pt; font-weight: 700; line-height: 1.12; color: #FFFFFF; }
+        .org-sub { margin-top: 0.2mm; font-size: 4pt; line-height: 1.12; color: #FFFFFF; }
         .photo {
             position: absolute;
-            top: 18.2mm;
+            top: 18.6mm;
             left: 50%;
-            width: 22mm;
-            height: 27mm;
-            margin-left: -11mm;
-            background: #fff;
-            border: 0.8mm solid #fff;
+            width: 21.5mm;
+            height: 26.5mm;
+            margin-left: -10.75mm;
+            background: #FFFFFF;
+            border: 0.8mm solid #FFFFFF;
             border-radius: 2mm;
-            box-shadow: 0 0 0 0.25mm #4a89c8, 0 1.2mm 3mm rgba(18, 56, 108, 0.22);
+            box-shadow: 0 0 0 0.45mm #378ADD, 0 1.2mm 2.8mm rgba(12, 68, 124, 0.2);
             overflow: hidden;
             z-index: 2;
         }
         .photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 15%; display: block; border-radius: 1.2mm; }
-        .photo-empty { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 6pt; color: #7b93a8; background: #eef5fa; border-radius: 1.2mm; }
-        .front-body { position: relative; padding: 22.4mm 3mm 3.2mm; height: 62.1mm; display: flex; flex-direction: column; }
+        .photo-empty { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 6pt; color: #378ADD; background: #FFFFFF; border-radius: 1.2mm; }
+        .front-body { position: relative; padding: 22.6mm 3.2mm 3.4mm; height: 62.1mm; display: flex; flex-direction: column; }
         .front-fields { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; padding-bottom: 0.6mm; }
-        .identity-block { text-align: center; margin-bottom: 2mm; }
-        .name-en { font-size: 8.5pt; font-weight: 700; line-height: 1.12; color: #12386c; white-space: nowrap; }
-        .name-hi { margin-top: 0.8mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 7.5pt; font-weight: 600; color: #000; line-height: 1.45; }
-        .desig-value { margin-top: 1mm; font-size: 7.5pt; font-weight: 600; color: #1d4f91; line-height: 1.15; text-align: center; }
+        .identity-block { text-align: center; margin-bottom: 1.8mm; }
+        .name-en { font-size: 8.5pt; font-weight: 700; line-height: 1.12; color: #0C447C; white-space: nowrap; }
+        .name-hi { margin-top: 0.8mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 7.5pt; font-weight: 600; color: #000000; line-height: 1.45; }
+        .desig-value {
+            display: inline-block;
+            margin-top: 1mm;
+            background: #378ADD;
+            color: #FFFFFF;
+            border-radius: 3mm;
+            padding: 0.55mm 2.8mm;
+            font-size: 7.2pt;
+            font-weight: 600;
+            line-height: 1.15;
+            text-align: center;
+        }
         .row { display: grid; grid-template-columns: 20.5mm 2.2mm 1fr; align-items: start; margin-bottom: 1.2mm; }
         .row:last-child { margin-bottom: 0; }
-        .lab { font-size: 6.5pt; font-weight: 700; line-height: 1.1; color: #16324f; }
-        .lab span, .hi { display: block; margin-top: 0.4mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5.2pt; font-weight: 600; color: #000; line-height: 1.45; }
-        .colon { font-size: 6.5pt; font-weight: 700; line-height: 1.1; }
-        .val { font-size: 6.8pt; font-weight: 600; line-height: 1.15; color: #12283c; overflow-wrap: anywhere; }
-        .card--compact .photo { top: 18.2mm; width: 18mm; height: 22mm; margin-left: -9mm; }
-        .card--compact .front-body { padding: 17.4mm 3mm 3mm; }
-        .card--compact .identity-block { margin-bottom: 1.4mm; }
+        .lab { font-size: 6.5pt; font-weight: 700; line-height: 1.1; color: #0C447C; }
+        .lab span, .hi { display: block; margin-top: 0.4mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5.2pt; font-weight: 600; color: #000000; line-height: 1.45; }
+        .colon { font-size: 6.5pt; font-weight: 700; line-height: 1.1; color: #0C447C; }
+        .val { font-size: 6.8pt; font-weight: 600; line-height: 1.15; color: #0C447C; overflow-wrap: anywhere; }
+        .card--compact .photo { top: 18.6mm; width: 17.5mm; height: 21.5mm; margin-left: -8.75mm; }
+        .card--compact .front-body { padding: 17.8mm 3.2mm 3.4mm; }
+        .card--compact .identity-block { margin-bottom: 1.2mm; }
         .card--compact .name-en { font-size: 8pt; }
         .card--compact .name-hi { font-size: 7pt; }
-        .card--compact .desig-value { margin-top: 0.7mm; font-size: 7pt; }
+        .card--compact .desig-value { margin-top: 0.7mm; font-size: 6.8pt; padding: 0.45mm 2.4mm; }
         .card--compact .row { margin-bottom: 1.2mm; }
         .card--compact .lab, .card--compact .colon { font-size: 5.8pt; line-height: 1.08; }
         .card--compact .lab span { font-size: 5pt; line-height: 1.45; margin-top: 0.4mm; }
         .card--compact .val { font-size: 6pt; line-height: 1.12; }
         .signs { display: flex; justify-content: space-between; gap: 3mm; margin-top: auto; }
         .sign { width: 22mm; text-align: center; }
-        .sign .line { height: 4.2mm; display: flex; align-items: flex-end; justify-content: center; }
-        .sign img { max-width: 20mm; max-height: 4mm; object-fit: contain; mix-blend-mode: multiply; background: transparent; }
-        .sign .cap { margin-top: 0.4mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5pt; color: #000; line-height: 1.45; }
-        .back-foot {
-            position: absolute;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            height: 16.5mm;
-            background: linear-gradient(0deg, #7eb6dc 0%, #a9d0ea 58%, #d5ebf7 100%);
-            z-index: 0;
-            pointer-events: none;
-        }
-        .back-curve { position: absolute; left: 0; right: 0; top: -0.2mm; width: 100%; height: 4.5mm; display: block; }
-        .back-body { position: relative; z-index: 1; height: 100%; padding: 2.8mm 3mm 3.2mm; display: flex; flex-direction: column; }
-        .back-body .lab { font-size: 5.7pt; line-height: 1.08; }
+        .sign .line { height: 4.1mm; display: flex; align-items: flex-end; justify-content: center; }
+        .sign img { max-width: 20mm; max-height: 3.9mm; object-fit: contain; mix-blend-mode: multiply; background: transparent; }
+        .sign .cap { margin-top: 0.35mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5pt; color: #000000; line-height: 1.45; }
+        .back-body { position: relative; z-index: 1; height: 100%; padding: 8.6mm 3.2mm 6.6mm; display: flex; flex-direction: column; }
+        .back-body .lab { font-size: 5.6pt; line-height: 1.08; }
         .back-body .lab span { margin-top: 0.4mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5pt; line-height: 1.45; }
-        .back-body .colon { font-size: 5.7pt; line-height: 1.08; }
-        .back-kicker { text-align: center; font-size: 6.2pt; font-weight: 700; color: #12386c; margin-top: 0; padding-bottom: 0.5mm; border-bottom: 0.25mm solid #8eb9d6; margin-bottom: 0; }
-        .back-kicker span { display: block; margin-top: 0.4mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5.2pt; font-weight: 600; color: #000; line-height: 1.45; }
+        .back-body .colon { font-size: 5.6pt; line-height: 1.08; }
+        .back-kicker { text-align: center; font-size: 6.2pt; font-weight: 700; color: #0C447C; margin-top: 0; padding-bottom: 0.5mm; border-bottom: 0.25mm solid #378ADD; margin-bottom: 0; }
+        .back-kicker span { display: block; margin-top: 0.4mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5.2pt; font-weight: 600; color: #000000; line-height: 1.45; }
         .back-row { display: grid; grid-template-columns: 21.5mm 2mm minmax(0, 1fr); align-items: start; margin-top: 1.2mm; }
-        .back-val { font-size: 5.9pt; font-weight: 600; line-height: 1.16; overflow-wrap: anywhere; min-width: 0; }
+        .back-val { font-size: 5.8pt; font-weight: 600; line-height: 1.15; color: #0C447C; overflow-wrap: anywhere; min-width: 0; }
         .back-val.email-val { font-size: 5pt; white-space: nowrap; overflow: hidden; }
-        .rule { border: 0; border-top: 0.25mm solid #8eb9d6; margin: 0.8mm 0 0.5mm; }
-        .section { text-align: center; font-size: 6.2pt; font-weight: 700; color: #1d4f91; letter-spacing: 0.2pt; }
-        .instructions { margin: 0.45mm 0 0; padding-left: 3.4mm; font-size: 5.2pt; line-height: 1.14; }
-        .instructions li { margin-bottom: 0.2mm; }
-        .centre { margin-top: 0.45mm; text-align: center; font-size: 5.4pt; line-height: 1.18; }
-        .centre strong { display: block; font-size: 6pt; margin-bottom: 0.6mm; }
-        .centre-regional { display: block; font-weight: 400; font-size: 5.2pt; margin-top: 0.15mm; }
-        .website { margin-top: auto; margin-bottom: 0; text-align: center; font-size: 5.1pt; font-weight: 600; line-height: 1.2; white-space: nowrap; }
+        .rule { border: 0; border-top: 0.25mm solid #378ADD; margin: 0.7mm 0 0.45mm; }
+        .section { text-align: center; font-size: 6.1pt; font-weight: 700; color: #0C447C; letter-spacing: 0.2pt; }
+        .instructions { margin: 0.4mm 0 0; padding-left: 3.4mm; font-size: 5.1pt; line-height: 1.14; color: #0C447C; }
+        .instructions li { margin-bottom: 0.15mm; }
+        .centre { margin-top: 0.4mm; text-align: center; font-size: 5.2pt; line-height: 1.15; color: #0C447C; }
+        .centre strong { display: block; font-size: 5.8pt; margin-bottom: 0.5mm; color: #0C447C; }
+        .centre-regional { display: block; font-weight: 400; font-size: 5pt; margin-top: 0.15mm; }
+        .website { position: absolute; left: 3.2mm; right: 3.2mm; bottom: 1.1mm; z-index: 2; text-align: center; font-size: 5pt; font-weight: 600; line-height: 1.2; color: #FFFFFF; white-space: nowrap; }
         @media screen {
             .sheet { zoom: 1.7; }
             .card { box-shadow: 0 8px 18px rgba(18, 48, 78, 0.18); }
@@ -247,14 +258,15 @@ if ($centreKey !== '') {
     </div>
     <div class="sheet">
         <article class="card<?php echo $hasInternDateRows ? ' card--compact' : ''; ?>">
-            <div class="pattern"></div>
+            <svg class="wave-bleed front-top-wave" viewBox="0 0 600 280" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0 0 H600 V248 C 460 280, 140 280, 0 248 Z" fill="#B5D4F4"></path>
+                <path d="M0 0 H600 V228 C 460 262, 140 262, 0 228 Z" fill="#378ADD"></path>
+                <path d="M0 0 H600 V206 C 460 238, 140 238, 0 206 Z" fill="#0C447C"></path>
+            </svg>
             <div class="front-head">
-                <img class="logo" src="<?php echo $h($logoUrl); ?>" alt="NIELIT">
+                <div class="logo-panel"><img class="logo" src="<?php echo $h($logoUrl); ?>" alt="NIELIT"></div>
                 <div class="org"><?php echo $h($orgTitle); ?></div>
                 <div class="org-sub">(An Autonomous Scientific Society of Ministry of Electronics &amp; Information Technology (MeitY), <span style="white-space:nowrap;">Govt. of India)</span></div>
-                <svg class="curve" viewBox="0 0 540 80" preserveAspectRatio="none" aria-hidden="true">
-                    <path d="M0 18 C 150 78, 390 78, 540 18 L 540 80 L 0 80 Z" fill="#f7fbfe"></path>
-                </svg>
             </div>
             <div class="photo">
                 <?php if ($photoUrl !== ''): ?>
@@ -292,15 +304,18 @@ if ($centreKey !== '') {
                     </div>
                 </div>
             </div>
+            <svg class="wave-bleed front-bottom-wave" viewBox="0 0 600 55" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0 14 C 150 0, 450 0, 600 14 V55 H0 Z" fill="#B5D4F4"></path>
+                <path d="M0 20 C 150 6, 450 6, 600 20 V55 H0 Z" fill="#378ADD"></path>
+            </svg>
         </article>
 
         <article class="card<?php echo $hasInternDateRows ? ' card--compact' : ''; ?>">
-            <div class="pattern"></div>
-            <div class="back-foot">
-                <svg class="back-curve" viewBox="0 0 540 80" preserveAspectRatio="none" aria-hidden="true">
-                    <path d="M0 0 L 540 0 L 540 62 C 390 2, 150 2, 0 62 Z" fill="#f7fbfe"></path>
-                </svg>
-            </div>
+            <svg class="wave-bleed back-top-wave" viewBox="0 0 600 105" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0 0 H600 V84 C 440 104, 160 104, 0 84 Z" fill="#B5D4F4"></path>
+                <path d="M0 0 H600 V72 C 440 92, 160 92, 0 72 Z" fill="#378ADD"></path>
+                <path d="M0 0 H600 V60 C 440 80, 160 80, 0 60 Z" fill="#0C447C"></path>
+            </svg>
             <div class="back-body">
                 <div class="back-kicker">Emp. Contact Details<span>कर्मचारी का पता</span></div>
                 <div class="back-row"><div class="lab">Aadhaar No.<span>आधार नंबर</span></div><div class="colon">:</div><div class="back-val"><?php echo $h($aadhaarDisplay); ?></div></div>
@@ -323,8 +338,13 @@ if ($centreKey !== '') {
                 <?php else: ?>
                     <p class="centre"><strong>NIELIT Bhubaneswar</strong>3rd Floor, North Side, OCAC Tower, Acharya Vihar, Bhubaneswar-751013, Odisha<br>Phone: 0674-2960354</p>
                 <?php endif; ?>
-                <div class="website">Website: www.nielit.gov.in/bhubaneswar/index.php</div>
             </div>
+            <svg class="wave-bleed back-bottom-wave" viewBox="0 0 600 92" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0 12 C 160 0, 440 0, 600 12 V92 H0 Z" fill="#B5D4F4"></path>
+                <path d="M0 20 C 160 8, 440 8, 600 20 V92 H0 Z" fill="#378ADD"></path>
+                <path d="M0 28 C 160 16, 440 16, 600 28 V92 H0 Z" fill="#0C447C"></path>
+            </svg>
+            <div class="website">Website: www.nielit.gov.in/bhubaneswar/index.php</div>
         </article>
     </div>
     <script>
