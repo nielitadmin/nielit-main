@@ -95,21 +95,25 @@ if ($centreKey !== '') {
             'address' => 'F.M Golei, BSNL Bhawan, Ground Floor, Balasore-756001, Odisha',
             'phone' => '06782-240354',
             'regional' => 'Regional Centre: NIELIT Bhubaneswar',
+            'website' => 'www.nielit.gov.in/NielitMain/BLS',
         ];
     } elseif ($isRaipur) {
         $centre = [
             'title' => 'NIELIT Raipur',
             'address' => '2nd Floor, CBD Building, Nava Raipur Atal Nagar, Chhattisgarh-492013',
             'phone' => '0771-2990566',
+            'website' => 'www.nielit.gov.in/NielitMain/RAR',
         ];
     } elseif (str_contains($centreKey, 'bhubaneswar') || str_contains($centreKey, 'bhubaneshwar')) {
         $centre = [
             'title' => 'NIELIT Bhubaneswar',
             'address' => '3rd Floor, North Side, OCAC Tower, Acharya Vihar, Bhubaneswar-751013, Odisha',
             'phone' => '0674-2960354',
+            'website' => 'www.nielit.gov.in/NielitMain/BBS',
         ];
     }
 }
+$centreWebsite = $centre['website'] ?? 'www.nielit.gov.in/NielitMain/BBS';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -345,7 +349,7 @@ if ($centreKey !== '') {
                 <path d="M0 14 C 160 6, 440 6, 600 14 V70 H0 Z" fill="#378ADD"></path>
                 <path d="M0 20 C 160 12, 440 12, 600 20 V70 H0 Z" fill="#0C447C"></path>
             </svg>
-            <div class="website">Website: www.nielit.gov.in/bhubaneswar/index.php</div>
+            <div class="website">Website: <?php echo $h($centreWebsite); ?></div>
         </article>
     </div>
     <script>
