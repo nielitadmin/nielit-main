@@ -191,24 +191,28 @@ if ($centreKey !== '') {
             left: 0;
             right: 0;
             bottom: 0;
-            height: 27mm;
+            height: 17.5mm;
             background: linear-gradient(0deg, #7eb6dc 0%, #a9d0ea 58%, #d5ebf7 100%);
             z-index: 0;
             pointer-events: none;
         }
-        .back-curve { position: absolute; left: 0; right: 0; top: -0.2mm; width: 100%; height: 6.5mm; display: block; }
+        .back-curve { position: absolute; left: 0; right: 0; top: -0.2mm; width: 100%; height: 4.5mm; display: block; }
         .back-body { position: relative; z-index: 1; height: 100%; padding: 3mm 3mm 3.2mm; display: flex; flex-direction: column; }
-        .back-kicker { text-align: center; font-size: 6.3pt; font-weight: 700; color: #12386c; margin-top: 0.8mm; }
-        .back-kicker span { display: block; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5.2pt; color: #000; }
-        .back-row { display: grid; grid-template-columns: 20.5mm 2.2mm 1fr; align-items: start; margin-top: 0.85mm; }
-        .back-val { font-size: 6.1pt; font-weight: 600; line-height: 1.18; overflow-wrap: anywhere; }
+        .back-body .lab { font-size: 5.8pt; line-height: 1.08; }
+        .back-body .lab span { margin-top: 0.35mm; font-size: 5pt; line-height: 1.08; }
+        .back-body .colon { font-size: 5.8pt; line-height: 1.08; }
+        .back-kicker { text-align: left; font-size: 6.3pt; font-weight: 700; color: #12386c; margin-top: 1.2mm; padding-bottom: 0.6mm; border-bottom: 0.25mm solid #8eb9d6; margin-bottom: 0.3mm; }
+        .back-kicker span { display: block; margin-top: 0.25mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5.2pt; font-weight: 600; color: #000; }
+        .back-row { display: grid; grid-template-columns: 22.5mm 2.2mm 1fr; align-items: start; margin-top: 1mm; }
+        .back-val { font-size: 6pt; font-weight: 600; line-height: 1.18; overflow-wrap: anywhere; }
         .back-val.email-val { font-size: 5pt; white-space: nowrap; }
-        .rule { border: 0; border-top: 0.25mm solid #8eb9d6; margin: 1.5mm 0 1.1mm; }
-        .section { text-align: center; font-size: 6.6pt; font-weight: 700; color: #1d4f91; letter-spacing: 0.2pt; }
-        .instructions { margin: 1mm 0 0; padding-left: 3.4mm; font-size: 5.6pt; line-height: 1.28; }
-        .centre { margin-top: 0.8mm; text-align: center; font-size: 5.8pt; line-height: 1.28; }
-        .centre strong { display: block; font-size: 6.3pt; }
-        .website { margin-top: auto; margin-bottom: 0; text-align: center; font-size: 5.5pt; font-weight: 600; line-height: 1.2; }
+        .rule { border: 0; border-top: 0.25mm solid #8eb9d6; margin: 1.2mm 0 0.9mm; }
+        .section { text-align: center; font-size: 6.4pt; font-weight: 700; color: #1d4f91; letter-spacing: 0.2pt; }
+        .instructions { margin: 0.8mm 0 0; padding-left: 3.4mm; font-size: 5.4pt; line-height: 1.24; }
+        .centre { margin-top: 0.6mm; text-align: center; font-size: 5.6pt; line-height: 1.24; }
+        .centre strong { display: block; font-size: 6.2pt; }
+        .centre-regional { display: block; font-weight: 400; font-size: 5.4pt; margin-top: 0.2mm; }
+        .website { margin-top: auto; margin-bottom: 0; text-align: center; font-size: 5.2pt; font-weight: 600; line-height: 1.2; white-space: nowrap; }
         @media screen {
             .sheet { zoom: 1.7; }
             .card { box-shadow: 0 8px 18px rgba(18, 48, 78, 0.18); }
@@ -302,7 +306,7 @@ if ($centreKey !== '') {
                 </ul>
                 <div class="section" style="margin-top:1.1mm;">ADDRESS</div>
                 <?php if ($centre): ?>
-                    <p class="centre"><strong><?php echo $h($centre['title']); ?></strong><?php echo $h($centre['address']); ?><br>Phone: <?php echo $h($centre['phone']); ?><?php if (!empty($centre['regional'])): ?><br><strong><?php echo $h($centre['regional']); ?></strong><?php endif; ?></p>
+                    <p class="centre"><strong><?php echo $h($centre['title']); ?></strong><?php echo $h($centre['address']); ?><br>Phone: <?php echo $h($centre['phone']); ?><?php if (!empty($centre['regional'])): ?><span class="centre-regional"><?php echo $h($centre['regional']); ?></span><?php endif; ?></p>
                 <?php elseif ($centreKey !== ''): ?>
                     <p class="centre"><strong><?php echo $h($staff['nielit_centre']); ?></strong>Phone: —</p>
                 <?php else: ?>
