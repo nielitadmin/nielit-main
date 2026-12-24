@@ -63,10 +63,10 @@ $formatName = static function ($value): string {
 };
 $maskAadhaar = static function ($value): string {
     $digits = preg_replace('/\D/', '', (string) $value);
-    if (strlen($digits) < 4) {
+    if ($digits === '') {
         return '—';
     }
-    return 'XXXX XXXX ' . substr($digits, -4);
+    return trim(chunk_split($digits, 4, ' '));
 };
 $designationRaw = trim((string) ($staff['designation'] ?? ''));
 $isInternDesignation = strcasecmp($designationRaw, 'Intern') === 0;
