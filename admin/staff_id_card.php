@@ -77,6 +77,9 @@ $aadhaarDisplay = $maskAadhaar($staff['aadhaar_no'] ?? '');
 
 $centreKey = strtolower(trim((string) ($staff['nielit_centre'] ?? '')));
 $isRaipur = $centreKey !== '' && str_contains($centreKey, 'raipur');
+$issuerSign = $isRaipur
+    ? '../assets/images/id-card-issuing-signature-raipur.png'
+    : '../assets/images/id-card-issuing-signature.png';
 $orgTitle = $isRaipur
     ? 'NATIONAL INSTITUTE OF ELECTRONICS AND INFORMATION TECHNOLOGY, RAIPUR'
     : 'NATIONAL INSTITUTE OF ELECTRONICS AND INFORMATION TECHNOLOGY, BHUBANESWAR';
