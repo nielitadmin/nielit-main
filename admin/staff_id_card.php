@@ -168,9 +168,10 @@ if ($centreKey !== '') {
         .photo-empty { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 6pt; color: #7b93a8; background: #eef5fa; border-radius: 1.2mm; }
         .front-body { position: relative; z-index: 1; padding: 22.4mm 3mm 3.2mm; height: 62.1mm; display: flex; flex-direction: column; }
         .front-fields { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; padding-bottom: 0.6mm; }
-        .identity-block { text-align: center; margin-bottom: 1.2mm; }
+        .identity-block { text-align: center; margin-bottom: 2mm; }
         .name-en { font-size: 8.5pt; font-weight: 700; line-height: 1.12; color: #12386c; white-space: nowrap; }
         .name-hi { margin-top: 0.8mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 7.5pt; font-weight: 600; color: #000; line-height: 1.45; }
+        .desig-value { margin-top: 1mm; font-size: 7.5pt; font-weight: 600; color: #1d4f91; line-height: 1.15; text-align: center; }
         .row { display: grid; grid-template-columns: 20.5mm 2.2mm 1fr; align-items: start; margin-bottom: 1.2mm; }
         .row:last-child { margin-bottom: 0; }
         .lab { font-size: 6.5pt; font-weight: 700; line-height: 1.1; color: #16324f; }
@@ -179,9 +180,10 @@ if ($centreKey !== '') {
         .val { font-size: 6.8pt; font-weight: 600; line-height: 1.15; color: #12283c; overflow-wrap: anywhere; }
         .card--compact .photo { top: 18.2mm; width: 18mm; height: 22mm; margin-left: -9mm; }
         .card--compact .front-body { padding: 17.4mm 3mm 3mm; }
-        .card--compact .identity-block { margin-bottom: 1.2mm; }
+        .card--compact .identity-block { margin-bottom: 1.4mm; }
         .card--compact .name-en { font-size: 8pt; }
         .card--compact .name-hi { font-size: 7pt; }
+        .card--compact .desig-value { margin-top: 0.7mm; font-size: 7pt; }
         .card--compact .row { margin-bottom: 1.2mm; }
         .card--compact .lab, .card--compact .colon { font-size: 5.8pt; line-height: 1.08; }
         .card--compact .lab span { font-size: 5pt; line-height: 1.45; margin-top: 0.4mm; }
@@ -265,8 +267,8 @@ if ($centreKey !== '') {
                         <?php if (!empty(trim((string) ($staff['name_hi'] ?? '')))): ?>
                             <div class="name-hi"><?php echo $h($staff['name_hi']); ?></div>
                         <?php endif; ?>
+                        <div class="desig-value"><?php echo $show($designationRaw); ?></div>
                     </div>
-                    <div class="row"><div class="lab">Designation<span>पदनाम</span></div><div class="colon">:</div><div class="val"><?php echo $show($designationRaw); ?></div></div>
                     <div class="row"><div class="lab">Date of Birth<span>जन्म तारीख</span></div><div class="colon">:</div><div class="val"><?php echo $h($dobDisplay); ?></div></div>
                     <div class="row"><div class="lab">Blood Group<span>ब्लड ग्रुप</span></div><div class="colon">:</div><div class="val"><?php echo $show($staff['blood_group'] ?? ''); ?></div></div>
                     <?php if ($isInternDesignation && $issuedOnFormatted !== ''): ?>
