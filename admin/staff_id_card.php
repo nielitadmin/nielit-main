@@ -77,9 +77,12 @@ $aadhaarDisplay = $maskAadhaar($staff['aadhaar_no'] ?? '');
 
 $centreKey = strtolower(trim((string) ($staff['nielit_centre'] ?? '')));
 $isRaipur = $centreKey !== '' && str_contains($centreKey, 'raipur');
-$issuerSign = $isRaipur
-    ? '../assets/images/id-card-issuing-signature-raipur.png'
-    : '../assets/images/id-card-issuing-signature.png';
+$issuerSignRel = $isRaipur
+    ? 'assets/images/id-card-issuing-signature-raipur.png'
+    : 'assets/images/id-card-issuing-signature.png';
+$issuerSignAbs = __DIR__ . '/../' . $issuerSignRel;
+$issuerSignVer = is_file($issuerSignAbs) ? (string) @filemtime($issuerSignAbs) : '1';
+$issuerSign = '../' . $issuerSignRel . '?v=' . rawurlencode($issuerSignVer);
 $orgTitle = $isRaipur
     ? 'NATIONAL INSTITUTE OF ELECTRONICS AND INFORMATION TECHNOLOGY, RAIPUR'
     : 'NATIONAL INSTITUTE OF ELECTRONICS AND INFORMATION TECHNOLOGY, BHUBANESWAR';
@@ -166,7 +169,7 @@ if ($centreKey !== '') {
         }
         .photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 15%; display: block; border-radius: 1.2mm; }
         .photo-empty { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 6pt; color: #7b93a8; background: #eef5fa; border-radius: 1.2mm; }
-        .front-body { position: relative; z-index: 1; padding: 22.4mm 3mm 3.2mm; height: 62.1mm; display: flex; flex-direction: column; }
+        .front-body { position: relative; padding: 22.4mm 3mm 3.2mm; height: 62.1mm; display: flex; flex-direction: column; }
         .front-fields { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; padding-bottom: 0.6mm; }
         .identity-block { text-align: center; margin-bottom: 2mm; }
         .name-en { font-size: 8.5pt; font-weight: 700; line-height: 1.12; color: #12386c; white-space: nowrap; }
