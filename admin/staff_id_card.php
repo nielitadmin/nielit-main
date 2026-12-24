@@ -138,7 +138,7 @@ if ($centreKey !== '') {
         }
         .front-head {
             position: relative;
-            height: 24.5mm;
+            height: 23.5mm;
             padding: 1.8mm 2.8mm 0;
             text-align: center;
             background: linear-gradient(180deg, #7eb6dc 0%, #a9d0ea 58%, #d5ebf7 100%);
@@ -146,14 +146,14 @@ if ($centreKey !== '') {
         .logo { width: 15.5mm; height: auto; display: block; margin: 0 auto; }
         .org { margin-top: 0.4mm; font-size: 5pt; font-weight: 700; line-height: 1.12; color: #12386c; }
         .org-sub { margin-top: 0.2mm; font-size: 4.2pt; line-height: 1.12; color: #1c3d5c; }
-        .curve { position: absolute; left: 0; right: 0; bottom: -0.2mm; width: 100%; height: 5.5mm; display: block; }
+        .curve { position: absolute; left: 0; right: 0; bottom: -0.2mm; width: 100%; height: 5mm; display: block; }
         .photo {
             position: absolute;
-            top: 19.2mm;
+            top: 18.2mm;
             left: 50%;
-            width: 24mm;
-            height: 29.5mm;
-            margin-left: -12mm;
+            width: 22mm;
+            height: 27mm;
+            margin-left: -11mm;
             background: #fff;
             border: 0.8mm solid #fff;
             border-radius: 2mm;
@@ -163,56 +163,59 @@ if ($centreKey !== '') {
         }
         .photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 15%; display: block; border-radius: 1.2mm; }
         .photo-empty { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 6pt; color: #7b93a8; background: #eef5fa; border-radius: 1.2mm; }
-        .front-body { position: relative; z-index: 1; padding: 24.8mm 3mm 3.2mm; height: 61.1mm; display: flex; flex-direction: column; }
+        .front-body { position: relative; z-index: 1; padding: 22.4mm 3mm 3.2mm; height: 62.1mm; display: flex; flex-direction: column; }
         .front-fields { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; padding-bottom: 0.6mm; }
-        .identity-block { text-align: center; }
+        .identity-block { text-align: center; margin-bottom: 1.2mm; }
         .name-en { font-size: 8.5pt; font-weight: 700; line-height: 1.12; color: #12386c; white-space: nowrap; }
-        .name-hi { margin-top: 0.2mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 7.5pt; font-weight: 600; color: #000; line-height: 1.12; }
-        .row { display: grid; grid-template-columns: 20.5mm 2.2mm 1fr; align-items: start; margin-bottom: 0.4mm; }
-        .lab { font-size: 6.7pt; font-weight: 700; line-height: 1.08; color: #16324f; }
-        .lab span, .hi { display: block; margin-top: 0.14mm; font-family: "Noto Sans Devanagari", "Noto Sans", sans-serif; font-size: 5.3pt; font-weight: 600; color: #000; line-height: 1.08; }
-        .colon { font-size: 6.7pt; font-weight: 700; line-height: 1.08; }
-        .val { font-size: 7pt; font-weight: 600; line-height: 1.15; color: #12283c; overflow-wrap: anywhere; }
-        .card--compact .photo { top: 19.6mm; width: 19mm; height: 24mm; margin-left: -9.5mm; }
-        .card--compact .front-body { padding: 19.8mm 3mm 3mm; }
-        .card--compact .name-en { font-size: 8.2pt; }
-        .card--compact .name-hi { font-size: 7.2pt; }
-        .card--compact .row { margin-bottom: 0.15mm; }
-        .card--compact .lab, .card--compact .colon { font-size: 6pt; line-height: 1.05; }
-        .card--compact .lab span { font-size: 5pt; }
-        .card--compact .val { font-size: 6.2pt; line-height: 1.12; }
+        .name-hi { margin-top: 0.8mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 7.5pt; font-weight: 600; color: #000; line-height: 1.45; }
+        .row { display: grid; grid-template-columns: 20.5mm 2.2mm 1fr; align-items: start; margin-bottom: 1.2mm; }
+        .row:last-child { margin-bottom: 0; }
+        .lab { font-size: 6.5pt; font-weight: 700; line-height: 1.1; color: #16324f; }
+        .lab span, .hi { display: block; margin-top: 0.4mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5.2pt; font-weight: 600; color: #000; line-height: 1.45; }
+        .colon { font-size: 6.5pt; font-weight: 700; line-height: 1.1; }
+        .val { font-size: 6.8pt; font-weight: 600; line-height: 1.15; color: #12283c; overflow-wrap: anywhere; }
+        .card--compact .photo { top: 18.2mm; width: 18mm; height: 22mm; margin-left: -9mm; }
+        .card--compact .front-body { padding: 17.4mm 3mm 3mm; }
+        .card--compact .identity-block { margin-bottom: 1.2mm; }
+        .card--compact .name-en { font-size: 8pt; }
+        .card--compact .name-hi { font-size: 7pt; }
+        .card--compact .row { margin-bottom: 1.2mm; }
+        .card--compact .lab, .card--compact .colon { font-size: 5.8pt; line-height: 1.08; }
+        .card--compact .lab span { font-size: 5pt; line-height: 1.45; margin-top: 0.4mm; }
+        .card--compact .val { font-size: 6pt; line-height: 1.12; }
         .signs { display: flex; justify-content: space-between; gap: 3mm; margin-top: auto; }
         .sign { width: 22mm; text-align: center; }
-        .sign .line { height: 4.4mm; display: flex; align-items: flex-end; justify-content: center; }
-        .sign img { max-width: 20mm; max-height: 4.2mm; object-fit: contain; mix-blend-mode: multiply; background: transparent; }
-        .sign .cap { margin-top: 0.3mm; font-family: "Noto Sans Devanagari", "Noto Sans", sans-serif; font-size: 5.2pt; color: #000; line-height: 1.1; }
+        .sign .line { height: 4.2mm; display: flex; align-items: flex-end; justify-content: center; }
+        .sign img { max-width: 20mm; max-height: 4mm; object-fit: contain; mix-blend-mode: multiply; background: transparent; }
+        .sign .cap { margin-top: 0.4mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5pt; color: #000; line-height: 1.45; }
         .back-foot {
             position: absolute;
             left: 0;
             right: 0;
             bottom: 0;
-            height: 17.5mm;
+            height: 16.5mm;
             background: linear-gradient(0deg, #7eb6dc 0%, #a9d0ea 58%, #d5ebf7 100%);
             z-index: 0;
             pointer-events: none;
         }
         .back-curve { position: absolute; left: 0; right: 0; top: -0.2mm; width: 100%; height: 4.5mm; display: block; }
-        .back-body { position: relative; z-index: 1; height: 100%; padding: 3mm 3mm 3.2mm; display: flex; flex-direction: column; }
-        .back-body .lab { font-size: 5.8pt; line-height: 1.08; }
-        .back-body .lab span { margin-top: 0.35mm; font-size: 5pt; line-height: 1.08; }
-        .back-body .colon { font-size: 5.8pt; line-height: 1.08; }
-        .back-kicker { text-align: left; font-size: 6.3pt; font-weight: 700; color: #12386c; margin-top: 1.2mm; padding-bottom: 0.6mm; border-bottom: 0.25mm solid #8eb9d6; margin-bottom: 0.3mm; }
-        .back-kicker span { display: block; margin-top: 0.25mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5.2pt; font-weight: 600; color: #000; }
-        .back-row { display: grid; grid-template-columns: 22.5mm 2.2mm 1fr; align-items: start; margin-top: 1mm; }
-        .back-val { font-size: 6pt; font-weight: 600; line-height: 1.18; overflow-wrap: anywhere; }
+        .back-body { position: relative; z-index: 1; height: 100%; padding: 2.8mm 3mm 3.2mm; display: flex; flex-direction: column; }
+        .back-body .lab { font-size: 5.7pt; line-height: 1.08; }
+        .back-body .lab span { margin-top: 0.4mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5pt; line-height: 1.45; }
+        .back-body .colon { font-size: 5.7pt; line-height: 1.08; }
+        .back-kicker { text-align: left; font-size: 6.2pt; font-weight: 700; color: #12386c; margin-top: 1.2mm; padding-bottom: 0.5mm; border-bottom: 0.25mm solid #8eb9d6; margin-bottom: 0.2mm; }
+        .back-kicker span { display: block; margin-top: 0.4mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5.2pt; font-weight: 600; color: #000; line-height: 1.45; }
+        .back-row { display: grid; grid-template-columns: 22.5mm 2.2mm 1fr; align-items: start; margin-top: 1.2mm; }
+        .back-val { font-size: 5.9pt; font-weight: 600; line-height: 1.16; overflow-wrap: anywhere; }
         .back-val.email-val { font-size: 5pt; white-space: nowrap; }
-        .rule { border: 0; border-top: 0.25mm solid #8eb9d6; margin: 1.2mm 0 0.9mm; }
-        .section { text-align: center; font-size: 6.4pt; font-weight: 700; color: #1d4f91; letter-spacing: 0.2pt; }
-        .instructions { margin: 0.8mm 0 0; padding-left: 3.4mm; font-size: 5.4pt; line-height: 1.24; }
-        .centre { margin-top: 0.6mm; text-align: center; font-size: 5.6pt; line-height: 1.24; }
-        .centre strong { display: block; font-size: 6.2pt; }
-        .centre-regional { display: block; font-weight: 400; font-size: 5.4pt; margin-top: 0.2mm; }
-        .website { margin-top: auto; margin-bottom: 0; text-align: center; font-size: 5.2pt; font-weight: 600; line-height: 1.2; white-space: nowrap; }
+        .rule { border: 0; border-top: 0.25mm solid #8eb9d6; margin: 0.8mm 0 0.5mm; }
+        .section { text-align: center; font-size: 6.2pt; font-weight: 700; color: #1d4f91; letter-spacing: 0.2pt; }
+        .instructions { margin: 0.45mm 0 0; padding-left: 3.4mm; font-size: 5.2pt; line-height: 1.14; }
+        .instructions li { margin-bottom: 0.2mm; }
+        .centre { margin-top: 0.45mm; text-align: center; font-size: 5.4pt; line-height: 1.18; }
+        .centre strong { display: block; font-size: 6pt; }
+        .centre-regional { display: block; font-weight: 400; font-size: 5.2pt; margin-top: 0.15mm; }
+        .website { margin-top: auto; margin-bottom: 0; text-align: center; font-size: 5.1pt; font-weight: 600; line-height: 1.2; white-space: nowrap; }
         @media screen {
             .sheet { zoom: 1.7; }
             .card { box-shadow: 0 8px 18px rgba(18, 48, 78, 0.18); }
