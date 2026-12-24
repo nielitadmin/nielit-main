@@ -52,7 +52,15 @@ $signUrl = staffSignatureUrl($staff);
 $logoUrl = '../assets/images/bhubaneswar_logo.png';
 $issuerSign = '../assets/images/id-card-issuing-signature.png';
 
+$isIntern = str_contains(strtolower((string) ($staff['employment_type'] ?? '')), 'intern')
+    || str_contains(strtolower((string) ($staff['designation'] ?? '')), 'intern');
+
 $centreKey = strtolower(trim((string) ($staff['nielit_centre'] ?? '')));
+$isRaipur = $centreKey !== '' && str_contains($centreKey, 'raipur');
+$orgTitle = $isRaipur
+    ? 'NATIONAL INSTITUTE OF ELECTRONICS AND INFORMATION TECHNOLOGY, RAIPUR'
+    : 'NATIONAL INSTITUTE OF ELECTRONICS AND INFORMATION TECHNOLOGY, BHUBANESWAR';
+
 $centre = null;
 if ($centreKey !== '') {
     if (str_contains($centreKey, 'bales') || str_contains($centreKey, 'balasore') || str_contains($centreKey, 'baleshwar')) {
@@ -60,10 +68,11 @@ if ($centreKey !== '') {
             'title' => 'NIELIT Baleswar Extension Centre',
             'address' => 'F.M Golei, BSNL Bhawan, Ground Floor, Balasore-756001, Odisha',
             'phone' => '06782-240354',
+            'regional' => 'Regional Centre: NIELIT Bhubaneswar',
         ];
-    } elseif (str_contains($centreKey, 'raipur')) {
+    } elseif ($isRaipur) {
         $centre = [
-            'title' => 'NIELIT Raipur Centre',
+            'title' => 'NIELIT Raipur',
             'address' => '2nd Floor, CBD Building, Nava Raipur Atal Nagar, Chhattisgarh-492013',
             'phone' => '0771-2990566',
         ];
@@ -115,16 +124,16 @@ if ($centreKey !== '') {
             background: linear-gradient(180deg, #7eb6dc 0%, #a9d0ea 58%, #d5ebf7 100%);
         }
         .logo { width: 20mm; height: auto; display: block; margin: 0 auto; }
-        .org { margin-top: 0.8mm; font-size: 5.7pt; font-weight: 700; line-height: 1.18; color: #12386c; }
-        .org-sub { margin-top: 0.4mm; font-size: 5.1pt; line-height: 1.2; color: #1c3d5c; }
+        .org { margin-top: 0.8mm; font-size: 5.5pt; font-weight: 700; line-height: 1.16; color: #12386c; }
+        .org-sub { margin-top: 0.4mm; font-size: 4.55pt; line-height: 1.16; color: #1c3d5c; }
         .curve { position: absolute; left: 0; right: 0; bottom: -0.2mm; width: 100%; height: 7mm; display: block; }
         .photo {
             position: absolute;
-            top: 24.8mm;
+            top: 24mm;
             left: 50%;
-            width: 14.5mm;
-            height: 18mm;
-            margin-left: -7.25mm;
+            width: 16.5mm;
+            height: 20.5mm;
+            margin-left: -8.25mm;
             background: #fff;
             border: 0.4mm solid #fff;
             overflow: hidden;
@@ -132,25 +141,36 @@ if ($centreKey !== '') {
         }
         .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .photo-empty { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 6pt; color: #7b93a8; background: #eef5fa; }
-        .front-body { position: relative; z-index: 1; padding: 11.8mm 3.2mm 3.4mm; height: 54.1mm; }
+        .front-body { position: relative; z-index: 1; padding: 13.8mm 3.2mm 3mm; height: 54.1mm; display: flex; flex-direction: column; }
         .row { display: grid; grid-template-columns: 18.2mm 2.2mm 1fr; align-items: start; margin-bottom: 0.35mm; }
-        .lab { font-size: 6.4pt; font-weight: 700; line-height: 1.05; color: #16324f; }
-        .lab span, .hi { display: block; margin-top: 0.15mm; font-family: "Noto Sans Devanagari", "Noto Sans", sans-serif; font-size: 5.3pt; font-weight: 600; color: #1d4f91; line-height: 1.05; }
-        .colon { font-size: 6.4pt; font-weight: 700; line-height: 1.05; }
-        .val { font-size: 6.6pt; font-weight: 600; line-height: 1.15; color: #12283c; overflow-wrap: anywhere; }
-        .val.name { font-size: 9pt; font-weight: 700; line-height: 1.1; }
-        .signs { display: flex; justify-content: space-between; gap: 3mm; margin-top: 0.7mm; }
+        .lab { font-size: 6.3pt; font-weight: 700; line-height: 1.05; color: #16324f; }
+        .lab span, .hi { display: block; margin-top: 0.15mm; font-family: "Noto Sans Devanagari", "Noto Sans", sans-serif; font-size: 5.2pt; font-weight: 600; color: #000; line-height: 1.05; }
+        .colon { font-size: 6.3pt; font-weight: 700; line-height: 1.05; }
+        .val { font-size: 6.4pt; font-weight: 600; line-height: 1.15; color: #12283c; overflow-wrap: anywhere; }
+        .val.name { font-size: 7.4pt; font-weight: 600; line-height: 1.12; }
+        .val.name .name-hi { display: block; margin-top: 0.2mm; font-family: "Noto Sans Devanagari", "Noto Sans", sans-serif; font-size: 6.2pt; font-weight: 600; color: #000; line-height: 1.1; }
+        .signs { display: flex; justify-content: space-between; gap: 3mm; margin-top: auto; }
         .sign { width: 22mm; text-align: center; }
         .sign .line { height: 4.6mm; display: flex; align-items: flex-end; justify-content: center; }
         .sign img { max-width: 20mm; max-height: 4.4mm; object-fit: contain; }
-        .sign .cap { margin-top: 0.3mm; font-family: "Noto Sans Devanagari", "Noto Sans", sans-serif; font-size: 5.2pt; color: #1d4f91; line-height: 1.1; }
-        .back-body { position: relative; z-index: 1; height: 100%; padding: 3.2mm 3.2mm 3.6mm; display: flex; flex-direction: column; }
+        .sign .cap { margin-top: 0.3mm; font-family: "Noto Sans Devanagari", "Noto Sans", sans-serif; font-size: 5.2pt; color: #000; line-height: 1.1; }
+        .back-foot {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 27mm;
+            background: linear-gradient(0deg, #7eb6dc 0%, #a9d0ea 58%, #d5ebf7 100%);
+            z-index: 0;
+            pointer-events: none;
+        }
+        .back-curve { position: absolute; left: 0; right: 0; top: -0.2mm; width: 100%; height: 6.5mm; display: block; }
+        .back-body { position: relative; z-index: 1; height: 100%; padding: 3.2mm 3.2mm 3.4mm; display: flex; flex-direction: column; }
         .back-kicker { text-align: center; font-size: 6.4pt; font-weight: 700; color: #12386c; }
-        .back-kicker span { display: block; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5.3pt; color: #1d4f91; }
-        .back-row { display: grid; grid-template-columns: 22mm 1fr; gap: 1.2mm; margin-top: 1.05mm; align-items: start; }
-        .back-val { font-size: 6.5pt; font-weight: 600; line-height: 1.2; }
-        .email { margin-top: 1.05mm; }
-        .email .back-val { margin-top: 0.4mm; white-space: nowrap; font-size: 6pt; }
+        .back-kicker span { display: block; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5.3pt; color: #000; }
+        .back-row { display: grid; grid-template-columns: 20.5mm 1fr; gap: 1mm; margin-top: 1.05mm; align-items: start; }
+        .back-val { font-size: 6.3pt; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+        .back-val.email-val { font-size: 5.7pt; }
         .rule { border: 0; border-top: 0.25mm solid #8eb9d6; margin: 1.5mm 0 1.1mm; }
         .section { text-align: center; font-size: 6.6pt; font-weight: 700; color: #1d4f91; letter-spacing: 0.2pt; }
         .instructions { margin: 1mm 0 0; padding-left: 3.4mm; font-size: 5.6pt; line-height: 1.28; }
@@ -183,8 +203,8 @@ if ($centreKey !== '') {
             <div class="pattern"></div>
             <div class="front-head">
                 <img class="logo" src="<?php echo $h($logoUrl); ?>" alt="NIELIT">
-                <div class="org">NATIONAL INSTITUTE OF ELECTRONICS AND INFORMATION TECHNOLOGY, BHUBANESWAR</div>
-                <div class="org-sub">(An Autonomous Scientific Society of Ministry of Electronics &amp; Information Technology (MeitY), Govt. of India)</div>
+                <div class="org"><?php echo $h($orgTitle); ?></div>
+                <div class="org-sub">(An Autonomous Scientific Society of Ministry of Electronics &amp; Information Technology (MeitY), <span style="white-space:nowrap;">Govt. of India)</span></div>
                 <svg class="curve" viewBox="0 0 540 80" preserveAspectRatio="none" aria-hidden="true">
                     <path d="M0 18 C 150 78, 390 78, 540 18 L 540 80 L 0 80 Z" fill="#f7fbfe"></path>
                 </svg>
@@ -197,12 +217,17 @@ if ($centreKey !== '') {
                 <?php endif; ?>
             </div>
             <div class="front-body">
-                <div class="row"><div class="lab">Name<span>नाम</span></div><div class="colon">:</div><div class="val name"><?php echo $show($staff['name'] ?? ''); ?></div></div>
+                <div class="row"><div class="lab">Name<span>नाम</span></div><div class="colon">:</div><div class="val name"><?php echo $show($staff['name'] ?? ''); ?><?php if (!empty(trim((string) ($staff['name_hi'] ?? '')))): ?><span class="name-hi"><?php echo $h($staff['name_hi']); ?></span><?php endif; ?></div></div>
                 <div class="row"><div class="lab">Designation<span>पदनाम</span></div><div class="colon">:</div><div class="val"><?php echo $show($staff['designation'] ?? ''); ?></div></div>
+                <div class="row"><div class="lab">Aadhaar No.<span>आधार नं.</span></div><div class="colon">:</div><div class="val"><?php echo $show($staff['aadhaar_no'] ?? ''); ?></div></div>
+                <?php if ($isIntern): ?>
                 <div class="row"><div class="lab">Date of Birth<span>जन्म तारीख</span></div><div class="colon">:</div><div class="val"><?php echo $h($showDate($staff['date_of_birth'] ?? '')); ?></div></div>
+                <?php endif; ?>
                 <div class="row"><div class="lab">Blood Group<span>ब्लड ग्रुप</span></div><div class="colon">:</div><div class="val"><?php echo $show($staff['blood_group'] ?? ''); ?></div></div>
+                <?php if ($isIntern): ?>
                 <div class="row"><div class="lab">Issued On<span>जारी तिथि</span></div><div class="colon">:</div><div class="val"><?php echo $h($showDate($staff['issued_on'] ?? '')); ?></div></div>
                 <div class="row"><div class="lab">Valid Upto<span>वैध तिथि</span></div><div class="colon">:</div><div class="val"><?php echo $h($showDate($staff['valid_upto'] ?? '')); ?></div></div>
+                <?php endif; ?>
                 <div class="signs">
                     <div class="sign">
                         <div class="line"><?php if ($signUrl !== ''): ?><img src="<?php echo $h($signUrl); ?>" alt=""><?php endif; ?></div>
@@ -218,15 +243,17 @@ if ($centreKey !== '') {
 
         <article class="card">
             <div class="pattern"></div>
+            <div class="back-foot">
+                <svg class="back-curve" viewBox="0 0 540 80" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M0 0 L 540 0 L 540 62 C 390 2, 150 2, 0 62 Z" fill="#f7fbfe"></path>
+                </svg>
+            </div>
             <div class="back-body">
                 <div class="back-kicker">Employee Contact<span>कर्मचारी संपर्क</span></div>
                 <div class="back-row"><div class="lab">Address<span>कर्मचारी का पता</span></div><div class="back-val">: <?php echo nl2br($show($staff['address'] ?? '')); ?></div></div>
                 <div class="back-row"><div class="lab">Mobile No.<span>दूरभाष नं</span></div><div class="back-val">: <?php echo $show($staff['phone'] ?? ''); ?></div></div>
                 <div class="back-row"><div class="lab">Emergency Contact No.<span>आपातकाल संपर्क नंबर</span></div><div class="back-val">: <?php echo $show($staff['emergency_phone'] ?? ''); ?></div></div>
-                <div class="email">
-                    <div class="lab">Email ID<span>ईमेल आईडी</span></div>
-                    <div class="back-val email-line">: <?php echo $show($staff['email'] ?? ''); ?></div>
-                </div>
+                <div class="back-row"><div class="lab">Email ID<span>ईमेल आईडी</span></div><div class="back-val email-val">: <?php echo $show($staff['email'] ?? ''); ?></div></div>
                 <hr class="rule">
                 <div class="section">INSTRUCTION</div>
                 <ul class="instructions">
@@ -236,11 +263,11 @@ if ($centreKey !== '') {
                 </ul>
                 <div class="section" style="margin-top:1.1mm;">ADDRESS</div>
                 <?php if ($centre): ?>
-                    <p class="centre"><strong><?php echo $h($centre['title']); ?></strong><?php echo $h($centre['address']); ?><br>Phone: <?php echo $h($centre['phone']); ?></p>
+                    <p class="centre"><strong><?php echo $h($centre['title']); ?></strong><?php echo $h($centre['address']); ?><br>Phone: <?php echo $h($centre['phone']); ?><?php if (!empty($centre['regional'])): ?><br><strong><?php echo $h($centre['regional']); ?></strong><?php endif; ?></p>
                 <?php elseif ($centreKey !== ''): ?>
-                    <p class="centre"><strong><?php echo $h($staff['nielit_centre']); ?></strong>Centre address<br>Phone: —</p>
+                    <p class="centre"><strong><?php echo $h($staff['nielit_centre']); ?></strong>Phone: —</p>
                 <?php else: ?>
-                    <p class="centre"><strong>Centre</strong>Centre address<br>Phone: —</p>
+                    <p class="centre"><strong>NIELIT Bhubaneswar</strong>3rd Floor, North Side, OCAC Tower, Acharya Vihar, Bhubaneswar-751013, Odisha<br>Phone: 0674-2960354</p>
                 <?php endif; ?>
                 <div class="website">Website: www.nielit.gov.in/bhubaneswar/index.php</div>
             </div>

@@ -42,6 +42,7 @@ if (!function_exists('ensureStaffProfileSchema')) {
             'awards_recognitions'      => 'TEXT DEFAULT NULL',
             'professional_memberships' => 'TEXT DEFAULT NULL',
             'profile_photo'            => 'VARCHAR(255) DEFAULT NULL',
+            'name_hi'                  => 'VARCHAR(255) DEFAULT NULL',
             'date_of_birth'            => 'DATE DEFAULT NULL',
             'blood_group'              => 'VARCHAR(8) DEFAULT NULL',
             'aadhaar_no'               => 'VARCHAR(12) DEFAULT NULL',
@@ -543,7 +544,7 @@ if (!function_exists('staffTrainingCentreOptionNames')) {
 if (!function_exists('staffEmploymentTypeOptions')) {
     function staffEmploymentTypeOptions(): array
     {
-        return ['Regular', 'Contractual', 'Project', 'Outsourced'];
+        return ['Regular', 'Contractual', 'Project', 'Outsourced', 'Intern'];
     }
 }
 
@@ -556,6 +557,7 @@ if (!function_exists('staffProfileFieldGroups')) {
                 'icon'  => 'fa-id-card',
                 'fields' => [
                     'name'              => ['label' => 'Name', 'type' => 'text', 'required' => true, 'col' => 'name'],
+                    'name_hi'           => ['label' => 'Name (Hindi)', 'type' => 'text', 'required' => false, 'col' => 'name_hi', 'placeholder' => 'हिंदी में नाम'],
                     'designation'       => ['label' => 'Designation', 'type' => 'text', 'required' => false, 'col' => 'designation'],
                     'department'        => ['label' => 'Department / School', 'type' => 'text', 'required' => false, 'col' => 'department'],
                     'nielit_centre'     => ['label' => 'NIELIT Centre', 'type' => 'select', 'required' => false, 'col' => 'nielit_centre', 'options' => [], 'placeholder' => 'Select Training Centre'],
