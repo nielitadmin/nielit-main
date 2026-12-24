@@ -319,8 +319,10 @@ function staffFieldValue(array $staff, string $key, string $col): string
                             $value = staffFieldValue($staff, $key, $col);
                             $required = !empty($field['required']);
                             $colClass = ($field['type'] === 'textarea') ? 'col-12' : 'col-md-6';
+                            $isInternDate = in_array($key, ['issued_on', 'valid_upto'], true);
+                            $isCurrentIntern = strcasecmp(trim((string) ($staff['designation'] ?? '')), 'Intern') === 0;
                         ?>
-                        <div class="<?php echo $colClass; ?>">
+                        <div class="<?php echo $colClass; ?>"<?php if ($isInternDate): ?> data-intern-only-date="1"<?php if (!$isCurrentIntern): ?> style="display:none;"<?php endif; ?><?php endif; ?>>
                             <label class="form-label" for="field_<?php echo htmlspecialchars($key); ?>">
                                 <?php echo htmlspecialchars($field['label']); ?>
                                 <?php if ($required): ?><span class="text-danger">*</span><?php endif; ?>
@@ -654,6 +656,21 @@ function copyStaffProfileLink() {
         copyFallback();
     }
 }
+
+(function () {
+    const desigInput = document.getElementById('field_designation');
+    const internDateFields = document.querySelectorAll('[data-intern-only-date="1"]');
+    if (!desigInput || !internDateFields.length) return;
+    function syncInternDateFields() {
+        const isIntern = desigInput.value.trim().toLowerCase() === 'intern';
+        internDateFields.forEach(function (el) {
+            el.style.display = isIntern ? '' : 'none';
+        });
+    }
+    desigInput.addEventListener('input', syncInternDateFields);
+    desigInput.addEventListener('change', syncInternDateFields);
+    syncInternDateFields();
+})();
 </script>
 </body>
 </html>

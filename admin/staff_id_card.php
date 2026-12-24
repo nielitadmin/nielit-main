@@ -54,21 +54,25 @@ $signUrl = staffSignatureUrl($staff);
 $logoUrl = '../assets/images/bhubaneswar_logo.png';
 $issuerSign = '../assets/images/id-card-issuing-signature.png';
 
+$formatName = static function ($value): string {
+    $text = trim((string) $value);
+    if ($text === '') {
+        return '—';
+    }
+    return (string) preg_replace('/\b(Ms|Mrs|Mr|Dr)\.\s*/i', '$1. ', $text);
+};
+$maskAadhaar = static function ($value): string {
+    $digits = preg_replace('/\D/', '', (string) $value);
+    if (strlen($digits) < 4) {
+        return '—';
+    }
+    return 'XXXX XXXX ' . substr($digits, -4);
+};
 $designationRaw = trim((string) ($staff['designation'] ?? ''));
-$designationHiMap = [
-    'junior faculty' => 'कनिष्ठ संकाय',
-    'senior faculty' => 'वरिष्ठ संकाय',
-    'faculty' => 'संकाय',
-    'scientist b' => 'वैज्ञानिक बी',
-    'scientist c' => 'वैज्ञानिक सी',
-    'scientist d' => 'वैज्ञानिक डी',
-    'scientist e' => 'वैज्ञानिक ई',
-    'director' => 'निदेशक',
-];
-$designationHi = $designationHiMap[strtolower($designationRaw)] ?? '';
-$designationDisplay = $designationRaw !== ''
-    ? ($designationHi !== '' ? $designationRaw . ' / ' . $designationHi : $designationRaw)
-    : '—';
+$isInternDesignation = strcasecmp($designationRaw, 'Intern') === 0;
+$dobFormatted = $formatEnteredDate($staff['date_of_birth'] ?? '');
+$dobDisplay = $dobFormatted !== '' ? $dobFormatted : '—';
+$aadhaarDisplay = $maskAadhaar($staff['aadhaar_no'] ?? '');
 
 $centreKey = strtolower(trim((string) ($staff['nielit_centre'] ?? '')));
 $isRaipur = $centreKey !== '' && str_contains($centreKey, 'raipur');
@@ -133,41 +137,40 @@ if ($centreKey !== '') {
         }
         .front-head {
             position: relative;
-            height: 26mm;
-            padding: 2.2mm 2.8mm 0;
+            height: 25.5mm;
+            padding: 2mm 2.8mm 0;
             text-align: center;
             background: linear-gradient(180deg, #7eb6dc 0%, #a9d0ea 58%, #d5ebf7 100%);
         }
-        .logo { width: 17mm; height: auto; display: block; margin: 0 auto; }
-        .org { margin-top: 0.5mm; font-size: 5.2pt; font-weight: 700; line-height: 1.14; color: #12386c; }
-        .org-sub { margin-top: 0.3mm; font-size: 4.35pt; line-height: 1.14; color: #1c3d5c; }
-        .curve { position: absolute; left: 0; right: 0; bottom: -0.2mm; width: 100%; height: 6mm; display: block; }
+        .logo { width: 16.5mm; height: auto; display: block; margin: 0 auto; }
+        .org { margin-top: 0.45mm; font-size: 5.1pt; font-weight: 700; line-height: 1.13; color: #12386c; }
+        .org-sub { margin-top: 0.25mm; font-size: 4.3pt; line-height: 1.13; color: #1c3d5c; }
+        .curve { position: absolute; left: 0; right: 0; bottom: -0.2mm; width: 100%; height: 5.5mm; display: block; }
         .photo {
             position: absolute;
-            top: 20.5mm;
+            top: 20.2mm;
             left: 50%;
-            width: 24mm;
-            height: 30mm;
-            margin-left: -12mm;
+            width: 19mm;
+            height: 24mm;
+            margin-left: -9.5mm;
             background: #fff;
             border: 0.8mm solid #fff;
-            border-radius: 2.2mm;
+            border-radius: 2mm;
             box-shadow: 0 0 0 0.25mm #4a89c8, 0 1.2mm 3mm rgba(18, 56, 108, 0.22);
             overflow: hidden;
             z-index: 2;
         }
-        .photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 15%; display: block; border-radius: 1.4mm; }
-        .photo-empty { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 6pt; color: #7b93a8; background: #eef5fa; border-radius: 1.4mm; }
-        .front-body { position: relative; z-index: 1; padding: 25.2mm 3mm 2.4mm; height: 59.6mm; display: flex; flex-direction: column; }
-        .identity-block { text-align: center; margin-bottom: 1.1mm; }
+        .photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 15%; display: block; border-radius: 1.2mm; }
+        .photo-empty { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 6pt; color: #7b93a8; background: #eef5fa; border-radius: 1.2mm; }
+        .front-body { position: relative; z-index: 1; padding: 19.6mm 3mm 2.2mm; height: 60.1mm; display: flex; flex-direction: column; }
+        .identity-block { text-align: center; margin-bottom: 1mm; }
         .name-en { font-size: 8.5pt; font-weight: 700; line-height: 1.12; color: #12386c; white-space: nowrap; }
-        .name-hi { margin-top: 0.2mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 7.5pt; font-weight: 600; color: #000; line-height: 1.14; }
-        .desig-line { margin-top: 0.3mm; font-family: "Noto Sans", "Noto Sans Devanagari", sans-serif; font-size: 6.4pt; font-weight: 600; color: #16324f; line-height: 1.14; }
-        .row { display: grid; grid-template-columns: 18.2mm 2.2mm 1fr; align-items: start; margin-bottom: 0.3mm; }
-        .lab { font-size: 6.2pt; font-weight: 700; line-height: 1.05; color: #16324f; }
-        .lab span, .hi { display: block; margin-top: 0.12mm; font-family: "Noto Sans Devanagari", "Noto Sans", sans-serif; font-size: 5.1pt; font-weight: 600; color: #000; line-height: 1.05; }
-        .colon { font-size: 6.2pt; font-weight: 700; line-height: 1.05; }
-        .val { font-size: 6.3pt; font-weight: 600; line-height: 1.14; color: #12283c; overflow-wrap: anywhere; }
+        .name-hi { margin-top: 0.2mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 7.5pt; font-weight: 600; color: #000; line-height: 1.12; }
+        .row { display: grid; grid-template-columns: 20.5mm 2.2mm 1fr; align-items: start; margin-bottom: 0.3mm; }
+        .lab { font-size: 6pt; font-weight: 700; line-height: 1.05; color: #16324f; }
+        .lab span, .hi { display: block; margin-top: 0.12mm; font-family: "Noto Sans Devanagari", "Noto Sans", sans-serif; font-size: 5pt; font-weight: 600; color: #000; line-height: 1.05; }
+        .colon { font-size: 6pt; font-weight: 700; line-height: 1.05; }
+        .val { font-size: 6.2pt; font-weight: 600; line-height: 1.14; color: #12283c; overflow-wrap: anywhere; }
         .signs { display: flex; justify-content: space-between; gap: 3mm; margin-top: auto; }
         .sign { width: 22mm; text-align: center; }
         .sign .line { height: 4.4mm; display: flex; align-items: flex-end; justify-content: center; }
@@ -184,11 +187,11 @@ if ($centreKey !== '') {
             pointer-events: none;
         }
         .back-curve { position: absolute; left: 0; right: 0; top: -0.2mm; width: 100%; height: 6.5mm; display: block; }
-        .back-body { position: relative; z-index: 1; height: 100%; padding: 3.2mm 3.2mm 3.4mm; display: flex; flex-direction: column; }
-        .back-kicker { text-align: center; font-size: 6.4pt; font-weight: 700; color: #12386c; }
-        .back-kicker span { display: block; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5.3pt; color: #000; }
-        .back-row { display: grid; grid-template-columns: 20.5mm 1fr; gap: 1mm; margin-top: 1.05mm; align-items: start; }
-        .back-val { font-size: 6.3pt; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+        .back-body { position: relative; z-index: 1; height: 100%; padding: 3mm 3mm 3.2mm; display: flex; flex-direction: column; }
+        .back-kicker { text-align: center; font-size: 6.3pt; font-weight: 700; color: #12386c; margin-top: 0.8mm; }
+        .back-kicker span { display: block; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5.2pt; color: #000; }
+        .back-row { display: grid; grid-template-columns: 20.5mm 2.2mm 1fr; align-items: start; margin-top: 0.85mm; }
+        .back-val { font-size: 6.1pt; font-weight: 600; line-height: 1.18; overflow-wrap: anywhere; }
         .back-val.email-val { font-size: 5pt; white-space: nowrap; }
         .rule { border: 0; border-top: 0.25mm solid #8eb9d6; margin: 1.5mm 0 1.1mm; }
         .section { text-align: center; font-size: 6.6pt; font-weight: 700; color: #1d4f91; letter-spacing: 0.2pt; }
@@ -237,18 +240,19 @@ if ($centreKey !== '') {
             </div>
             <div class="front-body">
                 <div class="identity-block">
-                    <div class="name-en"><?php echo $show($staff['name'] ?? ''); ?></div>
+                    <div class="name-en"><?php echo $h($formatName($staff['name'] ?? '')); ?></div>
                     <?php if (!empty(trim((string) ($staff['name_hi'] ?? '')))): ?>
                         <div class="name-hi"><?php echo $h($staff['name_hi']); ?></div>
                     <?php endif; ?>
-                    <div class="desig-line"><?php echo $h($designationDisplay); ?></div>
                 </div>
+                <div class="row"><div class="lab">Designation<span>पदनाम</span></div><div class="colon">:</div><div class="val"><?php echo $show($designationRaw); ?></div></div>
+                <div class="row"><div class="lab">Date of Birth<span>जन्म तारीख</span></div><div class="colon">:</div><div class="val"><?php echo $h($dobDisplay); ?></div></div>
                 <div class="row"><div class="lab">Blood Group<span>ब्लड ग्रुप</span></div><div class="colon">:</div><div class="val"><?php echo $show($staff['blood_group'] ?? ''); ?></div></div>
-                <?php if ($issuedOnFormatted !== ''): ?>
-                <div class="row"><div class="lab">Issued On<span>जारी तिथि</span></div><div class="colon">:</div><div class="val"><?php echo $h($issuedOnFormatted); ?></div></div>
+                <?php if ($isInternDesignation && $issuedOnFormatted !== ''): ?>
+                <div class="row"><div class="lab">ID Card Issued On<span>जारी तिथि</span></div><div class="colon">:</div><div class="val"><?php echo $h($issuedOnFormatted); ?></div></div>
                 <?php endif; ?>
-                <?php if ($validUptoFormatted !== ''): ?>
-                <div class="row"><div class="lab">Valid Upto<span>वैध तिथि</span></div><div class="colon">:</div><div class="val"><?php echo $h($validUptoFormatted); ?></div></div>
+                <?php if ($isInternDesignation && $validUptoFormatted !== ''): ?>
+                <div class="row"><div class="lab">ID Card Valid Upto<span>वैध तिथि</span></div><div class="colon">:</div><div class="val"><?php echo $h($validUptoFormatted); ?></div></div>
                 <?php endif; ?>
                 <div class="signs">
                     <div class="sign">
@@ -271,11 +275,12 @@ if ($centreKey !== '') {
                 </svg>
             </div>
             <div class="back-body">
-                <div class="back-kicker">Employee Contact<span>कर्मचारी संपर्क</span></div>
-                <div class="back-row"><div class="lab">Address<span>कर्मचारी का पता</span></div><div class="back-val">: <?php echo nl2br($show($staff['address'] ?? '')); ?></div></div>
-                <div class="back-row"><div class="lab">Mobile No.<span>दूरभाष नं</span></div><div class="back-val">: <?php echo $show($staff['phone'] ?? ''); ?></div></div>
-                <div class="back-row"><div class="lab">Emergency Contact No.<span>आपातकाल संपर्क नंबर</span></div><div class="back-val">: <?php echo $show($staff['emergency_phone'] ?? ''); ?></div></div>
-                <div class="back-row"><div class="lab">Email ID<span>ईमेल आईडी</span></div><div class="back-val email-val">: <?php echo $show($staff['email'] ?? ''); ?></div></div>
+                <div class="back-row" style="margin-top:0;"><div class="lab">Aadhaar No.<span>आधार नंबर</span></div><div class="colon">:</div><div class="back-val"><?php echo $h($aadhaarDisplay); ?></div></div>
+                <div class="back-kicker">Emp. Contact Details<span>कर्मचारी का पता</span></div>
+                <div class="back-row"><div class="lab">Address</div><div class="colon">:</div><div class="back-val"><?php echo nl2br($show($staff['address'] ?? '')); ?></div></div>
+                <div class="back-row"><div class="lab">Mobile No.<span>दूरभाष नं</span></div><div class="colon">:</div><div class="back-val"><?php echo $show($staff['phone'] ?? ''); ?></div></div>
+                <div class="back-row"><div class="lab">Emergency Contact No.<span>आपातकाल संपर्क नंबर</span></div><div class="colon">:</div><div class="back-val"><?php echo $show($staff['emergency_phone'] ?? ''); ?></div></div>
+                <div class="back-row"><div class="lab">Email ID<span>ईमेल आईडी</span></div><div class="colon">:</div><div class="back-val email-val"><?php echo $show($staff['email'] ?? ''); ?></div></div>
                 <hr class="rule">
                 <div class="section">INSTRUCTION</div>
                 <ul class="instructions">
