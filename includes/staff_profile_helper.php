@@ -842,6 +842,82 @@ if (!function_exists('uploadStaffProfilePhoto')) {
     }
 }
 
+if (!function_exists('makeSignatureTransparentPng')) {
+    /**
+     * Convert a scanned/photographed signature (JPG/PNG) into a transparent-background PNG.
+     */
+    function makeSignatureTransparentPng(string $sourcePath, string $mime, string $destPngPath): bool
+    {
+        if (!function_exists('imagecreatetruecolor') || !function_exists('imagepng')) {
+            return false;
+        }
+        $src = null;
+        if ($mime === 'image/png' && function_exists('imagecreatefrompng')) {
+            $src = @imagecreatefrompng($sourcePath);
+        } elseif ($mime === 'image/jpeg' && function_exists('imagecreatefromjpeg')) {
+            $src = @imagecreatefromjpeg($sourcePath);
+        }
+        if (!$src) {
+            return false;
+        }
+
+        $w = imagesx($src);
+        $h = imagesy($src);
+        if ($w <= 0 || $h <= 0) {
+            imagedestroy($src);
+            return false;
+        }
+
+        $out = imagecreatetruecolor($w, $h);
+        if (!$out) {
+            imagedestroy($src);
+            return false;
+        }
+        imagealphablending($out, false);
+        imagesavealpha($out, true);
+        $clear = imagecolorallocatealpha($out, 0, 0, 0, 127);
+        imagefilledrectangle($out, 0, 0, $w - 1, $h - 1, $clear);
+
+        for ($y = 0; $y < $h; $y++) {
+            for ($x = 0; $x < $w; $x++) {
+                $rgba = imagecolorat($src, $x, $y);
+                $srcAlpha = ($rgba >> 24) & 0x7F;
+                if ($srcAlpha >= 120) {
+                    continue;
+                }
+                $r = ($rgba >> 16) & 0xFF;
+                $g = ($rgba >> 8) & 0xFF;
+                $b = $rgba & 0xFF;
+
+                $minC = min($r, $g, $b);
+                $maxC = max($r, $g, $b);
+                $luma = (0.299 * $r) + (0.587 * $g) + (0.114 * $b);
+                $sat = $maxC - $minC;
+
+                $newAlpha = $srcAlpha;
+                if ($sat <= 40 && $luma >= 210) {
+                    $newAlpha = 127;
+                } elseif ($sat <= 45 && $luma >= 165) {
+                    $ratio = ($luma - 165.0) / 45.0;
+                    $edgeAlpha = (int) round(127 * max(0.0, min(1.0, $ratio)));
+                    $newAlpha = max($srcAlpha, $edgeAlpha);
+                }
+
+                if ($newAlpha >= 127) {
+                    continue;
+                }
+                $col = imagecolorallocatealpha($out, $r, $g, $b, $newAlpha);
+                imagesetpixel($out, $x, $y, $col);
+            }
+        }
+
+        $ok = @imagepng($out, $destPngPath, 6);
+        imagedestroy($out);
+        imagedestroy($src);
+        return (bool) $ok && is_file($destPngPath);
+    }
+}
+
 if (!function_exists('uploadStaffSignature')) {
     /**
      * @param array<string, mixed> $file
@@ -866,16 +942,22 @@ if (!function_exists('uploadStaffSignature')) {
             return ['success' => false, 'message' => 'Signature must be 2 MB or smaller.'];
         }
 
-        $ext = $mime === 'image/png' ? 'png' : 'jpg';
         $dir = __DIR__ . '/../uploads/staff_signatures/';
         if (!is_dir($dir) && !mkdir($dir, 0755, true)) {
             return ['success' => false, 'message' => 'Could not create signature upload folder.'];
         }
 
-        $filename = 'sign_' . $facultyId . '_' . time() . '.' . $ext;
-        $dest = $dir . $filename;
-        if (!move_uploaded_file($tmp, $dest)) {
-            return ['success' => false, 'message' => 'Could not save uploaded signature.'];
+        $baseName = 'sign_' . $facultyId . '_' . time();
+        $pngDest = $dir . $baseName . '.png';
+        $filename = $baseName . '.png';
+
+        if (!makeSignatureTransparentPng($tmp, $mime, $pngDest)) {
+            $ext = $mime === 'image/png' ? 'png' : 'jpg';
+            $filename = $baseName . '.' . $ext;
+            $dest = $dir . $filename;
+            if (!move_uploaded_file($tmp, $dest)) {
+                return ['success' => false, 'message' => 'Could not save uploaded signature.'];
+            }
         }
 
         $relative = 'uploads/staff_signatures/' . $filename;

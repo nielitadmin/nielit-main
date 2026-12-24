@@ -152,7 +152,7 @@ if ($centreKey !== '') {
         .signs { display: flex; justify-content: space-between; gap: 3mm; margin-top: auto; }
         .sign { width: 22mm; text-align: center; }
         .sign .line { height: 4.6mm; display: flex; align-items: flex-end; justify-content: center; }
-        .sign img { max-width: 20mm; max-height: 4.4mm; object-fit: contain; }
+        .sign img { max-width: 20mm; max-height: 4.4mm; object-fit: contain; mix-blend-mode: multiply; }
         .sign .cap { margin-top: 0.3mm; font-family: "Noto Sans Devanagari", "Noto Sans", sans-serif; font-size: 5.2pt; color: #000; line-height: 1.1; }
         .back-foot {
             position: absolute;
