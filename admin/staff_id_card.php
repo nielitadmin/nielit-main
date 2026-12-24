@@ -151,7 +151,7 @@ $centreWebsite = $centre['website'] ?? 'www.nielit.gov.in/NielitMain/BBS';
             width: 32mm;
             height: auto;
             transform: translate(-50%, -50%);
-            opacity: 0.06;
+            opacity: 0.10;
             z-index: 0;
             pointer-events: none;
         }
@@ -257,25 +257,27 @@ $centreWebsite = $centre['website'] ?? 'www.nielit.gov.in/NielitMain/BBS';
         .card--compact .val { font-size: 6pt; line-height: 1.12; }
         .signs { display: flex; justify-content: space-between; gap: 3mm; margin-top: auto; }
         .sign { width: 22mm; text-align: center; }
-        .sign .line { height: 4.1mm; display: flex; align-items: flex-end; justify-content: center; }
-        .sign img { max-width: 20mm; max-height: 3.9mm; object-fit: contain; mix-blend-mode: multiply; background: transparent; }
+        .sign .line { height: 5.2mm; display: flex; align-items: flex-end; justify-content: center; }
+        .sign img { max-width: 20mm; max-height: 4.8mm; object-fit: contain; mix-blend-mode: multiply; background: transparent; }
+        .sign--authority img { width: 18mm; max-width: 18mm; max-height: 5.2mm; filter: contrast(1.45) brightness(0.8); }
         .sign .cap { margin-top: 0.35mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5pt; color: #000000; line-height: 1.45; }
-        .back-body { position: relative; z-index: 1; height: 100%; padding: 6.8mm 3.2mm 7mm; display: flex; flex-direction: column; }
-        .back-body .lab { font-size: 5.4pt; line-height: 1.08; }
-        .back-body .lab span { margin-top: 0.35mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5pt; line-height: 1.45; }
-        .back-body .colon { font-size: 5.4pt; line-height: 1.08; }
-        .back-kicker { text-align: center; font-size: 6.2pt; font-weight: 700; color: #0C447C; margin-top: 0; padding-bottom: 0.4mm; border-bottom: 0.25mm solid #378ADD; margin-bottom: 0; }
-        .back-kicker span { display: block; margin-top: 0.35mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5.2pt; font-weight: 600; color: #000000; line-height: 1.45; }
-        .back-row { display: grid; grid-template-columns: 16.5mm 1.6mm minmax(0, 1fr); align-items: start; margin-top: 0.6mm; width: 100%; }
-        .back-val { font-size: 6.5pt; font-weight: 600; line-height: 1.14; color: #0C447C; overflow-wrap: anywhere; min-width: 0; }
-        .back-val.email-val { font-size: 6.5pt; font-weight: 600; overflow-wrap: anywhere; white-space: normal; max-width: 100%; }
-        .rule { border: 0; border-top: 0.25mm solid #378ADD; margin: 0.6mm 0 0.35mm; }
-        .section { text-align: center; font-size: 6pt; font-weight: 700; color: #0C447C; letter-spacing: 0.2pt; }
-        .instructions { margin: 0.3mm 0 0; padding-left: 3.4mm; font-size: 5pt; line-height: 1.12; color: #0C447C; }
-        .instructions li { margin-bottom: 0.12mm; }
-        .centre { margin-top: 0.3mm; text-align: center; font-size: 5.1pt; line-height: 1.14; color: #0C447C; }
-        .centre strong { display: block; font-size: 5.7pt; margin-bottom: 0.4mm; color: #0C447C; }
-        .centre-regional { display: block; font-weight: 400; font-size: 5pt; margin-top: 0.12mm; }
+        .back-body { position: relative; z-index: 1; height: 100%; padding: 6.4mm 3.2mm 7.4mm; display: flex; flex-direction: column; }
+        .back-body .lab { font-size: 5.3pt; line-height: 1.06; }
+        .back-body .lab span { margin-top: 0.3mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5pt; line-height: 1.45; }
+        .back-body .colon { font-size: 5.3pt; line-height: 1.06; }
+        .back-kicker { text-align: center; font-size: 6.2pt; font-weight: 700; color: #0C447C; margin-top: 0; padding-bottom: 0.35mm; border-bottom: 0.25mm solid #378ADD; margin-bottom: 0; }
+        .back-kicker span { display: block; margin-top: 0.3mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5.2pt; font-weight: 600; color: #000000; line-height: 1.45; }
+        .back-row { display: grid; grid-template-columns: 15.2mm 1.4mm minmax(0, 1fr); align-items: start; margin-top: 0.45mm; width: 100%; }
+        .back-val { font-size: 6.2pt; font-weight: 600; line-height: 1.12; color: #0C447C; overflow-wrap: anywhere; min-width: 0; }
+        .back-val.email-val { font-size: 6.5pt; font-weight: 600; white-space: nowrap; }
+        .rule { border: 0; border-top: 0.25mm solid #378ADD; margin: 0.45mm 0 0.25mm; }
+        .section { text-align: center; font-size: 5.9pt; font-weight: 700; color: #0C447C; letter-spacing: 0.2pt; }
+        .instructions { margin: 0.25mm 0 0; padding-left: 3.4mm; font-size: 5pt; line-height: 1.1; color: #0C447C; }
+        .instructions li { margin-bottom: 0.1mm; }
+        .centre { margin-top: 0.25mm; text-align: center; font-size: 5pt; line-height: 1.12; color: #0C447C; }
+        .centre strong { display: block; font-size: 5.6pt; margin-bottom: 0.3mm; color: #0C447C; }
+        .centre-regional { display: block; font-weight: 400; font-size: 5pt; margin-top: 0.1mm; }
+        .social-strip { display: block; width: 46mm; height: auto; margin: 0.5mm auto 0; mix-blend-mode: multiply; background: transparent; }
         .website { position: absolute; left: 3.2mm; right: 3.2mm; bottom: 3mm; z-index: 2; text-align: center; font-size: 5pt; font-weight: 600; line-height: 1.2; color: #FFFFFF; white-space: nowrap; }
         @media screen {
             .sheet { zoom: 1.7; }
@@ -300,7 +302,6 @@ $centreWebsite = $centre['website'] ?? 'www.nielit.gov.in/NielitMain/BBS';
     </div>
     <div class="sheet">
         <article class="card<?php echo $hasInternDateRows ? ' card--compact' : ''; ?>">
-            <img class="card-watermark" src="<?php echo $h($logoUrl); ?>" alt="" aria-hidden="true">
             <svg class="card-bg-lines" viewBox="0 0 540 856" preserveAspectRatio="none" aria-hidden="true">
                 <path d="M-20 430 C 120 390, 380 470, 560 420" fill="none" stroke="#378ADD" stroke-opacity="0.15" stroke-width="3.5"></path>
                 <path d="M-20 530 C 140 570, 380 490, 560 540" fill="none" stroke="#378ADD" stroke-opacity="0.15" stroke-width="3.5"></path>
@@ -350,7 +351,7 @@ $centreWebsite = $centre['website'] ?? 'www.nielit.gov.in/NielitMain/BBS';
                         <div class="line"><?php if ($signUrl !== ''): ?><img src="<?php echo $h($signUrl); ?>" alt=""><?php endif; ?></div>
                         <div class="cap">कर्मचारी का हस्ताक्षर</div>
                     </div>
-                    <div class="sign">
+                    <div class="sign sign--authority">
                         <div class="line"><img src="<?php echo $h($issuerSign); ?>" alt=""></div>
                         <div class="cap">जारीकर्ता प्राधिकारी के हस्ताक्षर</div>
                     </div>
@@ -364,7 +365,6 @@ $centreWebsite = $centre['website'] ?? 'www.nielit.gov.in/NielitMain/BBS';
         </article>
 
         <article class="card<?php echo $hasInternDateRows ? ' card--compact' : ''; ?>">
-            <img class="card-watermark" src="<?php echo $h($logoUrl); ?>" alt="" aria-hidden="true">
             <svg class="card-bg-lines" viewBox="0 0 540 856" preserveAspectRatio="none" aria-hidden="true">
                 <path d="M-20 260 C 120 220, 380 300, 560 250" fill="none" stroke="#378ADD" stroke-opacity="0.15" stroke-width="3.5"></path>
                 <path d="M-20 420 C 140 460, 380 380, 560 430" fill="none" stroke="#378ADD" stroke-opacity="0.15" stroke-width="3.5"></path>
@@ -393,7 +393,7 @@ $centreWebsite = $centre['website'] ?? 'www.nielit.gov.in/NielitMain/BBS';
                     <li>In case of loss, duplicate Card will be issued on payment of Rs. 200/-.</li>
                     <li>Loss of card needs to be reported to the police station.</li>
                 </ul>
-                <div class="section" style="margin-top:1.1mm;">ADDRESS</div>
+                <div class="section" style="margin-top:0.5mm;">ADDRESS</div>
                 <?php if ($centre): ?>
                     <p class="centre"><strong><?php echo $h($centre['title']); ?></strong><?php echo $h($centre['address']); ?><br>Phone: <?php echo $h($centre['phone']); ?><?php if (!empty($centre['regional'])): ?><span class="centre-regional"><?php echo $h($centre['regional']); ?></span><?php endif; ?></p>
                 <?php elseif ($centreKey !== ''): ?>
@@ -401,6 +401,7 @@ $centreWebsite = $centre['website'] ?? 'www.nielit.gov.in/NielitMain/BBS';
                 <?php else: ?>
                     <p class="centre"><strong>NIELIT Bhubaneswar</strong>3rd Floor, North Side, OCAC Tower, Acharya Vihar, Bhubaneswar-751013, Odisha<br>Phone: 0674-2960354</p>
                 <?php endif; ?>
+                <img class="social-strip" src="../assets/images/social_strip_transparent.png" alt="">
             </div>
             <svg class="wave-bleed back-bottom-wave" viewBox="0 0 600 92" preserveAspectRatio="none" aria-hidden="true">
                 <path d="M0 10 C 160 0, 440 0, 600 10 V92 H0 Z" fill="#B5D4F4"></path>
