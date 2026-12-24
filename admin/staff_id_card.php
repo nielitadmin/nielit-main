@@ -52,8 +52,21 @@ $signUrl = staffSignatureUrl($staff);
 $logoUrl = '../assets/images/bhubaneswar_logo.png';
 $issuerSign = '../assets/images/id-card-issuing-signature.png';
 
-$isIntern = str_contains(strtolower((string) ($staff['employment_type'] ?? '')), 'intern')
-    || str_contains(strtolower((string) ($staff['designation'] ?? '')), 'intern');
+$designationRaw = trim((string) ($staff['designation'] ?? ''));
+$designationHiMap = [
+    'junior faculty' => 'कनिष्ठ संकाय',
+    'senior faculty' => 'वरिष्ठ संकाय',
+    'faculty' => 'संकाय',
+    'scientist b' => 'वैज्ञानिक बी',
+    'scientist c' => 'वैज्ञानिक सी',
+    'scientist d' => 'वैज्ञानिक डी',
+    'scientist e' => 'वैज्ञानिक ई',
+    'director' => 'निदेशक',
+];
+$designationHi = $designationHiMap[strtolower($designationRaw)] ?? '';
+$designationDisplay = $designationRaw !== ''
+    ? ($designationHi !== '' ? $designationRaw . ' / ' . $designationHi : $designationRaw)
+    : '—';
 
 $centreKey = strtolower(trim((string) ($staff['nielit_centre'] ?? '')));
 $isRaipur = $centreKey !== '' && str_contains($centreKey, 'raipur');
@@ -118,41 +131,45 @@ if ($centreKey !== '') {
         }
         .front-head {
             position: relative;
-            height: 31.5mm;
-            padding: 3mm 3.2mm 0;
+            height: 26mm;
+            padding: 2.2mm 2.8mm 0;
             text-align: center;
             background: linear-gradient(180deg, #7eb6dc 0%, #a9d0ea 58%, #d5ebf7 100%);
         }
-        .logo { width: 20mm; height: auto; display: block; margin: 0 auto; }
-        .org { margin-top: 0.8mm; font-size: 5.5pt; font-weight: 700; line-height: 1.16; color: #12386c; }
-        .org-sub { margin-top: 0.4mm; font-size: 4.55pt; line-height: 1.16; color: #1c3d5c; }
-        .curve { position: absolute; left: 0; right: 0; bottom: -0.2mm; width: 100%; height: 7mm; display: block; }
+        .logo { width: 17mm; height: auto; display: block; margin: 0 auto; }
+        .org { margin-top: 0.5mm; font-size: 5.2pt; font-weight: 700; line-height: 1.14; color: #12386c; }
+        .org-sub { margin-top: 0.3mm; font-size: 4.35pt; line-height: 1.14; color: #1c3d5c; }
+        .curve { position: absolute; left: 0; right: 0; bottom: -0.2mm; width: 100%; height: 6mm; display: block; }
         .photo {
             position: absolute;
-            top: 24mm;
+            top: 20.5mm;
             left: 50%;
-            width: 16.5mm;
-            height: 20.5mm;
-            margin-left: -8.25mm;
+            width: 24mm;
+            height: 30mm;
+            margin-left: -12mm;
             background: #fff;
-            border: 0.4mm solid #fff;
+            border: 0.8mm solid #fff;
+            border-radius: 2.2mm;
+            box-shadow: 0 0 0 0.25mm #4a89c8, 0 1.2mm 3mm rgba(18, 56, 108, 0.22);
             overflow: hidden;
             z-index: 2;
         }
-        .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-        .photo-empty { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 6pt; color: #7b93a8; background: #eef5fa; }
-        .front-body { position: relative; z-index: 1; padding: 13.8mm 3.2mm 3mm; height: 54.1mm; display: flex; flex-direction: column; }
-        .row { display: grid; grid-template-columns: 18.2mm 2.2mm 1fr; align-items: start; margin-bottom: 0.35mm; }
-        .lab { font-size: 6.3pt; font-weight: 700; line-height: 1.05; color: #16324f; }
-        .lab span, .hi { display: block; margin-top: 0.15mm; font-family: "Noto Sans Devanagari", "Noto Sans", sans-serif; font-size: 5.2pt; font-weight: 600; color: #000; line-height: 1.05; }
-        .colon { font-size: 6.3pt; font-weight: 700; line-height: 1.05; }
-        .val { font-size: 6.4pt; font-weight: 600; line-height: 1.15; color: #12283c; overflow-wrap: anywhere; }
-        .val.name { font-size: 7.4pt; font-weight: 600; line-height: 1.12; }
-        .val.name .name-hi { display: block; margin-top: 0.2mm; font-family: "Noto Sans Devanagari", "Noto Sans", sans-serif; font-size: 6.2pt; font-weight: 600; color: #000; line-height: 1.1; }
+        .photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 15%; display: block; border-radius: 1.4mm; }
+        .photo-empty { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 6pt; color: #7b93a8; background: #eef5fa; border-radius: 1.4mm; }
+        .front-body { position: relative; z-index: 1; padding: 25.2mm 3mm 2.4mm; height: 59.6mm; display: flex; flex-direction: column; }
+        .identity-block { text-align: center; margin-bottom: 1.1mm; }
+        .name-en { font-size: 8.5pt; font-weight: 700; line-height: 1.12; color: #12386c; white-space: nowrap; }
+        .name-hi { margin-top: 0.2mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 7.5pt; font-weight: 600; color: #000; line-height: 1.14; }
+        .desig-line { margin-top: 0.3mm; font-family: "Noto Sans", "Noto Sans Devanagari", sans-serif; font-size: 6.4pt; font-weight: 600; color: #16324f; line-height: 1.14; }
+        .row { display: grid; grid-template-columns: 18.2mm 2.2mm 1fr; align-items: start; margin-bottom: 0.3mm; }
+        .lab { font-size: 6.2pt; font-weight: 700; line-height: 1.05; color: #16324f; }
+        .lab span, .hi { display: block; margin-top: 0.12mm; font-family: "Noto Sans Devanagari", "Noto Sans", sans-serif; font-size: 5.1pt; font-weight: 600; color: #000; line-height: 1.05; }
+        .colon { font-size: 6.2pt; font-weight: 700; line-height: 1.05; }
+        .val { font-size: 6.3pt; font-weight: 600; line-height: 1.14; color: #12283c; overflow-wrap: anywhere; }
         .signs { display: flex; justify-content: space-between; gap: 3mm; margin-top: auto; }
         .sign { width: 22mm; text-align: center; }
-        .sign .line { height: 4.6mm; display: flex; align-items: flex-end; justify-content: center; }
-        .sign img { max-width: 20mm; max-height: 4.4mm; object-fit: contain; mix-blend-mode: multiply; }
+        .sign .line { height: 4.4mm; display: flex; align-items: flex-end; justify-content: center; }
+        .sign img { max-width: 20mm; max-height: 4.2mm; object-fit: contain; mix-blend-mode: multiply; background: transparent; }
         .sign .cap { margin-top: 0.3mm; font-family: "Noto Sans Devanagari", "Noto Sans", sans-serif; font-size: 5.2pt; color: #000; line-height: 1.1; }
         .back-foot {
             position: absolute;
@@ -170,7 +187,7 @@ if ($centreKey !== '') {
         .back-kicker span { display: block; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5.3pt; color: #000; }
         .back-row { display: grid; grid-template-columns: 20.5mm 1fr; gap: 1mm; margin-top: 1.05mm; align-items: start; }
         .back-val { font-size: 6.3pt; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
-        .back-val.email-val { font-size: 5.7pt; }
+        .back-val.email-val { font-size: 5pt; white-space: nowrap; }
         .rule { border: 0; border-top: 0.25mm solid #8eb9d6; margin: 1.5mm 0 1.1mm; }
         .section { text-align: center; font-size: 6.6pt; font-weight: 700; color: #1d4f91; letter-spacing: 0.2pt; }
         .instructions { margin: 1mm 0 0; padding-left: 3.4mm; font-size: 5.6pt; line-height: 1.28; }
@@ -217,17 +234,16 @@ if ($centreKey !== '') {
                 <?php endif; ?>
             </div>
             <div class="front-body">
-                <div class="row"><div class="lab">Name<span>नाम</span></div><div class="colon">:</div><div class="val name"><?php echo $show($staff['name'] ?? ''); ?><?php if (!empty(trim((string) ($staff['name_hi'] ?? '')))): ?><span class="name-hi"><?php echo $h($staff['name_hi']); ?></span><?php endif; ?></div></div>
-                <div class="row"><div class="lab">Designation<span>पदनाम</span></div><div class="colon">:</div><div class="val"><?php echo $show($staff['designation'] ?? ''); ?></div></div>
-                <div class="row"><div class="lab">Aadhaar No.<span>आधार नं.</span></div><div class="colon">:</div><div class="val"><?php echo $show($staff['aadhaar_no'] ?? ''); ?></div></div>
-                <?php if ($isIntern): ?>
-                <div class="row"><div class="lab">Date of Birth<span>जन्म तारीख</span></div><div class="colon">:</div><div class="val"><?php echo $h($showDate($staff['date_of_birth'] ?? '')); ?></div></div>
-                <?php endif; ?>
+                <div class="identity-block">
+                    <div class="name-en"><?php echo $show($staff['name'] ?? ''); ?></div>
+                    <?php if (!empty(trim((string) ($staff['name_hi'] ?? '')))): ?>
+                        <div class="name-hi"><?php echo $h($staff['name_hi']); ?></div>
+                    <?php endif; ?>
+                    <div class="desig-line"><?php echo $h($designationDisplay); ?></div>
+                </div>
                 <div class="row"><div class="lab">Blood Group<span>ब्लड ग्रुप</span></div><div class="colon">:</div><div class="val"><?php echo $show($staff['blood_group'] ?? ''); ?></div></div>
-                <?php if ($isIntern): ?>
                 <div class="row"><div class="lab">Issued On<span>जारी तिथि</span></div><div class="colon">:</div><div class="val"><?php echo $h($showDate($staff['issued_on'] ?? '')); ?></div></div>
                 <div class="row"><div class="lab">Valid Upto<span>वैध तिथि</span></div><div class="colon">:</div><div class="val"><?php echo $h($showDate($staff['valid_upto'] ?? '')); ?></div></div>
-                <?php endif; ?>
                 <div class="signs">
                     <div class="sign">
                         <div class="line"><?php if ($signUrl !== ''): ?><img src="<?php echo $h($signUrl); ?>" alt=""><?php endif; ?></div>
