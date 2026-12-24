@@ -38,14 +38,16 @@ $show = static function ($value) use ($h): string {
     $text = trim((string) $value);
     return $text !== '' ? $h($text) : '—';
 };
-$showDate = static function ($value): string {
+$formatEnteredDate = static function ($value): string {
     $text = trim((string) $value);
-    if ($text === '') {
-        return 'DD-MM-YYYY';
+    if ($text === '' || $text === '—' || $text === '-' || strcasecmp($text, 'DD-MM-YYYY') === 0 || $text === '0000-00-00') {
+        return '';
     }
     $ts = strtotime($text);
-    return $ts ? date('d-m-Y', $ts) : 'DD-MM-YYYY';
+    return $ts ? date('d-m-Y', $ts) : '';
 };
+$issuedOnFormatted = $formatEnteredDate($staff['issued_on'] ?? '');
+$validUptoFormatted = $formatEnteredDate($staff['valid_upto'] ?? '');
 
 $photoUrl = staffPhotoUrl($staff);
 $signUrl = staffSignatureUrl($staff);
@@ -242,8 +244,12 @@ if ($centreKey !== '') {
                     <div class="desig-line"><?php echo $h($designationDisplay); ?></div>
                 </div>
                 <div class="row"><div class="lab">Blood Group<span>ब्लड ग्रुप</span></div><div class="colon">:</div><div class="val"><?php echo $show($staff['blood_group'] ?? ''); ?></div></div>
-                <div class="row"><div class="lab">Issued On<span>जारी तिथि</span></div><div class="colon">:</div><div class="val"><?php echo $h($showDate($staff['issued_on'] ?? '')); ?></div></div>
-                <div class="row"><div class="lab">Valid Upto<span>वैध तिथि</span></div><div class="colon">:</div><div class="val"><?php echo $h($showDate($staff['valid_upto'] ?? '')); ?></div></div>
+                <?php if ($issuedOnFormatted !== ''): ?>
+                <div class="row"><div class="lab">Issued On<span>जारी तिथि</span></div><div class="colon">:</div><div class="val"><?php echo $h($issuedOnFormatted); ?></div></div>
+                <?php endif; ?>
+                <?php if ($validUptoFormatted !== ''): ?>
+                <div class="row"><div class="lab">Valid Upto<span>वैध तिथि</span></div><div class="colon">:</div><div class="val"><?php echo $h($validUptoFormatted); ?></div></div>
+                <?php endif; ?>
                 <div class="signs">
                     <div class="sign">
                         <div class="line"><?php if ($signUrl !== ''): ?><img src="<?php echo $h($signUrl); ?>" alt=""><?php endif; ?></div>
