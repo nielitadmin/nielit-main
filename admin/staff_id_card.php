@@ -145,9 +145,9 @@ if ($centreKey !== '') {
             display: block;
         }
         .front-top-wave { top: -3mm; height: 28mm; }
-        .front-bottom-wave { bottom: -3mm; height: 5.5mm; }
-        .back-top-wave { top: -3mm; height: 10.5mm; }
-        .back-bottom-wave { bottom: -3mm; height: 9.2mm; }
+        .front-bottom-wave { bottom: -3mm; height: 6.4mm; }
+        .back-top-wave { top: -3mm; height: 8.5mm; }
+        .back-bottom-wave { bottom: -3mm; height: 7mm; }
         .front-head {
             position: relative;
             z-index: 1;
@@ -180,8 +180,8 @@ if ($centreKey !== '') {
         }
         .photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 15%; display: block; border-radius: 1.2mm; }
         .photo-empty { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 6pt; color: #378ADD; background: #FFFFFF; border-radius: 1.2mm; }
-        .front-body { position: relative; padding: 22.6mm 3.2mm 3.4mm; height: 62.1mm; display: flex; flex-direction: column; }
-        .front-fields { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; padding-bottom: 0.6mm; }
+        .front-body { position: relative; padding: 22.6mm 3.2mm 3.6mm; height: 62.1mm; display: flex; flex-direction: column; }
+        .front-fields { flex: 1; display: flex; flex-direction: column; justify-content: flex-start; padding-bottom: 2mm; }
         .identity-block { text-align: center; margin-bottom: 1.8mm; }
         .name-en { font-size: 8.5pt; font-weight: 700; line-height: 1.12; color: #0C447C; white-space: nowrap; }
         .name-hi { margin-top: 0.8mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 7.5pt; font-weight: 600; color: #000000; line-height: 1.45; }
@@ -197,7 +197,7 @@ if ($centreKey !== '') {
             line-height: 1.15;
             text-align: center;
         }
-        .row { display: grid; grid-template-columns: 20.5mm 2.2mm 1fr; align-items: start; margin-bottom: 1.2mm; }
+        .row { display: grid; grid-template-columns: 20.5mm 2.2mm 1fr; align-items: start; margin-bottom: 0.7mm; }
         .row:last-child { margin-bottom: 0; }
         .lab { font-size: 6.5pt; font-weight: 700; line-height: 1.1; color: #0C447C; }
         .lab span, .hi { display: block; margin-top: 0.4mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5.2pt; font-weight: 600; color: #000000; line-height: 1.45; }
@@ -218,23 +218,23 @@ if ($centreKey !== '') {
         .sign .line { height: 4.1mm; display: flex; align-items: flex-end; justify-content: center; }
         .sign img { max-width: 20mm; max-height: 3.9mm; object-fit: contain; mix-blend-mode: multiply; background: transparent; }
         .sign .cap { margin-top: 0.35mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5pt; color: #000000; line-height: 1.45; }
-        .back-body { position: relative; z-index: 1; height: 100%; padding: 8.6mm 3.2mm 6.6mm; display: flex; flex-direction: column; }
+        .back-body { position: relative; z-index: 1; height: 100%; padding: 6.4mm 3.2mm 5.8mm; display: flex; flex-direction: column; }
         .back-body .lab { font-size: 5.6pt; line-height: 1.08; }
         .back-body .lab span { margin-top: 0.4mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5pt; line-height: 1.45; }
         .back-body .colon { font-size: 5.6pt; line-height: 1.08; }
-        .back-kicker { text-align: center; font-size: 6.2pt; font-weight: 700; color: #0C447C; margin-top: 0; padding-bottom: 0.5mm; border-bottom: 0.25mm solid #378ADD; margin-bottom: 0; }
-        .back-kicker span { display: block; margin-top: 0.4mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5.2pt; font-weight: 600; color: #000000; line-height: 1.45; }
-        .back-row { display: grid; grid-template-columns: 21.5mm 2mm minmax(0, 1fr); align-items: start; margin-top: 1.2mm; }
+        .back-kicker { text-align: center; font-size: 6.2pt; font-weight: 700; color: #0C447C; margin-top: 0; padding-bottom: 0.4mm; border-bottom: 0.25mm solid #378ADD; margin-bottom: 0; }
+        .back-kicker span { display: block; margin-top: 0.35mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5.2pt; font-weight: 600; color: #000000; line-height: 1.45; }
+        .back-row { display: grid; grid-template-columns: 21.5mm 2mm minmax(0, 1fr); align-items: start; margin-top: 0.65mm; width: 100%; }
         .back-val { font-size: 5.8pt; font-weight: 600; line-height: 1.15; color: #0C447C; overflow-wrap: anywhere; min-width: 0; }
-        .back-val.email-val { font-size: 5pt; white-space: nowrap; overflow: hidden; }
-        .rule { border: 0; border-top: 0.25mm solid #378ADD; margin: 0.7mm 0 0.45mm; }
+        .back-val.email-val { font-size: 5pt; white-space: nowrap; overflow: hidden; max-width: 100%; }
+        .rule { border: 0; border-top: 0.25mm solid #378ADD; margin: 0.65mm 0 0.4mm; }
         .section { text-align: center; font-size: 6.1pt; font-weight: 700; color: #0C447C; letter-spacing: 0.2pt; }
-        .instructions { margin: 0.4mm 0 0; padding-left: 3.4mm; font-size: 5.1pt; line-height: 1.14; color: #0C447C; }
+        .instructions { margin: 0.35mm 0 0; padding-left: 3.4mm; font-size: 5.1pt; line-height: 1.14; color: #0C447C; }
         .instructions li { margin-bottom: 0.15mm; }
-        .centre { margin-top: 0.4mm; text-align: center; font-size: 5.2pt; line-height: 1.15; color: #0C447C; }
-        .centre strong { display: block; font-size: 5.8pt; margin-bottom: 0.5mm; color: #0C447C; }
+        .centre { margin-top: 0.35mm; text-align: center; font-size: 5.2pt; line-height: 1.15; color: #0C447C; }
+        .centre strong { display: block; font-size: 5.8pt; margin-bottom: 0.45mm; color: #0C447C; }
         .centre-regional { display: block; font-weight: 400; font-size: 5pt; margin-top: 0.15mm; }
-        .website { position: absolute; left: 3.2mm; right: 3.2mm; bottom: 1.1mm; z-index: 2; text-align: center; font-size: 5pt; font-weight: 600; line-height: 1.2; color: #FFFFFF; white-space: nowrap; }
+        .website { position: absolute; left: 3.2mm; right: 3.2mm; bottom: 0.7mm; z-index: 2; text-align: center; font-size: 5pt; font-weight: 600; line-height: 1.2; color: #FFFFFF; white-space: nowrap; }
         @media screen {
             .sheet { zoom: 1.7; }
             .card { box-shadow: 0 8px 18px rgba(18, 48, 78, 0.18); }
@@ -304,17 +304,18 @@ if ($centreKey !== '') {
                     </div>
                 </div>
             </div>
-            <svg class="wave-bleed front-bottom-wave" viewBox="0 0 600 55" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M0 14 C 150 0, 450 0, 600 14 V55 H0 Z" fill="#B5D4F4"></path>
-                <path d="M0 20 C 150 6, 450 6, 600 20 V55 H0 Z" fill="#378ADD"></path>
+            <svg class="wave-bleed front-bottom-wave" viewBox="0 0 600 64" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0 14 C 150 0, 450 0, 600 14 V64 H0 Z" fill="#B5D4F4"></path>
+                <path d="M0 22 C 150 8, 450 8, 600 22 V64 H0 Z" fill="#378ADD"></path>
+                <path d="M0 32 C 150 18, 450 18, 600 32 V64 H0 Z" fill="#0C447C"></path>
             </svg>
         </article>
 
         <article class="card<?php echo $hasInternDateRows ? ' card--compact' : ''; ?>">
-            <svg class="wave-bleed back-top-wave" viewBox="0 0 600 105" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M0 0 H600 V84 C 440 104, 160 104, 0 84 Z" fill="#B5D4F4"></path>
-                <path d="M0 0 H600 V72 C 440 92, 160 92, 0 72 Z" fill="#378ADD"></path>
-                <path d="M0 0 H600 V60 C 440 80, 160 80, 0 60 Z" fill="#0C447C"></path>
+            <svg class="wave-bleed back-top-wave" viewBox="0 0 600 85" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0 0 H600 V68 C 440 84, 160 84, 0 68 Z" fill="#B5D4F4"></path>
+                <path d="M0 0 H600 V58 C 440 74, 160 74, 0 58 Z" fill="#378ADD"></path>
+                <path d="M0 0 H600 V48 C 440 64, 160 64, 0 48 Z" fill="#0C447C"></path>
             </svg>
             <div class="back-body">
                 <div class="back-kicker">Emp. Contact Details<span>कर्मचारी का पता</span></div>
@@ -339,10 +340,10 @@ if ($centreKey !== '') {
                     <p class="centre"><strong>NIELIT Bhubaneswar</strong>3rd Floor, North Side, OCAC Tower, Acharya Vihar, Bhubaneswar-751013, Odisha<br>Phone: 0674-2960354</p>
                 <?php endif; ?>
             </div>
-            <svg class="wave-bleed back-bottom-wave" viewBox="0 0 600 92" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M0 12 C 160 0, 440 0, 600 12 V92 H0 Z" fill="#B5D4F4"></path>
-                <path d="M0 20 C 160 8, 440 8, 600 20 V92 H0 Z" fill="#378ADD"></path>
-                <path d="M0 28 C 160 16, 440 16, 600 28 V92 H0 Z" fill="#0C447C"></path>
+            <svg class="wave-bleed back-bottom-wave" viewBox="0 0 600 70" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0 8 C 160 0, 440 0, 600 8 V70 H0 Z" fill="#B5D4F4"></path>
+                <path d="M0 14 C 160 6, 440 6, 600 14 V70 H0 Z" fill="#378ADD"></path>
+                <path d="M0 20 C 160 12, 440 12, 600 20 V70 H0 Z" fill="#0C447C"></path>
             </svg>
             <div class="website">Website: www.nielit.gov.in/bhubaneswar/index.php</div>
         </article>
@@ -352,7 +353,7 @@ if ($centreKey !== '') {
             var el = document.querySelector('.back-val.email-val');
             if (!el) return;
             var size = 5.0;
-            while (el.scrollWidth > el.clientWidth && size > 3.6) {
+            while (el.scrollWidth > el.clientWidth - 1 && size > 3.2) {
                 size -= 0.15;
                 el.style.fontSize = size.toFixed(2) + 'pt';
             }
