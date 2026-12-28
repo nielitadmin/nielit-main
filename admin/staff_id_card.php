@@ -174,7 +174,7 @@ $centreWebsite = $centre['website'] ?? 'www.nielit.gov.in/NielitMain/BBS';
             z-index: 0;
             pointer-events: none;
         }
-        .card-dots--front { top: 26mm; }
+        .card-dots--front { top: 28mm; }
         .card-dots--back { top: 8mm; }
         .wave-bleed {
             position: absolute;
@@ -184,15 +184,15 @@ $centreWebsite = $centre['website'] ?? 'www.nielit.gov.in/NielitMain/BBS';
             z-index: 0;
             display: block;
         }
-        .front-top-wave { top: -3mm; height: 33mm; }
-        .front-bottom-wave { bottom: -3mm; height: 6.2mm; }
-        .back-top-wave { top: -3mm; height: 9.5mm; }
-        .back-bottom-wave { bottom: -3mm; height: 9.8mm; }
+        .front-top-wave { top: -3mm; height: 26.6mm; }
+        .front-bottom-wave { bottom: -3mm; height: 5.6mm; }
+        .back-top-wave { top: -3mm; height: 11.4mm; }
+        .back-bottom-wave { bottom: -3mm; height: 6.6mm; }
         .front-head {
             position: relative;
             z-index: 1;
-            height: 28.5mm;
-            padding: 1.4mm 2.6mm 0;
+            height: 22.2mm;
+            padding: 1.1mm 2.6mm 0;
             text-align: center;
         }
         .logo-panel {
@@ -206,7 +206,7 @@ $centreWebsite = $centre['website'] ?? 'www.nielit.gov.in/NielitMain/BBS';
         .org-sub { margin-top: 0.25mm; font-size: 4pt; font-weight: 700; line-height: 1.12; color: #000000; }
         .photo {
             position: absolute;
-            top: 27.6mm;
+            top: 23.1mm;
             left: 50%;
             width: 18.2mm;
             height: 22.2mm;
@@ -220,7 +220,7 @@ $centreWebsite = $centre['website'] ?? 'www.nielit.gov.in/NielitMain/BBS';
         }
         .photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 15%; display: block; border-radius: 1.2mm; }
         .photo-empty { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 6pt; color: #378ADD; background: #FFFFFF; border-radius: 1.2mm; }
-        .front-body { position: relative; z-index: 1; padding: 22.0mm 3.2mm 3.6mm; height: 57.1mm; display: flex; flex-direction: column; }
+        .front-body { position: relative; z-index: 1; padding: 24.0mm 3.2mm 6.8mm; height: 63.4mm; display: flex; flex-direction: column; }
         .front-fields { flex: 1; display: flex; flex-direction: column; justify-content: flex-start; padding-bottom: 1.5mm; }
         .identity-block { text-align: center; margin-bottom: 0.8mm; }
         .name-en { font-size: 8.2pt; font-weight: 700; line-height: 1.12; color: #0C447C; white-space: nowrap; }
@@ -245,8 +245,8 @@ $centreWebsite = $centre['website'] ?? 'www.nielit.gov.in/NielitMain/BBS';
         .lab span, .hi { display: block; margin-top: 0.35mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5.1pt; font-weight: 600; color: #000000; line-height: 1.45; }
         .colon { font-size: 6.4pt; font-weight: 700; line-height: 1.1; color: #0C447C; }
         .val { font-size: 6.7pt; font-weight: 600; line-height: 1.15; color: #0C447C; overflow-wrap: anywhere; }
-        .card--compact .photo { top: 28.6mm; width: 16.4mm; height: 20mm; margin-left: -8.2mm; }
-        .card--compact .front-body { padding: 20.8mm 3.2mm 4.6mm; }
+        .card--compact .photo { top: 22.9mm; width: 16.4mm; height: 20mm; margin-left: -8.2mm; }
+        .card--compact .front-body { padding: 21.6mm 3.2mm 6.8mm; }
         .card--compact .identity-block { margin-bottom: 0.9mm; }
         .card--compact .name-en { font-size: 7.8pt; }
         .card--compact .name-hi { font-size: 6.8pt; }
@@ -260,8 +260,8 @@ $centreWebsite = $centre['website'] ?? 'www.nielit.gov.in/NielitMain/BBS';
         .sign .line { height: 4.6mm; display: flex; align-items: flex-end; justify-content: center; }
         .sign img { max-width: 20mm; max-height: 4.4mm; object-fit: contain; mix-blend-mode: multiply; background: transparent; }
         .sign--authority img { width: 18mm; max-width: 18mm; max-height: 4.6mm; filter: contrast(1.45) brightness(0.8); }
-        .sign .cap { margin-top: 0.2mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5pt; color: #000000; line-height: 1.25; }
-        .back-body { position: relative; z-index: 1; height: 100%; padding: 6.4mm 3.2mm 7.4mm; display: flex; flex-direction: column; }
+        .sign .cap { margin-top: 0.2mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5pt; color: #0C447C; line-height: 1.25; }
+        .back-body { position: relative; z-index: 1; height: 100%; padding: 9.4mm 3.2mm 12.6mm; display: flex; flex-direction: column; }
         .back-body .lab { font-size: 5.3pt; line-height: 1.06; }
         .back-body .lab span { margin-top: 0.3mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5pt; line-height: 1.45; }
         .back-body .colon { font-size: 5.3pt; line-height: 1.06; }
@@ -277,7 +277,7 @@ $centreWebsite = $centre['website'] ?? 'www.nielit.gov.in/NielitMain/BBS';
         .centre { margin-top: 0.25mm; text-align: center; font-size: 5pt; font-weight: 700; line-height: 1.12; color: #0C447C; }
         .centre strong { display: block; font-size: 5.6pt; font-weight: 700; margin-bottom: 0.3mm; color: #0C447C; }
         .centre-regional { display: block; font-weight: 700; font-size: 5pt; margin-top: 0.1mm; }
-        .website { position: absolute; left: 3.2mm; right: 3.2mm; bottom: 3mm; z-index: 2; text-align: center; font-size: 5pt; font-weight: 600; line-height: 1.2; color: #FFFFFF; white-space: nowrap; }
+        .website { position: absolute; left: 3.2mm; right: 3.2mm; bottom: 7.4mm; z-index: 2; text-align: center; font-size: 5.3pt; font-weight: 700; line-height: 1.2; color: #000000 !important; white-space: nowrap; }
         @media screen {
             .sheet { zoom: 1.7; }
             .card { box-shadow: 0 8px 18px rgba(18, 48, 78, 0.18); }
@@ -308,12 +308,12 @@ $centreWebsite = $centre['website'] ?? 'www.nielit.gov.in/NielitMain/BBS';
             </svg>
             <div class="card-dots card-dots--front" aria-hidden="true"></div>
             <svg class="wave-bleed front-top-wave" viewBox="0 0 600 290" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M0 0 H600 V248 C 460 280, 140 280, 0 248 Z" fill="#D7EBFA"></path>
-                <path d="M0 0 H600 V228 C 460 262, 140 262, 0 228 Z" fill="#C5E2F7"></path>
-                <path d="M0 0 H600 V206 C 460 238, 140 238, 0 206 Z" fill="#B5D4F4"></path>
-                <path d="M0 249 C 140 281, 460 281, 600 249" fill="none" stroke="#FF9933" stroke-width="3"></path>
-                <path d="M0 252 C 140 284, 460 284, 600 252" fill="none" stroke="#FFFFFF" stroke-width="3"></path>
-                <path d="M0 255 C 140 287, 460 287, 600 255" fill="none" stroke="#138808" stroke-width="3"></path>
+                <path d="M0 0 H600 V236 C 460 268, 140 268, 0 236 Z" fill="#D7EBFA"></path>
+                <path d="M0 0 H600 V214 C 460 246, 140 246, 0 214 Z" fill="#C5E2F7"></path>
+                <path d="M0 0 H600 V192 C 460 224, 140 224, 0 192 Z" fill="#B5D4F4"></path>
+                <path d="M0 258 C 140 278, 460 278, 600 258" fill="none" stroke="#FF9933" stroke-width="3"></path>
+                <path d="M0 262 C 140 282, 460 282, 600 262" fill="none" stroke="#FFFFFF" stroke-width="3"></path>
+                <path d="M0 266 C 140 286, 460 286, 600 266" fill="none" stroke="#138808" stroke-width="3"></path>
             </svg>
             <div class="front-head">
                 <div class="logo-panel"><img class="logo" src="<?php echo $h($logoUrl); ?>" alt="NIELIT"></div>
@@ -371,12 +371,12 @@ $centreWebsite = $centre['website'] ?? 'www.nielit.gov.in/NielitMain/BBS';
             </svg>
             <div class="card-dots card-dots--back" aria-hidden="true"></div>
             <svg class="wave-bleed back-top-wave" viewBox="0 0 600 95" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M0 0 H600 V68 C 440 84, 160 84, 0 68 Z" fill="#B5D4F4"></path>
-                <path d="M0 0 H600 V58 C 440 74, 160 74, 0 58 Z" fill="#378ADD"></path>
-                <path d="M0 0 H600 V48 C 440 64, 160 64, 0 48 Z" fill="#0C447C"></path>
-                <path d="M0 70 C 160 86, 440 86, 600 70" fill="none" stroke="#FF9933" stroke-width="2.5"></path>
-                <path d="M0 72.5 C 160 88.5, 440 88.5, 600 72.5" fill="none" stroke="#FFFFFF" stroke-width="2.5"></path>
-                <path d="M0 75 C 160 91, 440 91, 600 75" fill="none" stroke="#138808" stroke-width="2.5"></path>
+                <path d="M0 0 H600 V58 C 440 74, 160 74, 0 58 Z" fill="#D7EBFA"></path>
+                <path d="M0 0 H600 V48 C 440 64, 160 64, 0 48 Z" fill="#C5E2F7"></path>
+                <path d="M0 0 H600 V38 C 440 54, 160 54, 0 38 Z" fill="#B5D4F4"></path>
+                <path d="M0 62 C 160 78, 440 78, 600 62" fill="none" stroke="#FF9933" stroke-width="2.5"></path>
+                <path d="M0 65.5 C 160 81.5, 440 81.5, 600 65.5" fill="none" stroke="#FFFFFF" stroke-width="2.5"></path>
+                <path d="M0 69 C 160 85, 440 85, 600 69" fill="none" stroke="#138808" stroke-width="2.5"></path>
             </svg>
             <div class="back-body">
                 <div class="back-kicker">Emp. Contact Details<span>कर्मचारी का पता</span></div>
@@ -402,9 +402,9 @@ $centreWebsite = $centre['website'] ?? 'www.nielit.gov.in/NielitMain/BBS';
                 <?php endif; ?>
             </div>
             <svg class="wave-bleed back-bottom-wave" viewBox="0 0 600 92" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M0 10 C 160 0, 440 0, 600 10 V92 H0 Z" fill="#B5D4F4"></path>
-                <path d="M0 17 C 160 7, 440 7, 600 17 V92 H0 Z" fill="#378ADD"></path>
-                <path d="M0 24 C 160 14, 440 14, 600 24 V92 H0 Z" fill="#0C447C"></path>
+                <path d="M0 14 C 150 0, 450 0, 600 14 V92 H0 Z" fill="#B5D4F4"></path>
+                <path d="M0 22 C 150 8, 450 8, 600 22 V92 H0 Z" fill="#378ADD"></path>
+                <path d="M0 32 C 150 18, 450 18, 600 32 V92 H0 Z" fill="#0C447C"></path>
             </svg>
             <div class="website">Website: <?php echo $h($centreWebsite); ?></div>
         </article>
