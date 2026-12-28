@@ -1918,7 +1918,7 @@ document.addEventListener('DOMContentLoaded', function () {
                             <tr>
                                 <td>1</td>
                                 <td>
-                                    <select class="form-select form-select-sm" name="exam_passed[]" required onchange="updateExamName(this)">
+                                    <select class="form-select form-select-sm" name="exam_passed[]" onchange="updateExamName(this)">
                                         <option value="">Select Level</option>
                                         <option value="Primary">Primary (5th/8th)</option>
                                         <option value="Matriculation">Matriculation (10th)</option>
@@ -1932,20 +1932,20 @@ document.addEventListener('DOMContentLoaded', function () {
                                     </select>
                                 </td>
                                 <td>
-                                    <select class="form-select form-select-sm" name="exam_name[]" required>
+                                    <select class="form-select form-select-sm" name="exam_name[]">
                                         <option value="">Select Exam</option>
                                         <!-- Options will be populated based on Exam Passed selection -->
                                     </select>
                                 </td>
                                 <td>
-                                    <select class="form-select form-select-sm" name="year_of_passing[]" required>
+                                    <select class="form-select form-select-sm" name="year_of_passing[]">
                                         <option value="">Year</option>
                                         <!-- Years will be populated by JavaScript -->
                                     </select>
                                 </td>
-                                <td><input type="text" class="form-control form-control-sm" name="institute_name[]" placeholder="Board/University" required></td>
+                                <td><input type="text" class="form-control form-control-sm" name="institute_name[]" placeholder="Board/University"></td>
                                 <td>
-                                    <select class="form-select form-select-sm" name="stream[]" required onchange="handleStreamOther(this)">
+                                    <select class="form-select form-select-sm" name="stream[]" onchange="handleStreamOther(this)">
                                         <option value="">Select Stream</option>
                                         <!-- General Streams -->
                                         <option value="Science">Science</option>
@@ -2034,7 +2034,7 @@ document.addEventListener('DOMContentLoaded', function () {
                                         <option value="Other">Other</option>
                                     </select>
                                 </td>
-                                <td><input type="text" class="form-control form-control-sm" name="percentage[]" placeholder="85%" required></td>
+                                <td><input type="text" class="form-control form-control-sm" name="percentage[]" placeholder="85%"></td>
                                 <td><button type="button" class="btn-remove-row" onclick="removeRow(this)"><i class="fas fa-trash"></i></button></td>
                             </tr>
                         </tbody>
@@ -2746,7 +2746,7 @@ window.applyLongRegistrationForm = function () {
                 section.setAttribute('data-reg-hidden', '1');
                 section.style.display = 'none';
                 section.querySelectorAll('input, select, textarea').forEach(disableField);
-            } else if (item.key === 'education' && section && item.active && !item.required) {
+            } else if (item.key === 'education' && section) {
                 section.querySelectorAll('[required]').forEach(function (field) {
                     field.removeAttribute('required');
                 });
@@ -3646,7 +3646,7 @@ function addEducationRow() {
     newRow.innerHTML = `
         <td>${rowCount}</td>
         <td>
-            <select class="form-select form-select-sm" name="exam_passed[]" required onchange="updateExamName(this)">
+            <select class="form-select form-select-sm" name="exam_passed[]" onchange="updateExamName(this)">
                 <option value="">Select Level</option>
                 <option value="Primary">Primary (5th/8th)</option>
                 <option value="Matriculation">Matriculation (10th)</option>
@@ -3660,18 +3660,18 @@ function addEducationRow() {
             </select>
         </td>
         <td>
-            <select class="form-select form-select-sm" name="exam_name[]" required>
+            <select class="form-select form-select-sm" name="exam_name[]">
                 <option value="">Select Exam</option>
             </select>
         </td>
         <td>
-            <select class="form-select form-select-sm" name="year_of_passing[]" required>
+            <select class="form-select form-select-sm" name="year_of_passing[]">
                 ${yearOptions}
             </select>
         </td>
-        <td><input type="text" class="form-control form-control-sm" name="institute_name[]" placeholder="Board/University" required></td>
+        <td><input type="text" class="form-control form-control-sm" name="institute_name[]" placeholder="Board/University"></td>
         <td>
-            <select class="form-select form-select-sm" name="stream[]" required onchange="handleStreamOther(this)">
+            <select class="form-select form-select-sm" name="stream[]" onchange="handleStreamOther(this)">
                 <option value="">Select Stream</option>
                 <!-- General Streams -->
                 <option value="Science">Science</option>
@@ -3760,7 +3760,7 @@ function addEducationRow() {
                 <option value="Other">Other</option>
             </select>
         </td>
-        <td><input type="text" class="form-control form-control-sm" name="percentage[]" placeholder="85%" required></td>
+        <td><input type="text" class="form-control form-control-sm" name="percentage[]" placeholder="85%"></td>
         <td><button type="button" class="btn-remove-row" onclick="removeRow(this)"><i class="fas fa-trash"></i></button></td>
     `;
     
@@ -3793,7 +3793,7 @@ function updateExamName(examPassedSelect) {
         customInput.className = 'form-control form-control-sm custom-other-input';
         customInput.name = 'exam_passed[]';
         customInput.placeholder = 'Enter custom qualification level';
-        customInput.required = true;
+        customInput.required = false;
         customInput.value = '';
         
         // Replace the select with input
@@ -3805,7 +3805,7 @@ function updateExamName(examPassedSelect) {
         examNameInput.className = 'form-control form-control-sm custom-other-input';
         examNameInput.name = 'exam_name[]';
         examNameInput.placeholder = 'Enter exam/qualification name';
-        examNameInput.required = true;
+        examNameInput.required = false;
         
         examNameSelect.parentNode.replaceChild(examNameInput, examNameSelect);
         
@@ -3925,7 +3925,7 @@ function handleExamNameOther(examNameSelect) {
         customInput.className = 'form-control form-control-sm custom-other-input';
         customInput.name = 'exam_name[]';
         customInput.placeholder = 'Enter custom exam/qualification name';
-        customInput.required = true;
+        customInput.required = false;
         customInput.value = '';
         
         // Replace the select with input
@@ -3946,7 +3946,7 @@ function handleStreamOther(streamSelect) {
         customInput.className = 'form-control form-control-sm custom-other-input';
         customInput.name = 'stream[]';
         customInput.placeholder = 'Enter custom stream/specialization';
-        customInput.required = true;
+        customInput.required = false;
         customInput.value = '';
         
         // Replace the select with input

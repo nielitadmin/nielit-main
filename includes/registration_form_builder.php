@@ -146,7 +146,7 @@ if (!function_exists('registrationFormLongFieldRows')) {
             ['city', 'City / district', 'select', 'city', '', '', '', 1, 190, 'half'],
             ['pincode', 'Pincode', 'text', 'pincode', '', '6-digit pincode', '', 1, 200, 'half'],
             ['college_name', 'College / institution name', 'text', 'college_name', '', 'Enter your college/institution name', '', 0, 210, 'full'],
-            ['education', 'Academic qualifications', 'text', 'education', '', '', 'The exam, year, and marks table on step 3', 1, 220, 'full'],
+            ['education', 'Academic qualifications', 'text', 'education', '', '', 'The exam, year, and marks table on step 3', 0, 220, 'full'],
         ];
     }
 }
