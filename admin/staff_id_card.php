@@ -206,7 +206,7 @@ $centreWebsite = $centre['website'] ?? 'www.nielit.gov.in/NielitMain/BBS';
         .org-sub { margin-top: 0.25mm; font-size: 4pt; font-weight: 700; line-height: 1.12; color: #000000; }
         .photo {
             position: absolute;
-            top: 28.8mm;
+            top: 27.6mm;
             left: 50%;
             width: 18.2mm;
             height: 22.2mm;
@@ -220,7 +220,7 @@ $centreWebsite = $centre['website'] ?? 'www.nielit.gov.in/NielitMain/BBS';
         }
         .photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 15%; display: block; border-radius: 1.2mm; }
         .photo-empty { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 6pt; color: #378ADD; background: #FFFFFF; border-radius: 1.2mm; }
-        .front-body { position: relative; z-index: 1; padding: 23.2mm 3.2mm 4.6mm; height: 57.1mm; display: flex; flex-direction: column; }
+        .front-body { position: relative; z-index: 1; padding: 22.0mm 3.2mm 3.6mm; height: 57.1mm; display: flex; flex-direction: column; }
         .front-fields { flex: 1; display: flex; flex-direction: column; justify-content: flex-start; padding-bottom: 1.5mm; }
         .identity-block { text-align: center; margin-bottom: 0.8mm; }
         .name-en { font-size: 8.2pt; font-weight: 700; line-height: 1.12; color: #0C447C; white-space: nowrap; }
@@ -260,7 +260,7 @@ $centreWebsite = $centre['website'] ?? 'www.nielit.gov.in/NielitMain/BBS';
         .sign .line { height: 4.6mm; display: flex; align-items: flex-end; justify-content: center; }
         .sign img { max-width: 20mm; max-height: 4.4mm; object-fit: contain; mix-blend-mode: multiply; background: transparent; }
         .sign--authority img { width: 18mm; max-width: 18mm; max-height: 4.6mm; filter: contrast(1.45) brightness(0.8); }
-        .sign .cap { margin-top: 0.35mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5pt; color: #000000; line-height: 1.45; }
+        .sign .cap { margin-top: 0.2mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5pt; color: #000000; line-height: 1.25; }
         .back-body { position: relative; z-index: 1; height: 100%; padding: 6.4mm 3.2mm 7.4mm; display: flex; flex-direction: column; }
         .back-body .lab { font-size: 5.3pt; line-height: 1.06; }
         .back-body .lab span { margin-top: 0.3mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5pt; line-height: 1.45; }
