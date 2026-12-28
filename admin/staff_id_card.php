@@ -141,7 +141,7 @@ $centreWebsite = $centre['website'] ?? 'www.nielit.gov.in/NielitMain/BBS';
             height: 85.6mm;
             position: relative;
             overflow: hidden;
-            background: linear-gradient(180deg, #FFFFFF 0%, #E8F2FC 100%);
+            background: linear-gradient(180deg, #F4FAFF 0%, #D7EBFA 100%);
             color: #0C447C;
         }
         .card-watermark {
@@ -184,29 +184,29 @@ $centreWebsite = $centre['website'] ?? 'www.nielit.gov.in/NielitMain/BBS';
             z-index: 0;
             display: block;
         }
-        .front-top-wave { top: -3mm; height: 29mm; }
+        .front-top-wave { top: -3mm; height: 33mm; }
         .front-bottom-wave { bottom: -3mm; height: 6.2mm; }
         .back-top-wave { top: -3mm; height: 9.5mm; }
         .back-bottom-wave { bottom: -3mm; height: 9.8mm; }
         .front-head {
             position: relative;
             z-index: 1;
-            height: 23.5mm;
-            padding: 1.6mm 3.2mm 0;
+            height: 28.5mm;
+            padding: 1.4mm 2.6mm 0;
             text-align: center;
         }
         .logo-panel {
             display: inline-block;
             background: #FFFFFF;
             border-radius: 1.6mm;
-            padding: 0.6mm 1.5mm;
+            padding: 0.5mm 1.4mm;
         }
-        .logo { width: 14.5mm; height: auto; display: block; margin: 0 auto; }
-        .org { margin-top: 0.4mm; font-size: 4.8pt; font-weight: 700; line-height: 1.12; color: #FFFFFF; }
-        .org-sub { margin-top: 0.2mm; font-size: 4pt; line-height: 1.12; color: #FFFFFF; }
+        .logo { width: 20.5mm; height: auto; display: block; margin: 0 auto; }
+        .org { margin-top: 0.5mm; font-size: 4.8pt; font-weight: 700; line-height: 1.12; color: #000000; }
+        .org-sub { margin-top: 0.25mm; font-size: 4pt; font-weight: 700; line-height: 1.12; color: #000000; }
         .photo {
             position: absolute;
-            top: 18.6mm;
+            top: 29.2mm;
             left: 50%;
             width: 21.5mm;
             height: 26.5mm;
@@ -220,7 +220,7 @@ $centreWebsite = $centre['website'] ?? 'www.nielit.gov.in/NielitMain/BBS';
         }
         .photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 15%; display: block; border-radius: 1.2mm; }
         .photo-empty { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 6pt; color: #378ADD; background: #FFFFFF; border-radius: 1.2mm; }
-        .front-body { position: relative; z-index: 1; padding: 21.8mm 3.2mm 4.8mm; height: 62.1mm; display: flex; flex-direction: column; }
+        .front-body { position: relative; z-index: 1; padding: 28.2mm 3.2mm 4.8mm; height: 57.1mm; display: flex; flex-direction: column; }
         .front-fields { flex: 1; display: flex; flex-direction: column; justify-content: flex-start; padding-bottom: 1.5mm; }
         .identity-block { text-align: center; margin-bottom: 1.2mm; }
         .name-en { font-size: 8.2pt; font-weight: 700; line-height: 1.12; color: #0C447C; white-space: nowrap; }
@@ -245,8 +245,8 @@ $centreWebsite = $centre['website'] ?? 'www.nielit.gov.in/NielitMain/BBS';
         .lab span, .hi { display: block; margin-top: 0.35mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5.1pt; font-weight: 600; color: #000000; line-height: 1.45; }
         .colon { font-size: 6.4pt; font-weight: 700; line-height: 1.1; color: #0C447C; }
         .val { font-size: 6.7pt; font-weight: 600; line-height: 1.15; color: #0C447C; overflow-wrap: anywhere; }
-        .card--compact .photo { top: 18.2mm; width: 17mm; height: 21mm; margin-left: -8.5mm; }
-        .card--compact .front-body { padding: 16.6mm 3.2mm 4.8mm; }
+        .card--compact .photo { top: 28.8mm; width: 17mm; height: 21mm; margin-left: -8.5mm; }
+        .card--compact .front-body { padding: 22.8mm 3.2mm 4.8mm; }
         .card--compact .identity-block { margin-bottom: 0.9mm; }
         .card--compact .name-en { font-size: 7.8pt; }
         .card--compact .name-hi { font-size: 6.8pt; }
@@ -272,12 +272,11 @@ $centreWebsite = $centre['website'] ?? 'www.nielit.gov.in/NielitMain/BBS';
         .back-val.email-val { font-size: 6.5pt; font-weight: 600; white-space: nowrap; }
         .rule { border: 0; border-top: 0.25mm solid #378ADD; margin: 0.45mm 0 0.25mm; }
         .section { text-align: center; font-size: 5.9pt; font-weight: 700; color: #0C447C; letter-spacing: 0.2pt; }
-        .instructions { margin: 0.25mm 0 0; padding-left: 3.4mm; font-size: 5pt; line-height: 1.1; color: #0C447C; }
-        .instructions li { margin-bottom: 0.1mm; }
-        .centre { margin-top: 0.25mm; text-align: center; font-size: 5pt; line-height: 1.12; color: #0C447C; }
-        .centre strong { display: block; font-size: 5.6pt; margin-bottom: 0.3mm; color: #0C447C; }
-        .centre-regional { display: block; font-weight: 400; font-size: 5pt; margin-top: 0.1mm; }
-        .social-strip { display: block; width: 46mm; height: auto; margin: 0.5mm auto 0; mix-blend-mode: multiply; background: transparent; }
+        .instructions { margin: 0.25mm 0 0; padding-left: 3.4mm; font-size: 5pt; font-weight: 700; line-height: 1.1; color: #0C447C; }
+        .instructions li { margin-bottom: 0.1mm; font-weight: 700; }
+        .centre { margin-top: 0.25mm; text-align: center; font-size: 5pt; font-weight: 700; line-height: 1.12; color: #0C447C; }
+        .centre strong { display: block; font-size: 5.6pt; font-weight: 700; margin-bottom: 0.3mm; color: #0C447C; }
+        .centre-regional { display: block; font-weight: 700; font-size: 5pt; margin-top: 0.1mm; }
         .website { position: absolute; left: 3.2mm; right: 3.2mm; bottom: 3mm; z-index: 2; text-align: center; font-size: 5pt; font-weight: 600; line-height: 1.2; color: #FFFFFF; white-space: nowrap; }
         @media screen {
             .sheet { zoom: 1.7; }
@@ -309,9 +308,9 @@ $centreWebsite = $centre['website'] ?? 'www.nielit.gov.in/NielitMain/BBS';
             </svg>
             <div class="card-dots card-dots--front" aria-hidden="true"></div>
             <svg class="wave-bleed front-top-wave" viewBox="0 0 600 290" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M0 0 H600 V248 C 460 280, 140 280, 0 248 Z" fill="#B5D4F4"></path>
-                <path d="M0 0 H600 V228 C 460 262, 140 262, 0 228 Z" fill="#378ADD"></path>
-                <path d="M0 0 H600 V206 C 460 238, 140 238, 0 206 Z" fill="#0C447C"></path>
+                <path d="M0 0 H600 V248 C 460 280, 140 280, 0 248 Z" fill="#D7EBFA"></path>
+                <path d="M0 0 H600 V228 C 460 262, 140 262, 0 228 Z" fill="#C5E2F7"></path>
+                <path d="M0 0 H600 V206 C 460 238, 140 238, 0 206 Z" fill="#B5D4F4"></path>
                 <path d="M0 249 C 140 281, 460 281, 600 249" fill="none" stroke="#FF9933" stroke-width="3"></path>
                 <path d="M0 252 C 140 284, 460 284, 600 252" fill="none" stroke="#FFFFFF" stroke-width="3"></path>
                 <path d="M0 255 C 140 287, 460 287, 600 255" fill="none" stroke="#138808" stroke-width="3"></path>
@@ -401,7 +400,6 @@ $centreWebsite = $centre['website'] ?? 'www.nielit.gov.in/NielitMain/BBS';
                 <?php else: ?>
                     <p class="centre"><strong>NIELIT Bhubaneswar</strong>3rd Floor, North Side, OCAC Tower, Acharya Vihar, Bhubaneswar-751013, Odisha<br>Phone: 0674-2960354</p>
                 <?php endif; ?>
-                <img class="social-strip" src="../assets/images/social_strip_transparent.png" alt="">
             </div>
             <svg class="wave-bleed back-bottom-wave" viewBox="0 0 600 92" preserveAspectRatio="none" aria-hidden="true">
                 <path d="M0 10 C 160 0, 440 0, 600 10 V92 H0 Z" fill="#B5D4F4"></path>
