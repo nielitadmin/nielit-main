@@ -272,10 +272,11 @@ $centreWebsite = $centre['website'] ?? 'www.nielit.gov.in/NielitMain/BBS';
         .back-val.email-val { font-size: 6.5pt; font-weight: 600; white-space: nowrap; }
         .rule { border: 0; border-top: 0.25mm solid #378ADD; margin: 0.28mm 0 0.15mm; }
         .section { text-align: center; font-size: 5.9pt; font-weight: 700; color: #0C447C; letter-spacing: 0.2pt; }
-        .instructions { margin: 0.15mm 0 0; padding-left: 3.4mm; font-size: 5pt; font-weight: 700; line-height: 1.05; color: #0C447C; }
-        .instructions li { margin-bottom: 0; font-weight: 700; }
-        .centre { margin-top: 0.15mm; text-align: center; font-size: 5pt; font-weight: 700; line-height: 1.08; color: #0C447C; }
-        .centre strong { display: block; font-size: 5.6pt; font-weight: 700; margin-bottom: 0.3mm; color: #0C447C; }
+        .section--address { color: #000000; font-weight: 700; }
+        .instructions { margin: 0.15mm 0 0; padding-left: 3.4mm; font-size: 5pt; font-weight: 700; line-height: 1.05; color: #000000; }
+        .instructions li { margin-bottom: 0; font-weight: 700; color: #000000; }
+        .centre { margin-top: 0.15mm; text-align: center; font-size: 5pt; font-weight: 700; line-height: 1.08; color: #000000; }
+        .centre strong { display: block; font-size: 5.6pt; font-weight: 700; margin-bottom: 0.3mm; color: #000000; }
         .centre-regional { display: block; font-weight: 700; font-size: 5pt; margin-top: 0.1mm; }
         .website { position: absolute; left: 3.2mm; right: 3.2mm; bottom: 7.6mm; z-index: 2; text-align: center; font-size: 5.3pt; font-weight: 700; line-height: 1.2; color: #000000 !important; white-space: nowrap; }
         @media screen {
@@ -392,7 +393,7 @@ $centreWebsite = $centre['website'] ?? 'www.nielit.gov.in/NielitMain/BBS';
                     <li>In case of loss, duplicate Card will be issued on payment of Rs. 200/-.</li>
                     <li>Loss of card needs to be reported to the police station.</li>
                 </ul>
-                <div class="section" style="margin-top:0.5mm;">ADDRESS</div>
+                <div class="section section--address" style="margin-top:0.5mm;">ADDRESS</div>
                 <?php if ($centre): ?>
                     <p class="centre"><strong><?php echo $h($centre['title']); ?></strong><?php echo $h($centre['address']); ?><br>Phone: <?php echo $h($centre['phone']); ?><?php if (!empty($centre['regional'])): ?><span class="centre-regional"><?php echo $h($centre['regional']); ?></span><?php endif; ?></p>
                 <?php elseif ($centreKey !== ''): ?>
