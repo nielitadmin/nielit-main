@@ -202,8 +202,8 @@ $centreWebsite = $centre['website'] ?? 'www.nielit.gov.in/NielitMain/BBS';
             padding: 0.5mm 1.4mm;
         }
         .logo { width: 20.5mm; height: auto; display: block; margin: 0 auto; }
-        .org { margin-top: 0.5mm; font-size: 4.8pt; font-weight: 700; line-height: 1.12; color: #000000; }
-        .org-sub { margin-top: 0.25mm; font-size: 4pt; font-weight: 700; line-height: 1.12; color: #000000; }
+        .org { margin-top: 0.45mm; font-size: 5.3pt; font-weight: 700; line-height: 1.12; color: #000000; }
+        .org-sub { margin-top: 0.2mm; font-size: 4.5pt; font-weight: 700; line-height: 1.12; color: #000000; }
         .photo {
             position: absolute;
             top: 23.1mm;
