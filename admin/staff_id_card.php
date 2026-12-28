@@ -206,11 +206,11 @@ $centreWebsite = $centre['website'] ?? 'www.nielit.gov.in/NielitMain/BBS';
         .org-sub { margin-top: 0.25mm; font-size: 4pt; font-weight: 700; line-height: 1.12; color: #000000; }
         .photo {
             position: absolute;
-            top: 29.2mm;
+            top: 28.8mm;
             left: 50%;
-            width: 21.5mm;
-            height: 26.5mm;
-            margin-left: -10.75mm;
+            width: 18.2mm;
+            height: 22.2mm;
+            margin-left: -9.1mm;
             background: #FFFFFF;
             border: 0.8mm solid #FFFFFF;
             border-radius: 2mm;
@@ -220,14 +220,14 @@ $centreWebsite = $centre['website'] ?? 'www.nielit.gov.in/NielitMain/BBS';
         }
         .photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 15%; display: block; border-radius: 1.2mm; }
         .photo-empty { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 6pt; color: #378ADD; background: #FFFFFF; border-radius: 1.2mm; }
-        .front-body { position: relative; z-index: 1; padding: 28.2mm 3.2mm 4.8mm; height: 57.1mm; display: flex; flex-direction: column; }
+        .front-body { position: relative; z-index: 1; padding: 23.2mm 3.2mm 4.6mm; height: 57.1mm; display: flex; flex-direction: column; }
         .front-fields { flex: 1; display: flex; flex-direction: column; justify-content: flex-start; padding-bottom: 1.5mm; }
-        .identity-block { text-align: center; margin-bottom: 1.2mm; }
+        .identity-block { text-align: center; margin-bottom: 0.8mm; }
         .name-en { font-size: 8.2pt; font-weight: 700; line-height: 1.12; color: #0C447C; white-space: nowrap; }
-        .name-hi { margin-top: 0.6mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 7.4pt; font-weight: 600; color: #000000; line-height: 1.45; }
+        .name-hi { margin-top: 0.35mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 7.2pt; font-weight: 600; color: #000000; line-height: 1.25; }
         .desig-value {
             display: inline-block;
-            margin-top: 0.8mm;
+            margin-top: 0.5mm;
             background: #378ADD;
             color: #FFFFFF;
             border-radius: 2.2mm;
@@ -239,14 +239,14 @@ $centreWebsite = $centre['website'] ?? 'www.nielit.gov.in/NielitMain/BBS';
             text-align: center;
             white-space: normal;
         }
-        .row { display: grid; grid-template-columns: 20.5mm 2.2mm 1fr; align-items: start; margin-bottom: 0.6mm; }
+        .row { display: grid; grid-template-columns: 20.5mm 2.2mm 1fr; align-items: start; margin-bottom: 0.35mm; }
         .row:last-child { margin-bottom: 0; }
         .lab { font-size: 6.4pt; font-weight: 700; line-height: 1.1; color: #0C447C; }
         .lab span, .hi { display: block; margin-top: 0.35mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5.1pt; font-weight: 600; color: #000000; line-height: 1.45; }
         .colon { font-size: 6.4pt; font-weight: 700; line-height: 1.1; color: #0C447C; }
         .val { font-size: 6.7pt; font-weight: 600; line-height: 1.15; color: #0C447C; overflow-wrap: anywhere; }
-        .card--compact .photo { top: 28.8mm; width: 17mm; height: 21mm; margin-left: -8.5mm; }
-        .card--compact .front-body { padding: 22.8mm 3.2mm 4.8mm; }
+        .card--compact .photo { top: 28.6mm; width: 16.4mm; height: 20mm; margin-left: -8.2mm; }
+        .card--compact .front-body { padding: 20.8mm 3.2mm 4.6mm; }
         .card--compact .identity-block { margin-bottom: 0.9mm; }
         .card--compact .name-en { font-size: 7.8pt; }
         .card--compact .name-hi { font-size: 6.8pt; }
@@ -257,9 +257,9 @@ $centreWebsite = $centre['website'] ?? 'www.nielit.gov.in/NielitMain/BBS';
         .card--compact .val { font-size: 6pt; line-height: 1.12; }
         .signs { display: flex; justify-content: space-between; gap: 3mm; margin-top: auto; }
         .sign { width: 22mm; text-align: center; }
-        .sign .line { height: 5.2mm; display: flex; align-items: flex-end; justify-content: center; }
-        .sign img { max-width: 20mm; max-height: 4.8mm; object-fit: contain; mix-blend-mode: multiply; background: transparent; }
-        .sign--authority img { width: 18mm; max-width: 18mm; max-height: 5.2mm; filter: contrast(1.45) brightness(0.8); }
+        .sign .line { height: 4.6mm; display: flex; align-items: flex-end; justify-content: center; }
+        .sign img { max-width: 20mm; max-height: 4.4mm; object-fit: contain; mix-blend-mode: multiply; background: transparent; }
+        .sign--authority img { width: 18mm; max-width: 18mm; max-height: 4.6mm; filter: contrast(1.45) brightness(0.8); }
         .sign .cap { margin-top: 0.35mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5pt; color: #000000; line-height: 1.45; }
         .back-body { position: relative; z-index: 1; height: 100%; padding: 6.4mm 3.2mm 7.4mm; display: flex; flex-direction: column; }
         .back-body .lab { font-size: 5.3pt; line-height: 1.06; }
