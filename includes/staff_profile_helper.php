@@ -56,6 +56,7 @@ if (!function_exists('ensureStaffProfileSchema')) {
             'profile_token_expires_at' => 'TIMESTAMP NULL DEFAULT NULL',
             'show_on_website'          => 'TINYINT(1) NOT NULL DEFAULT 0',
             'show_on_contact'          => 'TINYINT(1) NOT NULL DEFAULT 0',
+            'hide_phone'               => 'TINYINT(1) NOT NULL DEFAULT 0',
             'display_order'            => 'INT NOT NULL DEFAULT 0',
             'public_bio'               => 'VARCHAR(500) DEFAULT NULL',
         ];
@@ -733,6 +734,7 @@ if (!function_exists('saveStaffWebsiteVisibility')) {
 
         $showOnWebsite = !empty($data['show_on_website']) ? 1 : 0;
         $showOnContact = !empty($data['show_on_contact']) ? 1 : 0;
+        $hidePhone = !empty($data['hide_phone']) ? 1 : 0;
         $displayOrder = max(0, (int) ($data['display_order'] ?? 0));
         $publicBio = trim((string) ($data['public_bio'] ?? ''));
         if (function_exists('mb_substr')) {
@@ -745,16 +747,28 @@ if (!function_exists('saveStaffWebsiteVisibility')) {
             return ['success' => true, 'message' => ''];
         }
 
-        $stmt = $conn->prepare(
-            'UPDATE faculty
-             SET show_on_website = ?, show_on_contact = ?, display_order = ?, public_bio = ?
-             WHERE id = ?'
-        );
-        if (!$stmt) {
-            return ['success' => false, 'message' => 'Could not save website visibility: ' . $conn->error];
-        }
+        if (facultyTableHasColumn($conn, 'hide_phone')) {
+            $stmt = $conn->prepare(
+                'UPDATE faculty
+                 SET show_on_website = ?, show_on_contact = ?, hide_phone = ?, display_order = ?, public_bio = ?
+                 WHERE id = ?'
+            );
+            if (!$stmt) {
+                return ['success' => false, 'message' => 'Could not save website visibility: ' . $conn->error];
+            }
+            $stmt->bind_param('iiiisi', $showOnWebsite, $showOnContact, $hidePhone, $displayOrder, $publicBio, $facultyId);
+        } else {
+            $stmt = $conn->prepare(
+                'UPDATE faculty
+                 SET show_on_website = ?, show_on_contact = ?, display_order = ?, public_bio = ?
+                 WHERE id = ?'
+            );
+            if (!$stmt) {
+                return ['success' => false, 'message' => 'Could not save website visibility: ' . $conn->error];
+            }
 
-        $stmt->bind_param('iiisi', $showOnWebsite, $showOnContact, $displayOrder, $publicBio, $facultyId);
+            $stmt->bind_param('iiisi', $showOnWebsite, $showOnContact, $displayOrder, $publicBio, $facultyId);
+        }
         $ok = $stmt->execute();
         $stmt->close();
 
@@ -1029,6 +1043,17 @@ if (!function_exists('staffPublicDirectoryCategories')) {
     }
 }
 
+if (!function_exists('staffPublicCategoryLabel')) {
+    function staffPublicCategoryLabel(string $category): string
+    {
+        $labels = [
+            'Faculty Staff' => 'Academic Department',
+            'Technical Staff' => 'Technical Department',
+        ];
+        return $labels[$category] ?? $category;
+    }
+}
+
 if (!function_exists('listPublicTeamStaff')) {
     /**
      * Active staff marked for Our Team / Management website pages.
@@ -1179,7 +1204,7 @@ if (!function_exists('renderPublicStaffCard')) {
                 '<a class="text-decoration-none" href="mailto:' . htmlspecialchars($email, ENT_QUOTES, 'UTF-8') . '">' .
                 htmlspecialchars($email, ENT_QUOTES, 'UTF-8') . '</a></div>';
         }
-        if ($phone !== '' && empty($options['hide_phone'])) {
+        if ($phone !== '' && empty($options['hide_phone']) && empty($staff['hide_phone'])) {
             $tel = preg_replace('/\s+/', '', $phone);
             $html .= '<div class="small"><i class="fas fa-phone-alt me-1 text-primary"></i>' .
                 '<a class="text-decoration-none" href="tel:' . htmlspecialchars((string) $tel, ENT_QUOTES, 'UTF-8') . '">' .

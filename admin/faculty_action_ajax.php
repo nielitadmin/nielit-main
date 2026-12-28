@@ -110,12 +110,12 @@ switch ($action) {
 
     case 'toggle_website_visibility':
         $field = (string) ($data['field'] ?? '');
-        if (!in_array($field, ['show_on_website', 'show_on_contact'], true)) {
+        if (!in_array($field, ['show_on_website', 'show_on_contact', 'hide_phone'], true)) {
             faculty_ajax_json_exit(['success' => false, 'message' => 'Invalid visibility field'], 400);
         }
 
         $enabled = !empty($data['enabled']) ? 1 : 0;
-        $rowStmt = $conn->prepare('SELECT show_on_website, show_on_contact, display_order, public_bio FROM faculty WHERE id = ? LIMIT 1');
+        $rowStmt = $conn->prepare('SELECT show_on_website, show_on_contact, hide_phone, display_order, public_bio FROM faculty WHERE id = ? LIMIT 1');
         if (!$rowStmt) {
             faculty_ajax_json_exit(['success' => false, 'message' => 'Database error'], 500);
         }
@@ -127,6 +127,7 @@ switch ($action) {
         $payload = [
             'show_on_website' => (int) ($row['show_on_website'] ?? 0),
             'show_on_contact' => (int) ($row['show_on_contact'] ?? 0),
+            'hide_phone' => (int) ($row['hide_phone'] ?? 0),
             'display_order' => (int) ($row['display_order'] ?? 0),
             'public_bio' => (string) ($row['public_bio'] ?? ''),
         ];
@@ -139,9 +140,11 @@ switch ($action) {
 
         faculty_ajax_json_exit([
             'success' => true,
-            'message' => $enabled
-                ? ($field === 'show_on_website' ? 'Shown on Our Team page' : 'Shown on Contact page')
-                : ($field === 'show_on_website' ? 'Hidden from Our Team page' : 'Hidden from Contact page'),
+            'message' => $field === 'hide_phone'
+                ? ($enabled ? 'Phone number hidden on website' : 'Phone number shown on website')
+                : ($enabled
+                    ? ($field === 'show_on_website' ? 'Shown on Our Team page' : 'Shown on Contact page')
+                    : ($field === 'show_on_website' ? 'Hidden from Our Team page' : 'Hidden from Contact page')),
             'field' => $field,
             'enabled' => $enabled,
         ]);

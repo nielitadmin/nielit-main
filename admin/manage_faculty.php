@@ -56,6 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $display_order = (int) ($_POST['display_order'] ?? 0);
                 $show_on_website = isset($_POST['show_on_website']) ? 1 : 0;
                 $show_on_contact = isset($_POST['show_on_contact']) ? 1 : 0;
+                $hide_phone = isset($_POST['hide_phone']) ? 1 : 0;
 
                 // UNIQUE(email) allows many NULLs but only one empty string
                 if ($email === '') {
@@ -101,6 +102,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if ($stmt->execute()) {
                     $success_message = "Staff member added successfully!";
                     $newFacultyId = (int) $conn->insert_id;
+                    saveStaffWebsiteVisibility($conn, $newFacultyId, [
+                        'show_on_website' => $show_on_website,
+                        'show_on_contact' => $show_on_contact,
+                        'hide_phone' => $hide_phone,
+                        'display_order' => $display_order,
+                        'public_bio' => $public_bio,
+                    ]);
 
                     if (!empty($_FILES['profile_photo']['name'])) {
                         $photoResult = uploadStaffProfilePhoto($conn, $newFacultyId, $_FILES['profile_photo']);
@@ -152,6 +160,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $display_order = (int) ($_POST['display_order'] ?? 0);
                 $show_on_website = isset($_POST['show_on_website']) ? 1 : 0;
                 $show_on_contact = isset($_POST['show_on_contact']) ? 1 : 0;
+                $hide_phone = isset($_POST['hide_phone']) ? 1 : 0;
                 $is_active = isset($_POST['is_active']) ? 1 : 0;
 
                 if ($email === '') {
@@ -194,6 +203,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 );
                 if ($stmt->execute()) {
                     $success_message = "Staff member updated successfully!";
+                    saveStaffWebsiteVisibility($conn, $faculty_id, [
+                        'show_on_website' => $show_on_website,
+                        'show_on_contact' => $show_on_contact,
+                        'hide_phone' => $hide_phone,
+                        'display_order' => $display_order,
+                        'public_bio' => $public_bio,
+                    ]);
                     if (!empty($_FILES['profile_photo']['name'])) {
                         $photoResult = uploadStaffProfilePhoto($conn, $faculty_id, $_FILES['profile_photo']);
                         if (!$photoResult['success']) {
@@ -536,6 +552,14 @@ if ($count_result) {
                                                    <?php echo empty($faculty['is_active']) ? 'disabled' : ''; ?>>
                                             <label class="form-check-label small" for="contact_<?php echo (int) $faculty['id']; ?>">Contact</label>
                                         </div>
+                                        <div class="form-check mb-0 mt-1">
+                                            <input class="form-check-input js-toggle-website" type="checkbox"
+                                                   id="hide_phone_<?php echo (int) $faculty['id']; ?>"
+                                                   data-faculty-id="<?php echo (int) $faculty['id']; ?>"
+                                                   data-field="hide_phone"
+                                                   <?php echo !empty($faculty['hide_phone']) ? 'checked' : ''; ?>>
+                                            <label class="form-check-label small" for="hide_phone_<?php echo (int) $faculty['id']; ?>">Hide phone</label>
+                                        </div>
                                     </td>
                                     <td>
                                         <span class="badge <?php echo $faculty['is_active'] ? 'bg-success' : 'bg-secondary'; ?>">
@@ -651,9 +675,13 @@ if ($count_result) {
                         <input type="checkbox" class="form-check-input" id="show_on_website" name="show_on_website" value="1">
                         <label class="form-check-label" for="show_on_website">Show on Our Team page</label>
                     </div>
-                    <div class="mb-3 form-check">
+                    <div class="mb-2 form-check">
                         <input type="checkbox" class="form-check-input" id="show_on_contact" name="show_on_contact" value="1">
                         <label class="form-check-label" for="show_on_contact">Show as key contact on Contact page</label>
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="hide_phone" name="hide_phone" value="1">
+                        <label class="form-check-label" for="hide_phone">Hide phone number on website</label>
                     </div>
                     
                     <div class="mb-3">
@@ -743,9 +771,13 @@ if ($count_result) {
                         <input type="checkbox" class="form-check-input" id="edit_show_on_website" name="show_on_website" value="1">
                         <label class="form-check-label" for="edit_show_on_website">Show on Our Team page</label>
                     </div>
-                    <div class="mb-3 form-check">
+                    <div class="mb-2 form-check">
                         <input type="checkbox" class="form-check-input" id="edit_show_on_contact" name="show_on_contact" value="1">
                         <label class="form-check-label" for="edit_show_on_contact">Show as key contact on Contact page</label>
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="edit_hide_phone" name="hide_phone" value="1">
+                        <label class="form-check-label" for="edit_hide_phone">Hide phone number on website</label>
                     </div>
 
                     <div class="mb-3">
@@ -931,6 +963,7 @@ function editStaff(staff) {
     document.getElementById('edit_display_order').value = staff.display_order || 0;
     document.getElementById('edit_show_on_website').checked = staff.show_on_website == 1;
     document.getElementById('edit_show_on_contact').checked = staff.show_on_contact == 1;
+    document.getElementById('edit_hide_phone').checked = staff.hide_phone == 1;
     document.getElementById('edit_is_active').checked = staff.is_active == 1;
     const profileLink = document.getElementById('edit_open_full_profile');
     if (profileLink) {

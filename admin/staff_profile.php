@@ -67,6 +67,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'save_
         $visibility = saveStaffWebsiteVisibility($conn, $facultyId, [
             'show_on_website' => isset($_POST['show_on_website']) ? 1 : 0,
             'show_on_contact' => isset($_POST['show_on_contact']) ? 1 : 0,
+            'hide_phone' => isset($_POST['hide_phone']) ? 1 : 0,
             'display_order' => (int) ($_POST['display_order'] ?? 0),
             'public_bio' => trim((string) ($_POST['public_bio'] ?? '')),
         ]);
@@ -364,7 +365,7 @@ function staffFieldValue(array $staff, string $key, string $col): string
                         Website Visibility
                     </div>
                     <p class="text-muted small mb-3">
-                        Control where this person appears on the public website. Photo, designation, email and phone are shown on published cards.
+                        Control where this person appears on the public website. Photo, designation and email are shown on published cards. Phone numbers can be hidden.
                     </p>
                     <div class="row g-3">
                         <div class="col-md-6">
@@ -377,6 +378,11 @@ function staffFieldValue(array $staff, string $key, string $col): string
                                 <input class="form-check-input" type="checkbox" name="show_on_contact" value="1" id="show_on_contact"
                                     <?php echo !empty($staff['show_on_contact']) ? 'checked' : ''; ?>>
                                 <label class="form-check-label" for="show_on_contact">Show as key contact on Contact page</label>
+                            </div>
+                            <div class="form-check mt-2">
+                                <input class="form-check-input" type="checkbox" name="hide_phone" value="1" id="hide_phone"
+                                    <?php echo !empty($staff['hide_phone']) ? 'checked' : ''; ?>>
+                                <label class="form-check-label" for="hide_phone">Hide phone number on website</label>
                             </div>
                         </div>
                         <div class="col-md-3">

@@ -110,7 +110,7 @@ public_skeleton_render_head();
                 <?php foreach ($team_grouped as $category => $members): ?>
                     <div class="mb-5">
                         <h2 class="h4 team-category-title">
-                            <i class="fas fa-users me-2 text-primary"></i><?php echo htmlspecialchars($category, ENT_QUOTES, 'UTF-8'); ?>
+                            <i class="fas fa-users me-2 text-primary"></i><?php echo htmlspecialchars(staffPublicCategoryLabel($category), ENT_QUOTES, 'UTF-8'); ?>
                         </h2>
                         <div class="row g-4">
                             <?php foreach ($members as $member): ?>
