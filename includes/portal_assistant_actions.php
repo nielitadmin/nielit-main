@@ -16,7 +16,7 @@ if (!function_exists('portal_assistant_extract_email')) {
 if (!function_exists('portal_assistant_extract_student_id')) {
     function portal_assistant_extract_student_id(string $text): ?string
     {
-        if (preg_match('/NIELIT\\/[\\w\\-\\/]+/i', $text, $m)) {
+        if (preg_match('/NIELIT(?:\/[\w\-\/]+|\d{9,})/i', $text, $m)) {
             return trim($m[0]);
         }
         return null;

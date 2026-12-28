@@ -858,7 +858,7 @@ function searchMultiCourseEnrollments(mysqli $conn, string $studentId, int $limi
 {
     if (!function_exists('isMultiCourseSystemInstalled')
         || !isMultiCourseSystemInstalled($conn)
-        || !preg_match('/^NIELIT\/[^\/]+\/[^\/]+\/\d+$/i', $studentId)) {
+        || !preg_match('/^NIELIT(?:\/[^\/]+\/[^\/]+\/\d+|\d{9,})$/i', $studentId)) {
         return null;
     }
 

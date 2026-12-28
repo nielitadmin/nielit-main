@@ -122,23 +122,10 @@ function upload_file($file, $destination_dir) {
  * Generate Student ID
  */
 function generate_student_id($conn, $course_abbr) {
-    $current_year = date('Y');
-    $like_pattern = "NIELIT/{$current_year}/{$course_abbr}/%";
-    
-    $stmt = $conn->prepare("SELECT student_id FROM students WHERE student_id LIKE ? ORDER BY student_id DESC LIMIT 1");
-    $stmt->bind_param("s", $like_pattern);
-    $stmt->execute();
-    $result = $stmt->get_result();
-    
-    if ($result->num_rows > 0) {
-        $last_id = $result->fetch_assoc()['student_id'];
-        $last_number = (int)substr($last_id, strrpos($last_id, '/') + 1);
-        $new_number = str_pad($last_number + 1, 4, "0", STR_PAD_LEFT);
-    } else {
-        $new_number = "0001";
+    if (!function_exists('getNextGlobalStudentID')) {
+        require_once __DIR__ . '/multi_course_helper.php';
     }
-    
-    return "NIELIT/{$current_year}/{$course_abbr}/{$new_number}";
+    return getNextGlobalStudentID($conn);
 }
 
 /**

@@ -58,7 +58,7 @@ if (isset($_GET['student_update_template'])) {
     header('Content-Type: text/csv; charset=UTF-8');
     header('Content-Disposition: attachment; filename="student_update_template.csv"');
     echo "Student ID,Student Name,Mobile,Email,Father Name,Mother Name,Date of Birth,Age,Gender,Category,Status,NIELIT Portal Reg. No.,Aadhaar,APAAR ID,Address,City,State,Pincode\n";
-    echo "NIELIT/2026/BBSR/0001,NARENDRA BEHERA,9876543210,student@example.com,DAITARI BEHERA,SHANTILATA BEHERA,1999-04-25,27,Male,SC,active,BHCCCC0055403,948599249226,344191347917,Sample address,Baleshwar,Odisha,756033\n";
+    echo "NIELIT202600001,NARENDRA BEHERA,9876543210,student@example.com,DAITARI BEHERA,SHANTILATA BEHERA,1999-04-25,27,Male,SC,active,BHCCCC0055403,948599249226,344191347917,Sample address,Baleshwar,Odisha,756033\n";
     exit();
 }
 
@@ -90,7 +90,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $extracted = trim((string)$_POST['ocr_text']);
         $foundId = '';
         if (!empty($extracted)) {
-            if (preg_match('/(NIELIT\/[0-9]{4}\/[A-Z]{2,6}\/[0-9]{2,6})/i', $extracted, $m)) {
+            if (preg_match('/(NIELIT\/[0-9]{4}\/[A-Z]{2,6}\/[0-9]{2,6}|NIELIT[0-9]{9,})/i', $extracted, $m)) {
                 $foundId = strtoupper(trim($m[1]));
             }
             if ($foundId === '' && preg_match('/\b(\d{12})\b/', $extracted, $m2)) {
@@ -250,7 +250,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $foundId = '';
         if (!empty($extracted)) {
             // Try to find student id patterns like NIELIT/2026/BBSR/0123 or variants
-            if (preg_match('/(NIELIT\/[0-9]{4}\/[A-Z]{2,6}\/[0-9]{2,6})/i', $extracted, $m)) {
+            if (preg_match('/(NIELIT\/[0-9]{4}\/[A-Z]{2,6}\/[0-9]{2,6}|NIELIT[0-9]{9,})/i', $extracted, $m)) {
                 $foundId = strtoupper(trim($m[1]));
             }
             // Fallback: 12-digit Aadhar
@@ -650,7 +650,7 @@ $active_theme = loadActiveTheme($conn);
             <div class="col-md-3">
                 <label class="form-label">Student ID / NIELIT Portal Reg. No.</label>
                 <input type="text" name="student_id" class="form-control"
-                       value="<?php echo htmlspecialchars($studentId); ?>" placeholder="NIELIT/2026/BBSR/0001 or portal reg. no.">
+                       value="<?php echo htmlspecialchars($studentId); ?>" placeholder="NIELIT202600001 or portal reg. no.">
             </div>
             <div class="col-md-4">
                 <label class="form-label">Student Name</label>

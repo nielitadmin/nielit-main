@@ -459,13 +459,19 @@ if (!function_exists('inspectorListAllocateStudentId')) {
         if (!globalStudentIDExists($conn, $id)) {
             return $id;
         }
-        $slash = strrpos($id, '/');
-        if ($slash === false) {
-            return null;
+        if (preg_match('/^(NIELIT\d{4})(\d+)$/', $id, $compact)) {
+            $prefix = $compact[1];
+            $seq = (int) $compact[2];
+            $width = max(5, strlen($compact[2]));
+        } else {
+            $slash = strrpos($id, '/');
+            if ($slash === false) {
+                return null;
+            }
+            $prefix = substr($id, 0, $slash + 1);
+            $seq = (int) substr($id, $slash + 1);
+            $width = max(4, strlen(substr($id, $slash + 1)));
         }
-        $prefix = substr($id, 0, $slash + 1);
-        $seq = (int) substr($id, $slash + 1);
-        $width = max(4, strlen(substr($id, $slash + 1)));
         for ($n = $seq + 1; $n < $seq + 80; $n++) {
             $candidate = $prefix . str_pad((string) $n, $width, '0', STR_PAD_LEFT);
             if (!globalStudentIDExists($conn, $candidate)) {

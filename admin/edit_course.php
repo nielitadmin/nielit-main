@@ -226,7 +226,7 @@ if (isset($_POST['update_course'])) {
     $description_pdf    = $course['description_pdf'];
     $course_flyer       = $course['course_flyer'] ?? '';
 
-    // Student IDs are institute-wide (NIELIT/YYYY/BBSR/####), not per-course
+    // Student IDs are institute-wide (NIELITYYYY#####), not per-course
 
     // Handle PDF upload
     if (isset($_FILES['description_pdf']) && $_FILES['description_pdf']['error'] == 0) {

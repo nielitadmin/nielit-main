@@ -3,8 +3,8 @@
  * Student ID Generation Helper
  * NIELIT Bhubaneswar Student Management System
  * 
- * Generates unique student IDs in format: NIELIT/YYYY/ABBR/####
- * Example: NIELIT/2026/PPI/0001
+ * Generates unique student IDs in format: NIELITYYYY#####
+ * Example: NIELIT202600001
  */
 
 /**
@@ -15,61 +15,23 @@
  * @return string|null Generated student ID or null on error
  */
 function generateStudentID($course_id, $conn) {
-    // Get course abbreviation
-    $stmt = $conn->prepare("SELECT course_abbreviation, course_name FROM courses WHERE id = ?");
+    $stmt = $conn->prepare("SELECT id FROM courses WHERE id = ?");
     $stmt->bind_param("i", $course_id);
     $stmt->execute();
     $result = $stmt->get_result();
     $course = $result->fetch_assoc();
-    
+    $stmt->close();
+
     if (!$course) {
         error_log("Course not found for ID: $course_id");
         return null;
     }
-    
-    if (empty($course['course_abbreviation'])) {
-        error_log("Course abbreviation not set for course: " . $course['course_name']);
-        return null;
+
+    if (!function_exists('generateGlobalStudentID')) {
+        require_once __DIR__ . '/multi_course_helper.php';
     }
-    
-    $abbreviation = strtoupper($course['course_abbreviation']);
-    $year = date('Y'); // Current year (e.g., 2026)
-    
-    // Get the last student ID for this course and year
-    $prefix = "NIELIT/{$year}/{$abbreviation}/";
-    $stmt = $conn->prepare("
-        SELECT student_id FROM students 
-        WHERE student_id LIKE ? 
-        ORDER BY student_id DESC 
-        LIMIT 1
-    ");
-    $search_pattern = $prefix . '%';
-    $stmt->bind_param("s", $search_pattern);
-    $stmt->execute();
-    $result = $stmt->get_result();
-    
-    if ($result->num_rows > 0) {
-        $last_student = $result->fetch_assoc();
-        $last_id = $last_student['student_id'];
-        
-        // Extract sequence number
-        $parts = explode('/', $last_id);
-        if (count($parts) >= 4) {
-            $last_sequence = intval($parts[3]);
-            $next_sequence = $last_sequence + 1;
-        } else {
-            // Invalid format, start from 1
-            $next_sequence = 1;
-        }
-    } else {
-        // First student for this course/year
-        $next_sequence = 1;
-    }
-    
-    // Format: NIELIT/2026/PPI/0001
-    $student_id = sprintf("%s%04d", $prefix, $next_sequence);
-    
-    return $student_id;
+
+    return generateGlobalStudentID($conn);
 }
 
 /**
@@ -79,9 +41,10 @@ function generateStudentID($course_id, $conn) {
  * @return bool True if valid, false otherwise
  */
 function validateStudentID($student_id) {
-    // Pattern: NIELIT/YYYY/ABBR/####
-    $pattern = '/^NIELIT\/\d{4}\/[A-Z0-9]{1,10}\/\d{4}$/';
-    return preg_match($pattern, $student_id) === 1;
+    $student_id = strtoupper(trim((string) $student_id));
+    // New sequential IDs: NIELIT202600001. Older slash IDs remain valid for existing students.
+    return preg_match('/^NIELIT\d{4}\d{5,}$/', $student_id) === 1
+        || preg_match('/^NIELIT\/\d{4}\/[A-Z0-9]{1,10}\/\d{4,6}$/', $student_id) === 1;
 }
 
 /**
@@ -91,8 +54,18 @@ function validateStudentID($student_id) {
  * @return array|null Array with components or null if invalid
  */
 function parseStudentID($student_id) {
+    $student_id = strtoupper(trim((string) $student_id));
     if (!validateStudentID($student_id)) {
         return null;
+    }
+
+    if (preg_match('/^NIELIT(\d{4})(\d{5,})$/', $student_id, $match)) {
+        return [
+            'institute' => 'NIELIT',
+            'year' => $match[1],
+            'course_abbreviation' => '',
+            'sequence' => $match[2]
+        ];
     }
     
     $parts = explode('/', $student_id);
@@ -162,24 +135,15 @@ function studentIDExists($student_id, $conn) {
  * @return string|null Generated student ID or null on error
  */
 function getNextStudentID($course_id, $conn, $max_retries = 5) {
-    for ($i = 0; $i < $max_retries; $i++) {
-        $student_id = generateStudentID($course_id, $conn);
-        
-        if ($student_id === null) {
-            return null;
-        }
-        
-        // Check if ID already exists (race condition protection)
-        if (!studentIDExists($student_id, $conn)) {
-            return $student_id;
-        }
-        
-        // ID exists, retry
-        usleep(100000); // Wait 100ms before retry
+    if (!function_exists('getNextGlobalStudentID')) {
+        require_once __DIR__ . '/multi_course_helper.php';
     }
-    
-    error_log("Failed to generate unique student ID after $max_retries attempts");
-    return null;
+
+    $student_id = getNextGlobalStudentID($conn, $max_retries);
+    if ($student_id === null) {
+        error_log("Failed to generate unique student ID after $max_retries attempts");
+    }
+    return $student_id;
 }
 
 /**
@@ -194,6 +158,9 @@ function formatStudentIDDisplay($student_id) {
     }
     
     $parts = parseStudentID($student_id);
+    if (($parts['course_abbreviation'] ?? '') === '') {
+        return '<span class="student-id-display">' . htmlspecialchars($student_id) . '</span>';
+    }
     
     return sprintf(
         '<span class="student-id-display">' .
@@ -219,9 +186,10 @@ function getStudentIDStatistics($conn) {
     $year = date('Y');
     
     // Total students this year
-    $stmt = $conn->prepare("SELECT COUNT(*) as count FROM students WHERE student_id LIKE ?");
+    $stmt = $conn->prepare("SELECT COUNT(*) as count FROM students WHERE student_id LIKE ? OR student_id LIKE ?");
     $pattern = "NIELIT/{$year}/%";
-    $stmt->bind_param("s", $pattern);
+    $compactPattern = "NIELIT{$year}%";
+    $stmt->bind_param("ss", $pattern, $compactPattern);
     $stmt->execute();
     $result = $stmt->get_result();
     $total_this_year = $result->fetch_assoc()['count'];
@@ -234,7 +202,7 @@ function getStudentIDStatistics($conn) {
             COUNT(s.id) as student_count
         FROM courses c
         LEFT JOIN students s ON s.course_id = c.id 
-            AND s.student_id LIKE 'NIELIT/{$year}/%'
+            AND (s.student_id LIKE 'NIELIT/{$year}/%' OR s.student_id LIKE 'NIELIT{$year}%')
         WHERE c.course_abbreviation IS NOT NULL
         GROUP BY c.id
         ORDER BY student_count DESC

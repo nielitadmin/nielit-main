@@ -956,9 +956,7 @@ if (!function_exists('saarthi_register_student')) {
             $studentId = getNextStudentID($courseId, $conn);
         }
         if ($studentId === null || $studentId === '') {
-            // Fallback safe ID generator if course abbreviation is absent and multi-course table missing
-            $prefix = 'NIELIT/' . date('Y') . '/BBSR/';
-            $studentId = $prefix . str_pad((string) random_int(5000, 9999), 4, '0', STR_PAD_LEFT);
+            return ['ok' => false, 'message' => 'Could not generate a student ID. Please try again.'];
         }
 
         // Normalize fields for students schema

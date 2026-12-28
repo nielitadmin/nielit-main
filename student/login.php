@@ -662,7 +662,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isset($_POST['google_credential'])
                                            class="form-control"
                                            id="login_id"
                                            name="login_id"
-                                           placeholder="NIELIT/2026/... or you@email.com"
+                                           placeholder="NIELIT202600001 or you@email.com"
                                            required
                                            autofocus
                                            autocomplete="username"

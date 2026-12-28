@@ -41,48 +41,61 @@ if (!function_exists('isMultiCourseSystemInstalled')) {
     }
 
     /**
-     * Generate institute-wide ID: NIELIT/2026/BBSR/0001
+     * Highest sequence already used by compact IDs such as NIELIT202600001.
+     * Older slash IDs are ignored so the new series starts at 00001.
+     */
+    function maxCompactStudentIdSequence(array $studentIds, string $prefix): int {
+        $maxSeq = 0;
+        $pattern = '/^' . preg_quote($prefix, '/') . '(\d+)$/';
+        foreach ($studentIds as $studentId) {
+            if (preg_match($pattern, (string) $studentId, $match)) {
+                $maxSeq = max($maxSeq, (int) $match[1]);
+            }
+        }
+        return $maxSeq;
+    }
+
+    function formatCompactStudentId(string $year, int $sequence): string {
+        $width = max(5, strlen((string) $sequence));
+        return 'NIELIT' . $year . str_pad((string) $sequence, $width, '0', STR_PAD_LEFT);
+    }
+
+    /**
+     * Generate institute-wide ID: NIELIT202600001
      */
     function generateGlobalStudentID(mysqli $conn, string $centreCode = null): ?string {
-        $centreCode = strtoupper($centreCode ?: getDefaultCentreCode());
         $year = date('Y');
-        $prefix = "NIELIT/{$year}/{$centreCode}/";
+        $prefix = 'NIELIT' . $year;
+        $like = $prefix . '%';
+        $ids = [];
 
-        $maxSeq = 0;
+        $collect = static function (?mysqli_stmt $stmt) use (&$ids): void {
+            if (!$stmt) {
+                return;
+            }
+            $stmt->execute();
+            $res = $stmt->get_result();
+            while ($row = $res->fetch_assoc()) {
+                $ids[] = (string) ($row['student_id'] ?? '');
+            }
+            $stmt->close();
+        };
 
         if (isMultiCourseSystemInstalled($conn)) {
-            $stmt = $conn->prepare("SELECT student_id FROM student_accounts WHERE student_id LIKE ? ORDER BY student_id DESC LIMIT 1");
+            $stmt = $conn->prepare('SELECT student_id FROM student_accounts WHERE student_id LIKE ?');
             if ($stmt) {
-                $like = $prefix . '%';
                 $stmt->bind_param('s', $like);
-                $stmt->execute();
-                $res = $stmt->get_result();
-                if ($row = $res->fetch_assoc()) {
-                    $parts = explode('/', $row['student_id']);
-                    $maxSeq = max($maxSeq, (int)end($parts));
-                }
-                $stmt->close();
+                $collect($stmt);
             }
         }
 
-        $stmt2 = $conn->prepare("SELECT student_id FROM students WHERE student_id LIKE ? ORDER BY student_id DESC LIMIT 1");
+        $stmt2 = $conn->prepare('SELECT student_id FROM students WHERE student_id LIKE ?');
         if ($stmt2) {
-            $like = $prefix . '%';
             $stmt2->bind_param('s', $like);
-            $stmt2->execute();
-            $res = $stmt2->get_result();
-            if ($row = $res->fetch_assoc()) {
-                $parts = explode('/', $row['student_id']);
-                $maxSeq = max($maxSeq, (int)end($parts));
-            }
-            $stmt2->close();
+            $collect($stmt2);
         }
 
-        $next = $maxSeq + 1;
-        if ($next <= 9999) {
-            return sprintf('%s%04d', $prefix, $next);
-        }
-        return sprintf('%s%05d', $prefix, $next);
+        return formatCompactStudentId($year, maxCompactStudentIdSequence($ids, $prefix) + 1);
     }
 
     function globalStudentIDExists(mysqli $conn, string $studentId): bool {
