@@ -3203,7 +3203,7 @@ document.addEventListener('DOMContentLoaded', function() {
         // Skip if already populated
         if (select.children.length > 1) return;
         
-        for (let year = currentYear + 1; year >= 1990; year--) {
+        for (let year = currentYear + 1; year >= 1950; year--) {
             const option = document.createElement('option');
             option.value = year;
             option.textContent = year;
@@ -3639,7 +3639,7 @@ function addEducationRow() {
     // Generate year options
     const currentYear = new Date().getFullYear();
     let yearOptions = '<option value="">Year</option>';
-    for (let year = currentYear + 1; year >= 1990; year--) {
+    for (let year = currentYear + 1; year >= 1950; year--) {
         yearOptions += `<option value="${year}">${year}</option>`;
     }
     
