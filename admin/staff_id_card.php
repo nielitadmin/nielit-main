@@ -261,23 +261,23 @@ $centreWebsite = $centre['website'] ?? 'www.nielit.gov.in/NielitMain/BBS';
         .sign img { max-width: 20mm; max-height: 4.4mm; object-fit: contain; mix-blend-mode: multiply; background: transparent; }
         .sign--authority img { width: 18mm; max-width: 18mm; max-height: 4.6mm; filter: contrast(1.45) brightness(0.8); }
         .sign .cap { margin-top: 0.2mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5pt; color: #0C447C; line-height: 1.25; }
-        .back-body { position: relative; z-index: 1; height: 100%; padding: 9.4mm 3.2mm 12.6mm; display: flex; flex-direction: column; }
-        .back-body .lab { font-size: 5.3pt; line-height: 1.06; }
-        .back-body .lab span { margin-top: 0.3mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5pt; line-height: 1.45; }
-        .back-body .colon { font-size: 5.3pt; line-height: 1.06; }
-        .back-kicker { text-align: center; font-size: 6.2pt; font-weight: 700; color: #0C447C; margin-top: 0; padding-bottom: 0.35mm; border-bottom: 0.25mm solid #378ADD; margin-bottom: 0; }
-        .back-kicker span { display: block; margin-top: 0.3mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5.2pt; font-weight: 600; color: #000000; line-height: 1.45; }
-        .back-row { display: grid; grid-template-columns: 15.2mm 1.4mm minmax(0, 1fr); align-items: start; margin-top: 0.45mm; width: 100%; }
-        .back-val { font-size: 6.2pt; font-weight: 600; line-height: 1.12; color: #0C447C; overflow-wrap: anywhere; min-width: 0; }
+        .back-body { position: relative; z-index: 1; height: 100%; padding: 9.2mm 3.2mm 13.2mm; display: flex; flex-direction: column; }
+        .back-body .lab { font-size: 5.3pt; line-height: 1.04; }
+        .back-body .lab span { margin-top: 0.12mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5pt; line-height: 1.12; }
+        .back-body .colon { font-size: 5.3pt; line-height: 1.04; }
+        .back-kicker { text-align: center; font-size: 6.2pt; font-weight: 700; color: #0C447C; margin-top: 0; padding-bottom: 0.25mm; border-bottom: 0.25mm solid #378ADD; margin-bottom: 0; }
+        .back-kicker span { display: block; margin-top: 0.12mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5.2pt; font-weight: 600; color: #000000; line-height: 1.12; }
+        .back-row { display: grid; grid-template-columns: 15.2mm 1.4mm minmax(0, 1fr); align-items: start; margin-top: 0.22mm; width: 100%; }
+        .back-val { font-size: 6.2pt; font-weight: 600; line-height: 1.08; color: #0C447C; overflow-wrap: anywhere; min-width: 0; }
         .back-val.email-val { font-size: 6.5pt; font-weight: 600; white-space: nowrap; }
-        .rule { border: 0; border-top: 0.25mm solid #378ADD; margin: 0.45mm 0 0.25mm; }
+        .rule { border: 0; border-top: 0.25mm solid #378ADD; margin: 0.28mm 0 0.15mm; }
         .section { text-align: center; font-size: 5.9pt; font-weight: 700; color: #0C447C; letter-spacing: 0.2pt; }
-        .instructions { margin: 0.25mm 0 0; padding-left: 3.4mm; font-size: 5pt; font-weight: 700; line-height: 1.1; color: #0C447C; }
-        .instructions li { margin-bottom: 0.1mm; font-weight: 700; }
-        .centre { margin-top: 0.25mm; text-align: center; font-size: 5pt; font-weight: 700; line-height: 1.12; color: #0C447C; }
+        .instructions { margin: 0.15mm 0 0; padding-left: 3.4mm; font-size: 5pt; font-weight: 700; line-height: 1.05; color: #0C447C; }
+        .instructions li { margin-bottom: 0; font-weight: 700; }
+        .centre { margin-top: 0.15mm; text-align: center; font-size: 5pt; font-weight: 700; line-height: 1.08; color: #0C447C; }
         .centre strong { display: block; font-size: 5.6pt; font-weight: 700; margin-bottom: 0.3mm; color: #0C447C; }
         .centre-regional { display: block; font-weight: 700; font-size: 5pt; margin-top: 0.1mm; }
-        .website { position: absolute; left: 3.2mm; right: 3.2mm; bottom: 7.4mm; z-index: 2; text-align: center; font-size: 5.3pt; font-weight: 700; line-height: 1.2; color: #000000 !important; white-space: nowrap; }
+        .website { position: absolute; left: 3.2mm; right: 3.2mm; bottom: 7.6mm; z-index: 2; text-align: center; font-size: 5.3pt; font-weight: 700; line-height: 1.2; color: #000000 !important; white-space: nowrap; }
         @media screen {
             .sheet { zoom: 1.7; }
             .card { box-shadow: 0 8px 18px rgba(18, 48, 78, 0.18); }
