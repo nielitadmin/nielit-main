@@ -164,18 +164,6 @@ $centreWebsite = $centre['website'] ?? 'www.nielit.gov.in/NielitMain/BBS';
             pointer-events: none;
             display: block;
         }
-        .card-dots {
-            position: absolute;
-            right: 2.5mm;
-            width: 10mm;
-            height: 10mm;
-            background-image: radial-gradient(rgba(55, 138, 221, 0.22) 0.45mm, transparent 0.45mm);
-            background-size: 2.1mm 2.1mm;
-            z-index: 0;
-            pointer-events: none;
-        }
-        .card-dots--front { top: 30mm; }
-        .card-dots--back { top: 8mm; }
         .wave-bleed {
             position: absolute;
             left: -3mm;
@@ -260,7 +248,7 @@ $centreWebsite = $centre['website'] ?? 'www.nielit.gov.in/NielitMain/BBS';
         .sign .line { height: 4.2mm; display: flex; align-items: flex-end; justify-content: center; }
         .sign img { max-width: 20mm; max-height: 4.4mm; object-fit: contain; mix-blend-mode: multiply; background: transparent; }
         .sign--authority img { width: 18mm; max-width: 18mm; max-height: 4.6mm; filter: contrast(1.45) brightness(0.8); }
-        .sign .cap { margin-top: 0.2mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5pt; color: #0C447C; line-height: 1.25; }
+        .sign .cap { margin-top: 0.2mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5pt; color: #000000; line-height: 1.25; }
         .back-body { position: relative; z-index: 1; height: 100%; padding: 9.2mm 3.2mm 13.2mm; display: flex; flex-direction: column; }
         .back-body .lab { font-size: 5.3pt; line-height: 1.04; }
         .back-body .lab span { margin-top: 0.12mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5pt; line-height: 1.12; }
@@ -307,7 +295,6 @@ $centreWebsite = $centre['website'] ?? 'www.nielit.gov.in/NielitMain/BBS';
                 <path d="M-20 530 C 140 570, 380 490, 560 540" fill="none" stroke="#378ADD" stroke-opacity="0.15" stroke-width="3.5"></path>
                 <path d="M-20 640 C 130 600, 390 680, 560 630" fill="none" stroke="#378ADD" stroke-opacity="0.15" stroke-width="3"></path>
             </svg>
-            <div class="card-dots card-dots--front" aria-hidden="true"></div>
             <svg class="wave-bleed front-top-wave" viewBox="0 0 600 290" preserveAspectRatio="none" aria-hidden="true">
                 <path d="M0 0 H600 V236 C 460 268, 140 268, 0 236 Z" fill="#D7EBFA"></path>
                 <path d="M0 0 H600 V214 C 460 246, 140 246, 0 214 Z" fill="#C5E2F7"></path>
@@ -370,7 +357,6 @@ $centreWebsite = $centre['website'] ?? 'www.nielit.gov.in/NielitMain/BBS';
                 <path d="M-20 420 C 140 460, 380 380, 560 430" fill="none" stroke="#378ADD" stroke-opacity="0.15" stroke-width="3.5"></path>
                 <path d="M-20 580 C 130 540, 390 620, 560 570" fill="none" stroke="#378ADD" stroke-opacity="0.15" stroke-width="3"></path>
             </svg>
-            <div class="card-dots card-dots--back" aria-hidden="true"></div>
             <svg class="wave-bleed back-top-wave" viewBox="0 0 600 95" preserveAspectRatio="none" aria-hidden="true">
                 <path d="M0 0 H600 V58 C 440 74, 160 74, 0 58 Z" fill="#D7EBFA"></path>
                 <path d="M0 0 H600 V48 C 440 64, 160 64, 0 48 Z" fill="#C5E2F7"></path>
