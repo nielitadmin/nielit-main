@@ -206,11 +206,11 @@ $centreWebsite = $centre['website'] ?? 'www.nielit.gov.in/NielitMain/BBS';
         .org-sub { margin-top: 0.2mm; font-size: 4.5pt; font-weight: 700; line-height: 1.12; color: #000000; }
         .photo {
             position: absolute;
-            top: 23.1mm;
+            top: 22.5mm;
             left: 50%;
-            width: 19.8mm;
-            height: 23.6mm;
-            margin-left: -9.9mm;
+            width: 20.8mm;
+            height: 24.8mm;
+            margin-left: -10.4mm;
             background: #FFFFFF;
             border: 0.8mm solid #FFFFFF;
             border-radius: 2mm;
@@ -220,9 +220,9 @@ $centreWebsite = $centre['website'] ?? 'www.nielit.gov.in/NielitMain/BBS';
         }
         .photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 15%; display: block; border-radius: 1.2mm; }
         .photo-empty { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 6pt; color: #378ADD; background: #FFFFFF; border-radius: 1.2mm; }
-        .front-body { position: relative; z-index: 1; padding: 25.6mm 3.2mm 7.4mm; height: 63.4mm; display: flex; flex-direction: column; }
-        .front-fields { flex: 1; display: flex; flex-direction: column; justify-content: flex-start; padding-bottom: 1.5mm; }
-        .identity-block { text-align: center; margin-bottom: 0.5mm; }
+        .front-body { position: relative; z-index: 1; padding: 26.2mm 3.2mm 7.2mm; height: 63.4mm; display: flex; flex-direction: column; }
+        .front-fields { flex: 1; display: flex; flex-direction: column; justify-content: flex-start; padding-bottom: 1.0mm; }
+        .identity-block { text-align: center; margin-bottom: 0.4mm; }
         .name-en { font-size: 8.2pt; font-weight: 700; line-height: 1.12; color: #0C447C; white-space: nowrap; }
         .name-hi { margin-top: 0.35mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 7.2pt; font-weight: 600; color: #000000; line-height: 1.25; }
         .desig-value {
@@ -245,8 +245,8 @@ $centreWebsite = $centre['website'] ?? 'www.nielit.gov.in/NielitMain/BBS';
         .lab span, .hi { display: block; margin-top: 0.35mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5.1pt; font-weight: 600; color: #000000; line-height: 1.45; }
         .colon { font-size: 6.4pt; font-weight: 700; line-height: 1.1; color: #0C447C; }
         .val { font-size: 6.7pt; font-weight: 600; line-height: 1.15; color: #0C447C; overflow-wrap: anywhere; }
-        .card--compact .photo { top: 22.9mm; width: 18.0mm; height: 21.6mm; margin-left: -9.0mm; }
-        .card--compact .front-body { padding: 23.4mm 3.2mm 7.4mm; }
+        .card--compact .photo { top: 22.4mm; width: 19.0mm; height: 22.8mm; margin-left: -9.5mm; }
+        .card--compact .front-body { padding: 24.2mm 3.2mm 7.2mm; }
         .card--compact .identity-block { margin-bottom: 0.9mm; }
         .card--compact .name-en { font-size: 7.8pt; }
         .card--compact .name-hi { font-size: 6.8pt; }
