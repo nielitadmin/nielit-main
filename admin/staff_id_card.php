@@ -248,7 +248,7 @@ $centreWebsite = $centre['website'] ?? 'www.nielit.gov.in/NielitMain/BBS';
         .sign .line { height: 5.8mm; display: flex; align-items: flex-end; justify-content: center; }
         .sign img { max-width: 20mm; max-height: 4.8mm; object-fit: contain; mix-blend-mode: multiply; background: transparent; }
         .sign--authority img { width: 21mm; max-width: 21mm; max-height: 6mm; filter: contrast(1.45) brightness(0.8); }
-        .sign .cap { margin-top: 0.2mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5pt; color: #000000; line-height: 1.25; }
+        .sign .cap { margin-top: 0.2mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5pt; font-weight: 700; color: #000000; line-height: 1.25; }
         .back-body { position: relative; z-index: 1; height: 100%; padding: 9.2mm 3.2mm 13.2mm; display: flex; flex-direction: column; }
         .back-body .lab { font-size: 5.3pt; line-height: 1.04; }
         .back-body .lab span { margin-top: 0.12mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5pt; line-height: 1.12; }
