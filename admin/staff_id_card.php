@@ -214,7 +214,7 @@ $centreWebsite = $centre['website'] ?? 'www.nielit.gov.in/NielitMain/BBS';
             background: #FFFFFF;
             border: 0.8mm solid #FFFFFF;
             border-radius: 2mm;
-            box-shadow: 0 0 0 0.35mm #D0D7DE, 0 1.2mm 2.8mm rgba(12, 68, 124, 0.12);
+            box-shadow: 0 0 0 0.45mm #378ADD, 0 1.2mm 2.8mm rgba(12, 68, 124, 0.2);
             overflow: hidden;
             z-index: 2;
         }
@@ -265,7 +265,7 @@ $centreWebsite = $centre['website'] ?? 'www.nielit.gov.in/NielitMain/BBS';
         .back-body .lab { font-size: 5.3pt; line-height: 1.04; }
         .back-body .lab span { margin-top: 0.12mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5pt; line-height: 1.12; }
         .back-body .colon { font-size: 5.3pt; line-height: 1.04; }
-        .back-kicker { text-align: center; font-size: 6.2pt; font-weight: 700; color: #0C447C; margin-top: 0; padding-bottom: 0.25mm; border-bottom: 0.25mm solid #D0D7DE; margin-bottom: 0; }
+        .back-kicker { text-align: center; font-size: 6.2pt; font-weight: 700; color: #0C447C; margin-top: 0; padding-bottom: 0.25mm; border-bottom: 0.25mm solid #378ADD; margin-bottom: 0; }
         .back-kicker span { display: block; margin-top: 0.12mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5.2pt; font-weight: 600; color: #000000; line-height: 1.12; }
         .back-row { display: grid; grid-template-columns: 15.2mm 1.4mm minmax(0, 1fr); align-items: start; margin-top: 0.22mm; width: 100%; }
         .back-val { font-size: 6.2pt; font-weight: 600; line-height: 1.08; color: #0C447C; overflow-wrap: anywhere; min-width: 0; }
@@ -302,12 +302,18 @@ $centreWebsite = $centre['website'] ?? 'www.nielit.gov.in/NielitMain/BBS';
     </div>
     <div class="sheet">
         <article class="card<?php echo $hasInternDateRows ? ' card--compact' : ''; ?>">
+            <svg class="card-bg-lines" viewBox="0 0 540 856" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M-20 430 C 120 390, 380 470, 560 420" fill="none" stroke="#378ADD" stroke-opacity="0.15" stroke-width="3.5"></path>
+                <path d="M-20 530 C 140 570, 380 490, 560 540" fill="none" stroke="#378ADD" stroke-opacity="0.15" stroke-width="3.5"></path>
+                <path d="M-20 640 C 130 600, 390 680, 560 630" fill="none" stroke="#378ADD" stroke-opacity="0.15" stroke-width="3"></path>
+            </svg>
+            <div class="card-dots card-dots--front" aria-hidden="true"></div>
             <svg class="wave-bleed front-top-wave" viewBox="0 0 600 290" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M0 0 H600 V236 C 460 268, 140 268, 0 236 Z" fill="#FFFFFF"></path>
-                <path d="M0 0 H600 V214 C 460 246, 140 246, 0 214 Z" fill="#FFFFFF"></path>
-                <path d="M0 0 H600 V192 C 460 224, 140 224, 0 192 Z" fill="#FFFFFF"></path>
+                <path d="M0 0 H600 V236 C 460 268, 140 268, 0 236 Z" fill="#D7EBFA"></path>
+                <path d="M0 0 H600 V214 C 460 246, 140 246, 0 214 Z" fill="#C5E2F7"></path>
+                <path d="M0 0 H600 V192 C 460 224, 140 224, 0 192 Z" fill="#B5D4F4"></path>
                 <path d="M0 258 C 140 278, 460 278, 600 258" fill="none" stroke="#FF9933" stroke-width="3"></path>
-                <path d="M0 262 C 140 282, 460 282, 600 262" fill="none" stroke="#D0D7DE" stroke-width="3"></path>
+                <path d="M0 262 C 140 282, 460 282, 600 262" fill="none" stroke="#FFFFFF" stroke-width="3"></path>
                 <path d="M0 266 C 140 286, 460 286, 600 266" fill="none" stroke="#138808" stroke-width="3"></path>
             </svg>
             <div class="front-head">
@@ -359,12 +365,18 @@ $centreWebsite = $centre['website'] ?? 'www.nielit.gov.in/NielitMain/BBS';
         </article>
 
         <article class="card<?php echo $hasInternDateRows ? ' card--compact' : ''; ?>">
+            <svg class="card-bg-lines" viewBox="0 0 540 856" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M-20 260 C 120 220, 380 300, 560 250" fill="none" stroke="#378ADD" stroke-opacity="0.15" stroke-width="3.5"></path>
+                <path d="M-20 420 C 140 460, 380 380, 560 430" fill="none" stroke="#378ADD" stroke-opacity="0.15" stroke-width="3.5"></path>
+                <path d="M-20 580 C 130 540, 390 620, 560 570" fill="none" stroke="#378ADD" stroke-opacity="0.15" stroke-width="3"></path>
+            </svg>
+            <div class="card-dots card-dots--back" aria-hidden="true"></div>
             <svg class="wave-bleed back-top-wave" viewBox="0 0 600 95" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M0 0 H600 V58 C 440 74, 160 74, 0 58 Z" fill="#FFFFFF"></path>
-                <path d="M0 0 H600 V48 C 440 64, 160 64, 0 48 Z" fill="#FFFFFF"></path>
-                <path d="M0 0 H600 V38 C 440 54, 160 54, 0 38 Z" fill="#FFFFFF"></path>
+                <path d="M0 0 H600 V58 C 440 74, 160 74, 0 58 Z" fill="#D7EBFA"></path>
+                <path d="M0 0 H600 V48 C 440 64, 160 64, 0 48 Z" fill="#C5E2F7"></path>
+                <path d="M0 0 H600 V38 C 440 54, 160 54, 0 38 Z" fill="#B5D4F4"></path>
                 <path d="M0 62 C 160 78, 440 78, 600 62" fill="none" stroke="#FF9933" stroke-width="2.5"></path>
-                <path d="M0 65.5 C 160 81.5, 440 81.5, 600 65.5" fill="none" stroke="#D0D7DE" stroke-width="2.5"></path>
+                <path d="M0 65.5 C 160 81.5, 440 81.5, 600 65.5" fill="none" stroke="#FFFFFF" stroke-width="2.5"></path>
                 <path d="M0 69 C 160 85, 440 85, 600 69" fill="none" stroke="#138808" stroke-width="2.5"></path>
             </svg>
             <div class="back-body">
