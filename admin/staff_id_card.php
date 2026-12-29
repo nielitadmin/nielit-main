@@ -211,7 +211,7 @@ $centreWebsite = $centre['website'] ?? 'www.nielit.gov.in/NielitMain/BBS';
         .front-body { position: relative; z-index: 1; padding: 26.2mm 3.2mm 7.2mm; height: 63.4mm; display: flex; flex-direction: column; }
         .front-fields { flex: 1; display: flex; flex-direction: column; justify-content: flex-start; padding-bottom: 1.0mm; }
         .identity-block { text-align: center; margin-bottom: 0.4mm; }
-        .name-en { font-size: 8.2pt; font-weight: 700; line-height: 1.12; color: #0C447C; white-space: nowrap; }
+        .name-en { font-size: 8.2pt; font-weight: 700; line-height: 1.12; color: #000000; white-space: nowrap; }
         .name-hi { margin-top: 0.35mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 7.2pt; font-weight: 600; color: #000000; line-height: 1.25; }
         .desig-value {
             display: inline-block;
@@ -245,9 +245,9 @@ $centreWebsite = $centre['website'] ?? 'www.nielit.gov.in/NielitMain/BBS';
         .card--compact .val { font-size: 6pt; line-height: 1.12; }
         .signs { display: flex; justify-content: space-between; gap: 3mm; margin-top: auto; }
         .sign { width: 22mm; text-align: center; }
-        .sign .line { height: 4.2mm; display: flex; align-items: flex-end; justify-content: center; }
-        .sign img { max-width: 20mm; max-height: 4.4mm; object-fit: contain; mix-blend-mode: multiply; background: transparent; }
-        .sign--authority img { width: 18mm; max-width: 18mm; max-height: 4.6mm; filter: contrast(1.45) brightness(0.8); }
+        .sign .line { height: 5.8mm; display: flex; align-items: flex-end; justify-content: center; }
+        .sign img { max-width: 20mm; max-height: 4.8mm; object-fit: contain; mix-blend-mode: multiply; background: transparent; }
+        .sign--authority img { width: 21mm; max-width: 21mm; max-height: 6mm; filter: contrast(1.45) brightness(0.8); }
         .sign .cap { margin-top: 0.2mm; font-family: "Noto Sans Devanagari", sans-serif; font-size: 5pt; color: #000000; line-height: 1.25; }
         .back-body { position: relative; z-index: 1; height: 100%; padding: 9.2mm 3.2mm 13.2mm; display: flex; flex-direction: column; }
         .back-body .lab { font-size: 5.3pt; line-height: 1.04; }
