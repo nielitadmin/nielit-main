@@ -194,11 +194,11 @@ $centreWebsite = $centre['website'] ?? 'www.nielit.gov.in/NielitMain/BBS';
         .org-sub { margin-top: 0.2mm; font-size: 4.5pt; font-weight: 700; line-height: 1.12; color: #000000; }
         .photo {
             position: absolute;
-            top: 22.5mm;
+            top: 21.8mm;
             left: 50%;
-            width: 20.8mm;
-            height: 24.8mm;
-            margin-left: -10.4mm;
+            width: 24mm;
+            height: 27.2mm;
+            margin-left: -12mm;
             background: #FFFFFF;
             border: 0.8mm solid #FFFFFF;
             border-radius: 2mm;
@@ -208,7 +208,7 @@ $centreWebsite = $centre['website'] ?? 'www.nielit.gov.in/NielitMain/BBS';
         }
         .photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 15%; display: block; border-radius: 1.2mm; }
         .photo-empty { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 6pt; color: #378ADD; background: #FFFFFF; border-radius: 1.2mm; }
-        .front-body { position: relative; z-index: 1; padding: 26.2mm 3.2mm 7.2mm; height: 63.4mm; display: flex; flex-direction: column; }
+        .front-body { position: relative; z-index: 1; padding: 27.4mm 3.2mm 7.2mm; height: 63.4mm; display: flex; flex-direction: column; }
         .front-fields { flex: 1; display: flex; flex-direction: column; justify-content: flex-start; padding-bottom: 1.0mm; }
         .identity-block { text-align: center; margin-bottom: 0.4mm; }
         .name-en { font-size: 8.2pt; font-weight: 700; line-height: 1.12; color: #000000; white-space: nowrap; }
