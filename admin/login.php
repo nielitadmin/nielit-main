@@ -21,6 +21,53 @@ require_once __DIR__ . '/../includes/teaching_access.php';
 
 $loginFormAction = htmlspecialchars(app_url('admin/login'), ENT_QUOTES, 'UTF-8');
 
+if (isset($_GET['captcha'])) {
+    $alphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+    $code = '';
+    for ($i = 0; $i < 5; $i++) {
+        $code .= $alphabet[random_int(0, strlen($alphabet) - 1)];
+    }
+    $_SESSION['admin_login_captcha'] = $code;
+    $_SESSION['admin_login_captcha_time'] = time();
+
+    header('Content-Type: image/png');
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+    header('Pragma: no-cache');
+
+    $w = 150;
+    $h = 46;
+    $im = imagecreatetruecolor($w, $h);
+    $bg = imagecolorallocate($im, 241, 245, 249);
+    imagefilledrectangle($im, 0, 0, $w - 1, $h - 1, $bg);
+
+    for ($i = 0; $i < 6; $i++) {
+        $lineCol = imagecolorallocate($im, random_int(140, 200), random_int(165, 215), random_int(200, 235));
+        imageline($im, random_int(0, $w), random_int(0, $h), random_int(0, $w), random_int(0, $h), $lineCol);
+    }
+    for ($i = 0; $i < 90; $i++) {
+        $dotCol = imagecolorallocate($im, random_int(130, 195), random_int(150, 205), random_int(180, 225));
+        imagesetpixel($im, random_int(0, $w - 1), random_int(0, $h - 1), $dotCol);
+    }
+
+    $fontPath = __DIR__ . '/../assets/fonts/NotoSans-Bold.ttf';
+    $useTtf = function_exists('imagettftext') && is_file($fontPath);
+    for ($i = 0; $i < strlen($code); $i++) {
+        $charColor = imagecolorallocate($im, random_int(10, 35), random_int(40, 85), random_int(95, 145));
+        if ($useTtf) {
+            $angle = random_int(-16, 16);
+            $x = 14 + ($i * 26) + random_int(-2, 2);
+            $y = random_int(30, 35);
+            @imagettftext($im, 19, $angle, $x, $y, $charColor, $fontPath, $code[$i]);
+        } else {
+            imagestring($im, 5, 18 + ($i * 24), random_int(10, 18), $code[$i], $charColor);
+        }
+    }
+
+    imagepng($im);
+    imagedestroy($im);
+    exit;
+}
+
 // Already signed in — skip login and go to the role landing page
 if (is_session_valid()) {
     header('Location: ' . get_admin_post_login_url());
@@ -200,31 +247,39 @@ if (isset($_POST['google_credential'])) {
 if (isset($_POST['login'])) {
     $loginId = trim((string) ($_POST['username'] ?? ''));
     $password = $_POST['password'] ?? '';
+    $captchaInput = trim((string) ($_POST['captcha'] ?? ''));
+    $expectedCaptcha = (string) ($_SESSION['admin_login_captcha'] ?? '');
+    $captchaTime = (int) ($_SESSION['admin_login_captcha_time'] ?? 0);
+    unset($_SESSION['admin_login_captcha'], $_SESSION['admin_login_captcha_time']);
 
-    $stmt = $conn->prepare(
-        "SELECT * FROM admin
-         WHERE LOWER(username) = LOWER(?) OR LOWER(email) = LOWER(?)
-         LIMIT 1"
-    );
-    $stmt->bind_param("ss", $loginId, $loginId);
-    $stmt->execute();
-    $result = $stmt->get_result();
+    if ($captchaInput === '' || $expectedCaptcha === '' || (time() - $captchaTime) > 600 || strcasecmp($captchaInput, $expectedCaptcha) !== 0) {
+        $error_message = 'Invalid or expired CAPTCHA code. Please try again.';
+    } else {
+        $stmt = $conn->prepare(
+            "SELECT * FROM admin
+             WHERE LOWER(username) = LOWER(?) OR LOWER(email) = LOWER(?)
+             LIMIT 1"
+        );
+        $stmt->bind_param("ss", $loginId, $loginId);
+        $stmt->execute();
+        $result = $stmt->get_result();
 
-    if ($result && $result->num_rows > 0) {
-        $admin = $result->fetch_assoc();
-        if (password_verify($password, $admin['password'])) {
-            if (isset($admin['is_active']) && !$admin['is_active']) {
-                $error_message = 'Your admin account is inactive. Please contact support.';
+        if ($result && $result->num_rows > 0) {
+            $admin = $result->fetch_assoc();
+            if (password_verify($password, $admin['password'])) {
+                if (isset($admin['is_active']) && !$admin['is_active']) {
+                    $error_message = 'Your admin account is inactive. Please contact support.';
+                } else {
+                    startAdminLoginOtpFlow($admin);
+                }
             } else {
-                startAdminLoginOtpFlow($admin);
+                $error_message = "Invalid username/email or password.";
             }
         } else {
             $error_message = "Invalid username/email or password.";
         }
-    } else {
-        $error_message = "Invalid username/email or password.";
+        $stmt->close();
     }
-    $stmt->close();
 }
 
 if (isset($_POST['verify_otp'])) {
@@ -493,6 +548,28 @@ $hero_slides = resolveHeroSlidesForLogin($conn);
                             </div>
                         </div>
 
+                        <div class="form-group">
+                            <label for="captcha" class="form-label">
+                                <i class="fas fa-shield-alt"></i> Security Code (CAPTCHA)
+                            </label>
+                            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+                                <img id="captchaImg"
+                                     src="<?php echo $loginFormAction; ?>?captcha=1&amp;t=<?php echo time(); ?>"
+                                     alt="CAPTCHA"
+                                     style="height:46px;width:150px;border-radius:8px;border:1px solid #cbd5e1;background:#f1f5f9;">
+                                <button type="button"
+                                        onclick="refreshAdminCaptcha()"
+                                        title="Refresh CAPTCHA"
+                                        aria-label="Refresh CAPTCHA"
+                                        style="height:46px;padding:0 14px;border-radius:8px;border:1px solid #cbd5e1;background:#f8fafc;color:#1e293b;cursor:pointer;">
+                                    <i class="fas fa-sync-alt"></i>
+                                </button>
+                            </div>
+                            <input type="text" class="form-control" id="captcha" name="captcha"
+                                   placeholder="Enter the 5-character code above" maxlength="6" autocomplete="off"
+                                   style="text-transform:uppercase;letter-spacing:2px;" required>
+                        </div>
+
                         <button type="submit" name="login" class="btn btn-primary w-100 btn-lg" id="loginBtn">
                             <span class="btn-text"><i class="fas fa-sign-in-alt"></i> Login to Dashboard</span>
                             <span class="spinner"></span>
@@ -518,6 +595,12 @@ $hero_slides = resolveHeroSlidesForLogin($conn);
 </div>
 
 <script>
+function refreshAdminCaptcha() {
+    var img = document.getElementById('captchaImg');
+    if (img) {
+        img.src = <?php echo json_encode(app_url('admin/login') . '?captcha=1&t='); ?> + Date.now();
+    }
+}
 window.ADMIN_LOGIN_CONFIG = {
     googleClientId: <?php echo json_encode(GOOGLE_CLIENT_ID); ?>,
     googleEnabled: <?php echo json_encode(GOOGLE_OAUTH_ENABLED); ?>,
